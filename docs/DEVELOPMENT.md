@@ -47,10 +47,22 @@ Keys keep the app's old name, `wcdviewer`, so that saved work still opens.
 
 - `localStorage`: `wcdviewer.routes.<file>`, `.courses.<file>`, `.hard.<file>` (forest hardness), `.checkok.<file>` and more. `<file>` is name and size.
 - `IndexedDB`: `wcdviewer` (recent maps, height models), `wcdviewer.versions` (versions, never changed or deleted, except for their name), `wcdviewer.mapping` (fieldwork, scans).
+- `wcdviewer.folder` (IndexedDB) holds the folder chosen in the browser, `wcdviewer.now.<name>` what was last kept there and `wcdviewer.device` a random name for this browser. They belong to this device and are left out of `LS_PROJ` on purpose. See "A folder on the computer".
 - A new version of a file with the same name takes over the routes: `findPrev()` and `migrate()`.
 - File > Rename… (or a click on the name) gives the open map another name: `renameMap()`. Everything above is found by the file's name, so all of it moves, for all files of the same map (`baseName()`), versions included. Records are copied first, then the names in `localStorage` and `fileKey` change in one go, and the old records are deleted last; when something fails before that, all is put back. Things kept as `wcdviewer.<word>.<name|size>` move by themselves. Something kept once per map must be added to `LS_PROJ`.
 - Never put classes on the course objects: `edHash()` covers those, and saved course edits would be dropped. Read them with `clsOf(co)`.
 - Class names are shown in English (M21, W21) or, with `settings.names` = `da`, in Danish (H21, D21). `clsName(n)` does this for showing only. The keys of `RUN_CLS`, saved data and names read from a file stay as they are, also when saving. A new name typed in the app is kept in the language shown.
+
+## A folder on the computer (OneDrive, Dropbox)
+
+- Only on the website, in Chrome and Edge on a computer (`fsWeb()`: needs `showDirectoryPicker` and a page that is not in a frame). RouteLab only writes files in the folder the user chose; the user's own sync program sends them on. Nothing is sent by RouteLab.
+- In the folder: `<map> RouteLab.<ext>` is the map with its courses as it is now, for Condes, OCAD or Mapper. `<map> versions/` holds the numbered versions, and `RouteLab data/` in it the original map (by hash) and one `now <device>.json` per computer with courses, routes and fieldwork.
+- `fsTouch` marks a change. `fsNow` saves 4 seconds later, at most every 20 seconds, only when something is different (`curSig`). `fsFlush` saves at once, before another map opens.
+- Two computers never write the same `now` file. Each has a list of the others' states it has taken in (`seen`). A state that has seen mine is newer (`new`), one that has not is a conflict (`both`): the user chooses, and what is not chosen is first kept as a version (`fsAside`).
+- The map file itself is only replaced when it is still the one RouteLab wrote. If another program changed it, the state is `file` and the user is asked.
+- The browser may ask for permission again after a restart (state `ask`, `fsAllow` needs a click).
+- Backgrounds and height models are not kept in the folder. Other browsers and phones have the .zip in Versions and sharing.
+- Not tested: the browser's own folder window and permission question, and a real OneDrive.
 
 ## A new, empty map
 
@@ -255,6 +267,7 @@ CHROME=/path/to/chrome node t2.js /path/to/map.wcd name
 - `t12.js map set tag` draws every symbol of an IOF set, saves, opens again and takes a picture before and after. `t13.js map pc|phone tag` chooses sets, searches and draws.
 - `t14.js map.ocd courses.ocd pc|phone tag` opens a map and an OCAD course setting project of the same area together, again, and one after the other.
 - `t18.js pc|phone [set]` makes new maps, draws every symbol, saves and opens `.omap` and `.ocd`, and lays a picture on an empty map. It needs no map of your own.
+- `t35.js map [1|2]` the folder chosen in the browser, with two computers that share it (the browser's private storage stands in for OneDrive).
 - `t34.js pc|phone [map]` gives a map another name and compares all that is kept on the device before and after, also when the storage is full. It needs no map of your own.
 - `t26.js pc|phone folder` backgrounds: every file type, placing, tracing, walls. `python3 make_bg.py folder` makes its made-up files first (needs Pillow, numpy, reportlab, ezdxf, pyshp and pyproj). It needs no map of your own.
 - `t3.js` takes a `_RouteLab.zip` from AutOmap. `t4.js` makes a field sheet and reads it back from a simulated scan and photo, and needs `pdftoppm` and Python with Pillow and numpy.

@@ -189,10 +189,13 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1
 #toast.on{display:block}
 /* at the top while the bar with buttons for the Map tab is shown, so that it covers none of them; a tap takes it away */
 body:has(#mbar.on) #toast{bottom:auto;top:calc(10px + env(safe-area-inset-top));left:calc(50% + 5px);width:max-content;max-width:calc(100% - 124px)}
+#fsbox{width:100%;max-width:360px;display:flex;flex-direction:column;gap:6px}#fsbox .btn.sec{align-self:center}
+#fsst{display:block;border:0;background:none;color:var(--mut);font:500 11px/1.3 system-ui;padding:0 2px;text-align:left;cursor:pointer;grid-column:1/-1}#fsst.bad{color:#b3261e;font-weight:700}
+@media (prefers-color-scheme:dark){#fsst.bad{color:#ff8a80}}
 #recent{width:100%;max-width:360px;display:flex;flex-direction:column;gap:6px}
-#recent .rr{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-align:left;cursor:pointer}
-#recent .rr span{flex:1;min-width:0}#recent .rr b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#recent .rr small{color:var(--mut)}#recent .rr button{border:0;background:none;color:var(--mut);font-size:18px;padding:4px 8px;cursor:pointer}
+.rr{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-align:left;cursor:pointer}
+.rr span{flex:1;min-width:0}.rr b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rr small{color:var(--mut)}.rr button{border:0;background:none;color:var(--mut);font-size:18px;padding:4px 8px;cursor:pointer}
 .sgo{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:8px;font-size:13px;cursor:pointer}.sgo.on{border-color:#0b6b3a;box-shadow:0 0 0 1px #0b6b3a;cursor:default}.sgo ul{margin:4px 0 8px;padding-left:18px}.hd .bd{font:700 11px system-ui;padding:3px 8px;border-radius:999px;background:#2e7d3220;color:#2e7d32}.hd .bd.sgn{background:#b3261e20;color:#b3261e}
 .tbl{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0}
 .tbl th{text-align:left;color:var(--mut);font-weight:600;font-size:11px;padding:4px 3px}
@@ -255,6 +258,7 @@ body:has(#mbar.on) #toast{bottom:auto;top:calc(10px + env(safe-area-inset-top));
   <p style="font-size:12px;margin:0"><b>Routes and times are made for forest maps, and as a beta for sprint maps.</b> Mountain bike (MTBO) and ski maps are in beta too, with guessed speeds: do not trust the routes there yet.</p>
   <p style="font-size:12px;margin:0"><b>New: indoor (beta).</b> Draw a building floor by floor and find routes over the stairs. The routes and times there are guesses, not measured: do not trust them yet.</p>
   <p style="font-size:12px;margin:0">Changed the file in Condes? Open it again here and your routes come along.</p>
+  <div id="fsbox"></div>
   <div id="recent"></div>
   <div id="err"></div>
   <p style="font-size:12px">Everything runs on your device. The file is never uploaded.</p>
@@ -276,7 +280,7 @@ body:has(#mbar.on) #toast{bottom:auto;top:calc(10px + env(safe-area-inset-top));
   <div id="crow"></div>
   <div id="syms" class="fly"></div>
   <div id="rail">
-    <div id="top"><div id="trow"><svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="#0f3d33"/><g fill="none" stroke="#5fae8d" stroke-width="3.6"><path d="M36 -5C62 -6 72 14 68 34S50 66 28 62 -6 42 -1 22 16 -4 36 -5Z"/><path d="M36 8C51 7 59 18 56 32S42 51 28 49 7 38 11 23 23 9 36 8Z"/></g><g fill="none"><path d="M8 72C8 52 30 58 28 45 27 38 30 34 33 30 40 20 52 26 54 14 55 8 60 4 70 4" stroke="#0f3d33" stroke-width="13"/><path d="M8 72C8 52 30 58 28 45 27 38 30 34 33 30 40 20 52 26 54 14 55 8 60 4 70 4" stroke="#ff6a13" stroke-width="6.5"/></g><circle cx="33" cy="29" r="10" fill="#0f3d33" stroke="#fff" stroke-width="6"/></svg><div id="title"></div><button class="tb" id="saveb" data-ic="save" title="Save (Ctrl+S)" aria-label="Save"></button></div><button class="tb p1" id="menu" data-ic="menu" aria-expanded="false"><span>Menu</span></button><div id="menub" role="menubar"></div></div>
+    <div id="top"><div id="trow"><svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="#0f3d33"/><g fill="none" stroke="#5fae8d" stroke-width="3.6"><path d="M36 -5C62 -6 72 14 68 34S50 66 28 62 -6 42 -1 22 16 -4 36 -5Z"/><path d="M36 8C51 7 59 18 56 32S42 51 28 49 7 38 11 23 23 9 36 8Z"/></g><g fill="none"><path d="M8 72C8 52 30 58 28 45 27 38 30 34 33 30 40 20 52 26 54 14 55 8 60 4 70 4" stroke="#0f3d33" stroke-width="13"/><path d="M8 72C8 52 30 58 28 45 27 38 30 34 33 30 40 20 52 26 54 14 55 8 60 4 70 4" stroke="#ff6a13" stroke-width="6.5"/></g><circle cx="33" cy="29" r="10" fill="#0f3d33" stroke="#fff" stroke-width="6"/></svg><div id="title"></div><button class="tb" id="saveb" data-ic="save" title="Save (Ctrl+S)" aria-label="Save"></button></div><button id="fsst" style="display:none"></button><button class="tb p1" id="menu" data-ic="menu" aria-expanded="false"><span>Menu</span></button><div id="menub" role="menubar"></div></div>
     <div id="mtabs" role="tablist"><button id="tbM" role="tab" style="display:none">Map</button><button id="tbC" role="tab">Courses</button><button id="tbR" role="tab">Routes</button></div>
     <div id="mtools"></div>
     <div id="bar"><div class="tg"><h5>Show</h5><div class="tgg"><button class="tb p1 w" id="crsb" data-ic="list"><span>Choose courses</span></button><button class="tb p1" id="legc" data-ic="leg"><span>Legs</span></button><button class="tb p1 on" id="rtc" data-ic="route"><span>Routes</span></button><button class="tb" id="symb" data-ic="eye" aria-label="Show or hide symbols"><span>Show</span></button><button class="tb p1" id="tglA" data-ic="chart"><span>Analyse</span></button></div></div></div>
@@ -354,7 +358,7 @@ function openPick(){const i=document.createElement('input');i.type='file';i.mult
 // a tool that is also a button in the left column, and one that only has a key
 const mTile=(id,t,key,tg)=>{const b=$(id);return [t,key,()=>b.click(),!!b&&!b.disabled,tg?b.classList.contains('on'):undefined,b&&b.querySelector('svg')]},mKey=(t,key,k,can)=>[t,key,()=>document.body.dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true})),can];
 const MENUS={
-  File:()=>[['Open…','Ctrl+O',openPick],['Recent maps','',goHome],0,['Save…','Ctrl+S',()=>$('saveb').click()],['Rename…','',renameOpen,!!fileKey],['Versions and sharing…','',openFiles],['Routes file…','',openSaveLoad],0,
+  File:()=>[['Open…','Ctrl+O',openPick],['Recent maps','',goHome],0,['Save…','Ctrl+S',()=>$('saveb').click()],['Rename…','',renameOpen,!!fileKey],['Versions and sharing…','',openFiles],...(fsWeb()?[['Keep maps in a folder (OneDrive)…','',()=>fsRoot&&fileKey?openFiles():fsAsk(),true,fsRoot?true:undefined]]:[]),['Routes file…','',openSaveLoad],0,
     ['Print layouts…','',()=>{setMode('c');openLayouts()},courses.some(c=>c.seq.length>1)],['Print courses…','',()=>{setMode('c');prDialog()}],['Print a field sheet…','',()=>{setMode('m');mtPanelOpen('p')},!!MD],0,['Add a background to draw from…','',()=>{if(mode!=='m')setMode('m');bgPick()},!!MD],['Open a newer map…','',()=>{setMode('m');mtNewer()},!!MD],['New map…','',()=>{bgWait=null;nwOpen()}],['Make a map from laser data…','',gnOpen]],
   Edit:()=>{const m=mode==='m',c=mode==='c',can=id=>!!$(id)&&!$(id).disabled;return [['Undo','Ctrl+Z',()=>undoAny(false),m?can('mUn'):c?!!(edHist.length||edPath):rtHist.length>0],['Redo','Ctrl+Y',()=>undoAny(true),m?can('mRe'):c?can('eRe'):rtFut.length>0],
     ['Delete','Del',()=>m?mtDelSel():edObj&&objOf(edObj)?objDelete():edDelete(edSel),m?mtSel.length>0:c&&!!(edSel||edObj&&objOf(edObj))],0,['New course…','',()=>{setMode('c');edNewCourse()}],['Classes…','',()=>openClasses(),courses.length>0],0,['Settings for route times…','',openSettings]]},
@@ -369,7 +373,7 @@ const MENUS={
       mKey('Find fastest routes','T','t',!!legView),mTile('aNew','New route','N'),mKey('Finish the route','Enter','Enter',curRoute>=0),0,mKey('Play or pause the dots','Space',' ',!!ghostState()),mKey('Dots 5 seconds back',',',',',!!ghostState()),mKey('Dots 5 seconds forward','.','.',!!ghostState()),mKey('Dots to the fastest finish','B','b',!!ghostState())],
   Help:()=>[...(wide()?[['Keyboard shortcuts','?',openKeys]]:[]),['Tools at the pointer','',()=>{$('mbox').innerHTML='<h3>Tools at the pointer</h3><p style="margin:0">Hold the right mouse button down on the map, move to a tool and let go. Or right click, and then click a tool. On a phone, hold a finger still on the map for half a second. The round menu has the tools for that place. It is different in Map, Courses and Routes.</p><div class="rb" style="margin-top:12px"><button class="btn" id="hp_ok" style="margin-left:auto;padding:10px 20px">Done</button></div>';$('modal').classList.add('on');$('hp_ok').onclick=()=>$('modal').classList.remove('on')}]]};
 // the icon of each item: a tool has that of its button
-const MIC={'Open…':'open','Recent maps':'clock','Save…':'save','Rename…':'edit','Versions and sharing…':'files','Routes file…':'route','Print layouts…':'layout','Print courses…':'print','Print a field sheet…':'paper','Add a background to draw from…':'bg','Open a newer map…':'newer','New map…':'plus','Make a map from laser data…':'gen','Undo':'undo','Redo':'redo','Delete':'del','New course…':'plus','Classes…':'people','Settings for route times…':'gear',
+const MIC={'Open…':'open','Recent maps':'clock','Save…':'save','Rename…':'edit','Versions and sharing…':'files','Keep maps in a folder (OneDrive)…':'files','Routes file…':'route','Print layouts…':'layout','Print courses…':'print','Print a field sheet…':'paper','Add a background to draw from…':'bg','Open a newer map…':'newer','New map…':'plus','Make a map from laser data…':'gen','Undo':'undo','Redo':'redo','Delete':'del','New course…':'plus','Classes…':'people','Settings for route times…':'gear',
   'Map':'map','Courses':'c','Routes':'route','Zoom in':'zi','Zoom out':'zo','Fit':'fit','Show routes':'route','Show areas, symbols and comments':'eye','Overprint (map shows through the course)':'over','Overprint (colours mix as in print)':'over','Hatch areas':'hatch','Baseline view':'base','Hide backgrounds':'bg','Hide or show the original map':'eye','Panel on the right':'panel','Freehand':'free','Finish and close the drawing':'ok',
   'Previous leg':'prev','Next leg':'next','First leg':'first','Last leg':'last','Previous course':'up','Next course':'down','Find fastest routes':'fast','Finish the route':'ok','Play or pause the dots':'play','Dots 5 seconds back':'rew','Dots 5 seconds forward':'fwd','Dots to the fastest finish':'flag','Keyboard shortcuts':'keyb','Tools at the pointer':'help','Draw with it':'draw','Select all of them':'sel','Hide':'eye','Protect':'lock','Edit symbol…':'edit','Back to the original symbol':'undo'};
 let menuOn='';
@@ -728,6 +732,7 @@ function readOmap(text,lib){
 
 
 async function load(file,state){
+  if(!verOpening)await fsFlush();
   if(mtST)mtFlush();
   $('err').textContent='';
   $('home').style.display='none';$('stage').classList.add('on');$('msg').classList.add('on');
@@ -3583,7 +3588,7 @@ $('gRange').addEventListener('change',e=>e.target.blur());
   $('stage').addEventListener('change',e=>{if(mouse&&e.target.matches('select,[type=checkbox],[type=range]'))e.target.blur()})}
 for(const [id,t] of [['lPrev','Previous leg (←)'],['lNext','Next leg (→)'],['lExit','Leave leg view (Esc)'],['gPlay','Play (Space)'],['gBest','Jump to when the fastest route reaches the control (B)'],['crsb','C'],['legc','L'],['rtc','R'],['tglA','A'],['symb','Show or hide symbols (S)'],['aNew','N'],['aUndo','Ctrl+Z'],['aDone','Enter'],['zf','F'],['zi','+'],['zo','−']])$(id).title=t.length>2&&!/^(Enter|Ctrl.*)$/.test(t)?t:'Shortcut: '+t;
 // screen position of a control (used by automated tests)
-window.__wcdTest={check:()=>{tab='x';if(!$('sheet').classList.contains('open')&&!wide())tgl();buildList()},move:(c,x,y)=>edDo(()=>edMove(c,controls[c].x+x/AN.k,controls[c].y+y/AN.k)),fit:(c,x,y,d)=>{const q=controls[c];return dgFit({x:q.x+(x||0)/AN.k,y:q.y+(y||0)/AN.k,type:0},d||q.d)},pick:c=>edSelect(c,-1),course:k=>{tab='e';edC=k;active=new Set(k<0?[]:[k]);if(!$('sheet').classList.contains('open')&&!wide())tgl();edRefresh()},dg:code=>{ctFeats();return dgFind(controls[code]).map(o=>({...o,s:dscText(o.d)}))},dsc:d=>dscText(d),raster:()=>buildAN().sp,lyBox:()=>window.__lyBox,setCls:(k,cls)=>{clsSet(courses[k],{cls});edRefresh()},lay:()=>({L:layouts,jobs:courses.filter(c=>c.seq.length>1).flatMap(lyJobs).map(j=>{const f=lyFrame(j.lay,j);return {co:j.co.name,cls:j.cls,lay:lyName(j.lay),pw:f.pw,ph:f.ph,l:f.l,t:f.t,mw:f.mw,mh:f.mh,x0:f.x-f.l/f.k,y0:f.y-f.t/f.k,out:f.out,k:f.k}})}),pdf:async(o)=>{const r=await prBuild({num:'n',by:'own',what:'maps',cs:courses.filter(c=>c.seq.length>1),...o},()=>{});return {d:r.data,note:[...r.note]}},mode:()=>mode,ver:()=>({at:verAt,dirty:verDirty(),list:verList.map(v=>({...v,state:0}))}),cls:()=>courses.map(co=>({n:co.name,cls:clsOf(co),run:clsRun(co),txt:runText(co)})),sts:()=>routes.map(r=>({key:r.key,st:r.st&&r.st.time,all:Object.fromEntries(Object.entries(r.sts||{}).map(([a,b])=>[a,b&&b.time]))})),base:n=>clsBase(n),show:n=>clsName(n),btn:()=>courses.map((c,k)=>clsBtn(k).textContent),total:k=>courseTotal(k).time,ed:()=>({on:edOn,c:edC,sel:edSel,at:edAt,tool:edTool,left:edQueue.size+(edBusy?1:0),map:mapQ.size,refind:refind.length,hist:edHist.length,edited,prev:!!edPrev,cross:edCross}),xml:()=>edXml(),out:()=>mapOut(),zip:zipOne,setDL:d=>{DL=d},old:()=>symOld,full:()=>fileObj(),prof:()=>routes.map(r=>r.st&&heightPts(r.st)),tot:k=>{const T=courseTotal(k);return {all:T.all,legs:T.legs.map(r=>r&&routes.indexOf(r)),net:T.net}},state:()=>stateObj(),ctls:()=>controls,seqs:()=>courses.map(c=>[c.name,c.seq]),ctl:code=>{const c=controls[code];if(!c)return null;const [X,Y]=toS(c.x,flipSum-c.y),k=view.w/W;return {x:(X-view.x)/k,y:(Y-view.y)/k}},auto:(k,i)=>autoLegs([[k,i]],false),enter:(k,i)=>enterLeg(k,i),cond:()=>({areas,bounds,lines,marks}),set:(k,v)=>{settings[k]=v},an:(P,run)=>{const s=withRun(run||null,()=>analyse({pts:P,net:0}));return {t:s.time,inv:s.invalid,streams:s.streams,streamPen:s.streamPen,bars:s.bars.map(b=>b.why),d:s.dist}},find:(a,b)=>{buildAN();buildPNet();return autoRoutes(a,b)},sym:(a)=>resolve(a[0],a[1]),grid:()=>AN,zoom:(x,y,w)=>zoomTo(x,y,w),dbg:()=>routes.filter(r=>r.st).map(r=>({n:r.name,bars:r.st.bars.map(b=>[b.why,Math.round(b.pos)]),by:r.st.by})),courses:()=>courses.map(c=>c.name+':'+(c.seq.length-1)),busy:()=>!!autoBusy,routes:()=>routes.map(r=>({auto:!!r.auto,time:r.st&&r.st.time,dist:r.st&&r.st.dist,invalid:r.st&&r.st.invalid,name:r.name,pts:r.pts,nC:r.st&&r.st.nC,nF:r.st&&r.st.nF,V:r.st&&r.st.V,key:r.key})),leg:()=>legView&&{a:courses[legView.k].seq[legView.i],b:courses[legView.k].seq[legView.i+1],n:courses[legView.k].seq.length-1}};
+window.__wcdTest={fsNow:()=>fsNow(true),files:()=>openFiles(),fsEdit:(x,y)=>edDo(()=>{edNew(0,x,y);return []}),fs:()=>({st:fsSt,pend:fsPend,fresh:fsFresh.length,err:fsErr,dev:fsDev,root:fsRoot&&fsRoot.name}),check:()=>{tab='x';if(!$('sheet').classList.contains('open')&&!wide())tgl();buildList()},move:(c,x,y)=>edDo(()=>edMove(c,controls[c].x+x/AN.k,controls[c].y+y/AN.k)),fit:(c,x,y,d)=>{const q=controls[c];return dgFit({x:q.x+(x||0)/AN.k,y:q.y+(y||0)/AN.k,type:0},d||q.d)},pick:c=>edSelect(c,-1),course:k=>{tab='e';edC=k;active=new Set(k<0?[]:[k]);if(!$('sheet').classList.contains('open')&&!wide())tgl();edRefresh()},dg:code=>{ctFeats();return dgFind(controls[code]).map(o=>({...o,s:dscText(o.d)}))},dsc:d=>dscText(d),raster:()=>buildAN().sp,lyBox:()=>window.__lyBox,setCls:(k,cls)=>{clsSet(courses[k],{cls});edRefresh()},lay:()=>({L:layouts,jobs:courses.filter(c=>c.seq.length>1).flatMap(lyJobs).map(j=>{const f=lyFrame(j.lay,j);return {co:j.co.name,cls:j.cls,lay:lyName(j.lay),pw:f.pw,ph:f.ph,l:f.l,t:f.t,mw:f.mw,mh:f.mh,x0:f.x-f.l/f.k,y0:f.y-f.t/f.k,out:f.out,k:f.k}})}),pdf:async(o)=>{const r=await prBuild({num:'n',by:'own',what:'maps',cs:courses.filter(c=>c.seq.length>1),...o},()=>{});return {d:r.data,note:[...r.note]}},mode:()=>mode,ver:()=>({at:verAt,dirty:verDirty(),list:verList.map(v=>({...v,state:0}))}),cls:()=>courses.map(co=>({n:co.name,cls:clsOf(co),run:clsRun(co),txt:runText(co)})),sts:()=>routes.map(r=>({key:r.key,st:r.st&&r.st.time,all:Object.fromEntries(Object.entries(r.sts||{}).map(([a,b])=>[a,b&&b.time]))})),base:n=>clsBase(n),show:n=>clsName(n),btn:()=>courses.map((c,k)=>clsBtn(k).textContent),total:k=>courseTotal(k).time,ed:()=>({on:edOn,c:edC,sel:edSel,at:edAt,tool:edTool,left:edQueue.size+(edBusy?1:0),map:mapQ.size,refind:refind.length,hist:edHist.length,edited,prev:!!edPrev,cross:edCross}),xml:()=>edXml(),out:()=>mapOut(),zip:zipOne,setDL:d=>{DL=d},old:()=>symOld,full:()=>fileObj(),prof:()=>routes.map(r=>r.st&&heightPts(r.st)),tot:k=>{const T=courseTotal(k);return {all:T.all,legs:T.legs.map(r=>r&&routes.indexOf(r)),net:T.net}},state:()=>stateObj(),ctls:()=>controls,seqs:()=>courses.map(c=>[c.name,c.seq]),ctl:code=>{const c=controls[code];if(!c)return null;const [X,Y]=toS(c.x,flipSum-c.y),k=view.w/W;return {x:(X-view.x)/k,y:(Y-view.y)/k}},auto:(k,i)=>autoLegs([[k,i]],false),enter:(k,i)=>enterLeg(k,i),cond:()=>({areas,bounds,lines,marks}),set:(k,v)=>{settings[k]=v},an:(P,run)=>{const s=withRun(run||null,()=>analyse({pts:P,net:0}));return {t:s.time,inv:s.invalid,streams:s.streams,streamPen:s.streamPen,bars:s.bars.map(b=>b.why),d:s.dist}},find:(a,b)=>{buildAN();buildPNet();return autoRoutes(a,b)},sym:(a)=>resolve(a[0],a[1]),grid:()=>AN,zoom:(x,y,w)=>zoomTo(x,y,w),dbg:()=>routes.filter(r=>r.st).map(r=>({n:r.name,bars:r.st.bars.map(b=>[b.why,Math.round(b.pos)]),by:r.st.by})),courses:()=>courses.map(c=>c.name+':'+(c.seq.length-1)),busy:()=>!!autoBusy,routes:()=>routes.map(r=>({auto:!!r.auto,time:r.st&&r.st.time,dist:r.st&&r.st.dist,invalid:r.st&&r.st.invalid,name:r.name,pts:r.pts,nC:r.st&&r.st.nC,nF:r.st&&r.st.nF,V:r.st&&r.st.V,key:r.key})),leg:()=>legView&&{a:courses[legView.k].seq[legView.i],b:courses[legView.k].seq[legView.i+1],n:courses[legView.k].seq.length-1}};
 
 // ================= COURSE EDITING =================
 // Controls and courses can be changed in the app. The file itself is never changed: the edited set is kept next to it in
@@ -3641,6 +3646,7 @@ function edLoad(given){
   return !!d;
 }
 function edSave(){
+  fsTouch();
   edited=edHash()!==edBase||relays.length>0||layouts.list.length>0||objS()!==edObj0;
   try{if(edited)localStorage.setItem('wcdviewer.courses.'+fileKey,JSON.stringify(edDoc()));else localStorage.removeItem('wcdviewer.courses.'+fileKey);if(layouts.list.length)localStorage.setItem(lyKey(),JSON.stringify(layouts))}
   catch(e){toast('The courses could not be saved on this device. Use Save to keep them.',5000)}
@@ -5950,7 +5956,7 @@ async function unzipMap(file){
 let mapRaw=null,mapKind='';
 async function saveMap(name,data){ // true when saved, or declined
   const b=typeof data==='string'?new TextEncoder().encode(data):data;
-  if(DL||DT&&DT.fs)return saveFile(name,b);
+  if(DL||DT&&DT.fs&&!DT.web)return saveFile(name,b);
   return saveText(name,b,'application/octet-stream');
 }
 function mapOut(){ // the open map with the map changes and the courses in it, in its own format
@@ -5970,7 +5976,7 @@ function stateObj(){
 }
 function autosave(){rtNote();if(!fileKey||restoring)return;clearTimeout(svT);svT=setTimeout(flushSave,500)}
 function flushSave(){
-  if(!fileKey)return;clearTimeout(svT);
+  if(!fileKey)return;if(svT)fsTouch();clearTimeout(svT);svT=0;
   try{const s=stateObj();delete s.map;if(s.routes.length||okMarks.length||Object.keys(heights).length||Object.keys(classes).length)localStorage.setItem('wcdviewer.routes.'+fileKey,JSON.stringify(s));else localStorage.removeItem('wcdviewer.routes.'+fileKey)}catch(e){}
 }
 // positions of the controls the routes use, so that a later version of the map can tell which ones moved
@@ -6276,14 +6282,19 @@ function verDiff(a,b){
   return out.join(' · ');
 }
 let verBusy=Promise.resolve();
+// the file with everything in it: {out: its hash, bytes}. bytes is null when it is the opened file itself; out is '' when it could not be written
+async function verOut(state,bytes,hash){
+  if(!(state.edit||state.map&&mtDirty()||Object.values(state.classes||{}).some(o=>o&&o.cls)))return {out:hash,bytes:null};
+  try{const w=mapKind==='wcd'?edWcd():mapOut().data;if(w&&w.length)return {out:await hashOf(w),bytes:w}}catch(e){console.error(e)}
+  return {out:'',bytes:null};
+}
 // one at a time, so two saves never get the same number
 function saveVersion(note,auto,bytes){const p=verBusy.then(()=>saveVersion1(note,auto,bytes));verBusy=p.catch(()=>{});return p}
 async function saveVersion1(note,auto,given){
   const bytes=given||await openBytes();if(!bytes)throw new Error('the map file is no longer stored on this device, open it again');
   const proj=verProj(),state=JSON.parse(JSON.stringify(fileObj())),hash=await hashOf(bytes),key=fileKey,name=fileName;
   const L=await verAll(proj),n=L.length?L[0].n+1:verAt&&verAt.n||1; // a numbered file opened on a new device keeps its number
-  let out=hash,outBytes=null;
-  if(state.edit||state.map&&mtDirty()||Object.values(state.classes||{}).some(o=>o&&o.cls)){out='';try{const w=mapKind==='wcd'?edWcd():mapOut().data;if(w&&w.length){outBytes=w;out=await hashOf(w)}}catch(e){console.error(e)}}
+  const {out,bytes:outBytes}=await verOut(state,bytes,hash);
   const set=verSet(state,bytes),from=verAt?verAt.n:0,old=L.find(v=>v.n===from);let chg='';
   if(old)try{const g=await verGet(old);chg=verDiff(verSet(g.state,g.bytes),set);if(mtSumOf(g.state.map)!==mtSumOf(state.map))chg=(chg?chg+' · ':'')+'map changed'}catch(e){}
   const v={id:proj+'|'+new Date().toISOString(),proj,n,at:new Date().toISOString(),title:verTitle(name),ext:extOf(name),name,note:String(note||'').slice(0,200),auto:!!auto,from,chg,hash,out,
@@ -6300,7 +6311,7 @@ const verWhen=t=>new Date(t).toLocaleString([],{day:'numeric',month:'short',hour
 // versions on this device and in the folder together, newest first
 async function verAll(proj){
   const L=await localVers(proj);
-  if(await folderReady(proj)){const have=new Set(L.map(v=>v.id));for(const v of await folderVers(proj))if(!have.has(v.id))L.push(v)}
+  if(await folderReady(proj)){const have=new Set(L.map(v=>v.id));const nos=new Set(L.map(v=>v.n));for(const v of await folderVers(proj))if(!have.has(v.id))L.push(nos.has(v.n)?{...v,other:true}:v)}
   return L.sort((x,y)=>y.n-x.n||String(y.at).localeCompare(String(x.at)));
 }
 async function verBlob(v,h){
@@ -6321,12 +6332,12 @@ async function verOpened(){
     const tag=/\sv(\d+) \d{4}-\d\d-\d\d/i.exec(name);verAt={n:tag?+tag[1]:L.length?L[0].n:0,sig:''};
     const v=await saveVersion('',true,bytes);
     if(L.length)toast('Kept as version '+v.n+(v.chg?': '+v.chg:''),4500);
-    if(await folderReady(v.proj))folderSync(v.proj).catch(e=>console.error(e));
-  }catch(e){console.error(e)}
+    if(!fsWeb()&&await folderReady(v.proj))folderSync(v.proj).catch(e=>console.error(e));
+  }catch(e){console.error(e)}finally{fsTouch(true)}
 }
 // open a version exactly as it was saved. Work that is not in a version yet is kept as one first.
 async function openVersion(v,fresh){
-  const g=await verGet(v),name=verFile(v),key=name+'|'+g.bytes.length;
+  await fsFlush();const g=await verGet(v),name=verFile(v),key=name+'|'+g.bytes.length;
   if(!fresh&&verDirty())await saveVersion('Kept before opening version '+v.n,true);
   if(fileKey)flushSave();
   if(key!==fileKey){ // unsaved work done on this old version earlier
@@ -6338,7 +6349,7 @@ async function openVersion(v,fresh){
   for(const p of ['routes','courses'])try{localStorage.removeItem('wcdviewer.'+p+'.'+key)}catch(e){}
   exitLeg(false);edEnter(false);verOpening=true;
   try{await load(new File([g.bytes],name),JSON.parse(JSON.stringify(v.state)))}finally{verOpening=false}
-  if(fileKey===key){setVerAt({n:v.n,sig:curSig()});toast('This is version '+v.n+' from '+verWhen(v.at),3500)}
+  if(fileKey===key){setVerAt({n:v.n,sig:curSig()});fsTouch(true);toast('This is version '+v.n+' from '+verWhen(v.at),3500)}
 }
 // ---- another name for the open map ----
 // All that is kept on the device is found by the file's name, so everything of this map moves along: the older and newer files of it,
@@ -6414,7 +6425,7 @@ async function renameMap1(to){
     for(const [st,K] of [['fw',fwK],['auto',auK]])await mtx(st,'readwrite',s=>{for(const k of K)if(nk(k)!==k)s.delete(k)});
     await dtx('readwrite',s=>{for(const k of deK)if(nk(k)!==k)s.delete(k)});
     await vtx('vers','readwrite',s=>{V.forEach((v,i)=>{if(nv[i].id!==v.id)s.delete(v.id)})})}catch(e){console.error(e)}
-  ddb.close();if(await folderReady(np))folderSync(np).catch(e=>console.error(e));
+  ddb.close();if(fsWeb())fsTouch();else if(await folderReady(np))folderSync(np).catch(e=>console.error(e));
   return true;
 }
 // ---- courses from an old version ----
@@ -6481,7 +6492,7 @@ const SAVE_OK=/\.(gif|png|jpe?g|webp|txt|json|md|csv|html|svg|pdf|zip)$/i;
 // save any file: into the chosen folder in the desktop app, as a normal download where its type is allowed, else inside a .zip
 async function saveFile(name,data){
   const b=typeof data==='string'?new TextEncoder().encode(data):data;
-  if(await folderReady(verProj()))try{const p=await writeNew(folderOf(verProj()),name,b);toast('Saved '+p.split('/').pop()+' in your folder',3500);return true}catch(e){console.error(e)}
+  if(!fsWeb()&&await folderReady(verProj()))try{const p=await writeNew(folderOf(verProj()),name,b);toast('Saved '+p.split('/').pop()+' in your folder',3500);return true}catch(e){console.error(e)}
   let top=false;try{top=window.top===window}catch(e){}
   if(SAVE_OK.test(name)||(!DL&&top))return saveText(name,b);
   return saveText(name.replace(/\.\w+$/,'')+'.zip',await zipMake([{name,data:b}]),'application/zip');
@@ -6525,14 +6536,14 @@ async function openZip(f,fromHome){
 // ---- a folder on the computer (only in the installed desktop app) ----
 let DT=null;try{const u=window.claude&&window.claude.use&&window.claude.use('desktop');if(u&&u.then)u.then(d=>{DT=d;if(d&&d.fs)dockIcon(d)}).catch(()=>{})}catch(e){}
 function dockIcon(d){try{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=256;c.getContext('2d').drawImage(im,0,0,256,256);d.app.dock.setIcon(c.toDataURL('image/png')).catch(()=>{})};im.src=document.querySelector('link[rel=icon]').href}catch(e){}}
-const folderOf=proj=>{try{return localStorage.getItem('wcdviewer.folder.'+proj)||''}catch(e){return ''}};
+const folderOf=proj=>{if(fsWeb())return fsRoot?fsRoot.name:'';try{return localStorage.getItem('wcdviewer.folder.'+proj)||''}catch(e){return ''}};
 const verDir=(proj,title)=>folderOf(proj)+'/'+title.replace(/[<>:"/\\|?*]/g,'_')+' versions';
 async function folderReady(proj){if(!DT||!DT.fs||!folderOf(proj))return false;try{return await DT.permissions.state('full-access')==='granted'}catch(e){return false}}
 async function writeNew(dir,name,b){ // never replaces a file
   const m=/^(.*?)(\.\w+)?$/.exec(name);let p=dir+'/'+name;for(let i=2;await DT.fs.exists(p);i++)p=dir+'/'+m[1]+' ('+i+')'+(m[2]||'');await DT.fs.writeFile(p,b);return p}
 async function folderVers(proj,title=verTitle(fileName)){
   const D=verDir(proj,title)+'/RouteLab data',out=[];let E=[];try{E=await DT.fs.readdir(D)}catch(e){return out}
-  for(const e of E)if(e.isFile&&/\.json$/i.test(e.name))try{const v=JSON.parse(await DT.fs.readFile(D+'/'+e.name,'utf8'));if(v&&v.id&&v.n>0&&v.state&&Array.isArray(v.state.routes)&&v.hash)out.push({...v,proj})}catch(x){}
+  for(const e of E)if(e.isFile&&/\.json$/i.test(e.name))try{const v=await fsJson(D+'/'+e.name);if(v&&v.id&&v.n>0&&v.state&&Array.isArray(v.state.routes)&&v.hash)out.push({...v,proj})}catch(x){}
   return out;
 }
 // copy the versions that are only on this device into the folder
@@ -6550,8 +6561,9 @@ async function folderSync(proj){
 const fHash={};
 async function folderNew(proj,L){
   const root=folderOf(proj),known=new Set();for(const v of L){known.add(v.hash);if(v.out)known.add(v.out)}const out=[];
+  if(fsWeb()){const q=fsMe(proj);for(const h of [q.out,...q.skip])known.add(h);for(const o of await fsNows(verDir(proj,verTitle(fileName)))){known.add(o.out);known.add(o.hash)}}
   for(const dir of [root,verDir(proj,verTitle(fileName))]){let E=[];try{E=await DT.fs.readdir(dir)}catch(e){continue}
-    for(const e of E){if(!e.isFile||extOf(e.name)!==extOf(fileName)||baseName(e.name.replace(/\s*\([^()]*conflicted copy[^()]*\)/i,''))!==proj)continue;
+    for(const e of E){if(!e.isFile||extOf(e.name)!==extOf(fileName)||baseName(e.name.replace(/\s*\([^()]*conflicted copy[^()]*\)/i,'').replace(/( RouteLab)-[^.]*(?=\.\w+$)/,'$1'))!==proj)continue; // Dropbox and OneDrive name the second of two copies like this
       const p=dir+'/'+e.name;try{const s=await DT.fs.stat(p),k=p+'|'+s.size+'|'+s.mtimeMs;const h=fHash[k]||(fHash[k]=await hashOf(await DT.fs.readFile(p)));if(!known.has(h))out.push({path:p,name:e.name,at:s.mtimeMs})}catch(x){}}}
   return out.sort((a,b)=>b.at-a.at);
 }
@@ -6571,44 +6583,220 @@ async function pickFolder(proj){
   };
   $('modal').classList.add('on');await show(folderOf(proj)||(spots[0]||['',home])[1]);
 }
+// ---- a folder chosen in the browser (the website, in browsers with showDirectoryPicker) ----
+// Chosen once, for example inside OneDrive or Dropbox, and used for every map. RouteLab writes files there; the sync program does the rest.
+//   <map> RouteLab.wcd             the map and courses as they are now, kept up to date
+//   <map> versions/                the numbered versions, as in the desktop app
+//   <map> versions/RouteLab data/now <device>.json    all of the work (fileObj()), one file per device, so devices never write in each other's file
+// `seen` in such a file names what that device had taken in from the others. Work of another device that is not seen is never written over.
+let fsRoot=null,fsId='',fsT=0,fsBusy=null,fsPend=false,fsN=0,fsLast=0,fsSt='',fsAt=0,fsFresh=[],fsErr='',fsGo=false;
+const fsWeb=()=>!!DT&&!!DT.web;
+const fsTop=(()=>{try{return window.top===window&&!(window.claude&&window.claude.use)}catch(e){return false}})();
+const fsDev=(()=>{let d='';try{d=localStorage.getItem('wcdviewer.device')||'';if(!d){d=Array.from(crypto.getRandomValues(new Uint8Array(4)),x=>x.toString(16).padStart(2,'0')).join('');localStorage.setItem('wcdviewer.device',d)}}catch(e){d=d||'x'}return d})();
+function fsMake(){
+  const parts=p=>p.split('/').slice(1).filter(Boolean),nf=e=>{const x=new Error('ENOENT: '+e);x.code='ENOENT';return x};
+  const dir=async(P,make)=>{let h=fsRoot;if(!h)throw nf('no folder');for(const n of P)h=await h.getDirectoryHandle(n,{create:!!make});return h};
+  const file=async(p,make)=>{const P=parts(p),n=P.pop();return (await dir(P)).getFileHandle(n,{create:!!make})};
+  const gone=e=>e&&(e.name==='NotFoundError'||e.code==='ENOENT');
+  return {web:true,
+    fs:{readFile:async(p,enc)=>{const f=await (await file(p)).getFile();return enc?f.text():new Uint8Array(await f.arrayBuffer())},
+      writeFile:async(p,b)=>{const w=await (await file(p,true)).createWritable();try{await w.write(b);await w.close()}catch(e){try{await w.abort()}catch(x){}throw e}},
+      readdir:async p=>{const out=[];for await(const h of (await dir(parts(p))).values())out.push({name:h.name,isFile:h.kind==='file',isDirectory:h.kind==='directory',isSymbolicLink:false});return out},
+      stat:async p=>{const f=await (await file(p)).getFile();return {size:f.size,mtimeMs:f.lastModified}},
+      exists:async p=>{try{await file(p);return true}catch(e){if(gone(e))return false;if(e&&e.name==='TypeMismatchError')return true;throw e}},
+      mkdir:async p=>{await dir(parts(p),true)}},
+    permissions:{state:async()=>fsRoot?fsRoot.queryPermission({mode:'readwrite'}):'prompt',request:async()=>({'full-access':fsRoot?await fsRoot.requestPermission({mode:'readwrite'}):'prompt'})}};
+}
+function fsdb(mode,fn){return new Promise((res,rej)=>{const q=indexedDB.open('wcdviewer.folder',1);q.onupgradeneeded=()=>q.result.createObjectStore('dir');q.onerror=()=>rej(q.error);
+  q.onsuccess=()=>{const t=q.result.transaction('dir',mode),r=fn(t.objectStore('dir'));let o;r.onsuccess=()=>{o=r.result};t.oncomplete=()=>{q.result.close();res(o)};t.onerror=t.onabort=()=>{q.result.close();rej(t.error)}}})}
+if(fsTop&&typeof window.showDirectoryPicker==='function'){DT=fsMake();fsdb('readonly',s=>s.get('root')).then(r=>{if(r&&r.h){fsRoot=r.h;fsId=r.id}fsHome();fsShow();if(fileKey)fsTouch(true)}).catch(e=>console.error(e))}
+// must be called straight from a click
+async function fsPick(){
+  let h;try{h=await window.showDirectoryPicker({id:'routelab',mode:'readwrite',startIn:'documents'})}catch(e){if(e&&e.name==='AbortError')return false;throw e}
+  if(await h.requestPermission({mode:'readwrite'})!=='granted')return false;
+  let id='';try{if(fsRoot&&await fsRoot.isSameEntry(h))id=fsId}catch(e){}
+  id=id||Date.now().toString(36);await fsdb('readwrite',s=>s.put({h,id},'root'));fsRoot=h;fsId=id;fsSt='';fsHome();fsTouch(true);return true;
+}
+async function fsAllow(){try{if(!fsRoot)return false;const s=await fsRoot.requestPermission({mode:'readwrite'});fsHome();if(fileKey&&$('stage').classList.contains('on'))fsNow(true);return s==='granted'}catch(e){console.error(e);return false}}
+async function fsStop(){await fsdb('readwrite',s=>s.delete('root'));fsRoot=null;fsId='';fsSt='';fsFresh=[];fsPend=false;clearTimeout(fsT);fsHome();fsShow()}
+const fsClean=t=>t.replace(/[<>:"/\\|?*]/g,'_');
+const fsLive=(title,ext)=>fsClean(title)+' RouteLab'+ext;
+// what this device last wrote or took in for a map: {f folder, id, sig, out, seen:{device:id}, skip:[hashes of files not wanted]}
+function fsMe(proj){let m=null;try{m=JSON.parse(localStorage.getItem('wcdviewer.now.'+proj)||'null')}catch(e){}return m&&m.f===fsId?m:{f:fsId,id:'',sig:'',out:'',seen:{},skip:[]}}
+const fsKeep=(proj,m)=>{try{localStorage.setItem('wcdviewer.now.'+proj,JSON.stringify(m))}catch(e){}};
+// the work of all devices for a map, without what another device had already taken in
+const fsJ={};
+async function fsJson(p){const s=await DT.fs.stat(p),k=s.size+'|'+s.mtimeMs;if(!fsJ[p]||fsJ[p][0]!==k)fsJ[p]=[k,JSON.parse(await DT.fs.readFile(p,'utf8'))];return fsJ[p][1]}
+async function fsNows(dir){
+  const D=dir+'/RouteLab data',R=[];let E=[];try{E=await DT.fs.readdir(D)}catch(e){return R}
+  for(const e of E)if(e.isFile&&/^now .*\.json$/i.test(e.name))try{const v=await fsJson(D+'/'+e.name);if(v&&v.now===1&&v.dev&&v.id&&v.hash&&v.state&&Array.isArray(v.state.routes)&&!R.some(q=>q.id===v.id))R.push(v)}catch(x){} // one half synced is read next time
+  return R.filter(o=>!R.some(p=>p!==o&&(p.seen||{})[o.dev]===o.id)).sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+}
+// a change was made: save when it has been quiet for a moment, and at most every 20 s
+function fsTouch(first){if(!fsWeb()||!fsRoot)return;if(!first){fsPend=true;fsN++}clearTimeout(fsT);fsT=setTimeout(()=>fsNow(),first?300:4000);if(!first)fsShow()}
+async function fsFlush(){if(!fsPend||!fsWeb())return;await Promise.race([fsNow(true),new Promise(r=>setTimeout(r,6000))])}
+function fsNow(flush){
+  if(fsBusy)return fsBusy.then(()=>fsPend?fsNow(flush):undefined);
+  clearTimeout(fsT);if(!fsWeb()||!fsRoot||!fileKey||restoring||verOpening||$('msg').classList.contains('on')){if(fsPend)fsT=setTimeout(()=>fsNow(),3000);return Promise.resolve()}
+  const p=verBusy.then(()=>fsNow1(flush)).then(s=>{fsSt=s;fsErr=''},e=>{console.error(e);fsSt='err';fsErr=e&&e.message||String(e);fsPend=true;clearTimeout(fsT);fsT=setTimeout(()=>fsNow(),30000)}).then(()=>{fsBusy=null;fsShow()});
+  verBusy=p.catch(()=>{});fsBusy=p;return p;
+}
+async function fsNow1(flush){
+  const n=fsN,calm=()=>{if(n===fsN)fsPend=false}; // a change made while this runs still waits
+  const proj=verProj(),key=fileKey,title=verTitle(fileName),ext=nameExt(),same=()=>fileKey===key;
+  if(!await folderReady(proj))return 'ask';
+  const me=fsMe(proj),root=folderOf(proj),D=verDir(proj,title),live=root+'/'+fsLive(title,ext);
+  const N=await fsNows(D),fresh=N.filter(o=>o.dev!==fsDev&&me.seen[o.dev]!==o.id);if(!same())return fsSt;
+  const sig=curSig();fsFresh=fresh;
+  // an old version that is only looked at is not the newest work
+  if(sig!==me.sig){const L=await verAll(proj);if(!same())return fsSt;if(verAt&&L.length&&verAt.n<L[0].n&&!verDirty()){calm();return fresh.length?'new':'old'}}
+  // `both` when the other device had not taken in what was last written here (me.id; empty when this device only took in work)
+  if(fresh.length&&(sig===me.sig||!me.sig&&!verDirty())){calm();return me.id&&fresh.some(o=>(o.seen||{})[fsDev]!==me.id)?'both':'new'}
+  if(sig===me.sig&&!fresh.length&&me.wrote&&await DT.fs.exists(live)){await folderSync(proj);calm();return 'ok'}
+  if(!flush&&Date.now()-fsLast<20000){fsPend=true;clearTimeout(fsT);fsT=setTimeout(()=>fsNow(),fsLast+20500-Date.now());return fsSt==='ask'||fsSt==='err'?'':fsSt} // the sync program must not get a new file every few seconds
+  calm();fsShow('busy');fsLast=Date.now();
+  await folderSync(proj);if(!same())return fsSt;
+  const bytes=await openBytes();if(!bytes||!same())return fsSt;
+  const state=JSON.parse(JSON.stringify(fileObj())),sg=verSig(state),hash=await hashOf(bytes),o=await verOut(state,bytes,hash);if(!same())return fsSt;
+  await DT.fs.mkdir(D+'/RouteLab data');const m=D+'/RouteLab data/'+hash+'.map';if(!await DT.fs.exists(m))await DT.fs.writeFile(m,bytes);
+  const rec={now:1,dev:fsDev,on:fsName(),id:fsDev+'-'+Date.now().toString(36),at:new Date().toISOString(),proj,title,ext,name:fileName,hash,out:o.out,seen:me.seen,ver:verAt,nC:courses.length,nR:state.routes.length,state};
+  await DT.fs.writeFile(D+'/RouteLab data/now '+fsDev+'.json',new TextEncoder().encode(JSON.stringify(rec)));
+  me.id=rec.id;me.sig=sg;me.wrote=0;fsKeep(proj,me);fsAt=Date.now();
+  if(fresh.length)return 'both';
+  if(!o.out)return 'nofile';
+  // the map file: only written over when what is there is known to RouteLab
+  if(await DT.fs.exists(live)){const h=await hashOf(await DT.fs.readFile(live));
+    if(h!==o.out){const ok=new Set([me.out,...me.skip,...N.map(q=>q.out)]);if(!ok.has(h))for(const v of await verAll(proj)){ok.add(v.hash);ok.add(v.out)}if(!ok.has(h))return 'file';await DT.fs.writeFile(live,o.bytes||bytes)}}
+  else await DT.fs.writeFile(live,o.bytes||bytes);
+  me.out=o.out;me.wrote=1;fsKeep(proj,me);return 'ok';
+}
+const fsName=()=>{const u=navigator.userAgent;return (/Edg\//.test(u)?'Edge':'Chrome')+(/Windows/.test(u)?' on Windows':/Mac OS/.test(u)?' on a Mac':/Android/.test(u)?' on Android':/CrOS/.test(u)?' on a Chromebook':/Linux/.test(u)?' on Linux':'')};
+const fsClock=t=>new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+// the line under the name of the map
+function fsShow(now){
+  const b=$('fsst');if(!b)return;const s=now||(!fsRoot?'':fsPend&&(fsSt==='ok'||!fsSt)?'wait':fsSt);
+  const t={busy:'Saving in your folder…',wait:'Saving in your folder…',ok:'Saved in “'+(fsRoot?fsRoot.name:'')+'” '+(fsAt?fsClock(fsAt):''),ask:'Not saving: allow your folder',new:'Newer work from another computer',both:'Also changed on another computer',file:'The file was changed in another program',old:'Old version: not saved as newest',nofile:'Saved, but not as '+(fileKey?nameExt():'file'),err:'Could not save in your folder'}[s];
+  b.style.display=t&&fsWeb()?'':'none';b.textContent=t||'';b.className=/^(ask|new|both|file|err|nofile)$/.test(s)?'bad':'';
+}
+// asks which of two works goes on. Nothing is lost: the other one becomes a version
+async function fsChoose(){
+  const m=$('mbox'),proj=verProj(),o=fsFresh[0],shut=()=>$('modal').classList.remove('on');if(!o){openFiles();return}
+  const both=fsSt==='both',bad=e=>{console.error(e);toast('That did not work: '+(e&&e.message||e),6000)};
+  m.innerHTML='<h3>'+(both?'This map was changed in two places':'Newer work from another computer')+'</h3><div class="note" style="padding:0 0 8px">'+(both?'Choose which one to go on with. The other one is kept as a version, so nothing is lost.':'You have no changes here that are missing there.')+'</div>'
+    +'<div class="fr"><span><b>The other computer</b><br><small style="color:var(--mut)">'+esc(o.on||'')+' · '+esc(verWhen(o.at))+' · '+plural(+o.nC||0,'course')+' · '+plural(+o.nR||0,'route')+'</small></span></div>'
+    +'<div class="fr"><span><b>This computer</b><br><small style="color:var(--mut)">'+plural(courses.length,'course')+' · '+plural(routes.filter(r=>r.pts.length>1).length,'route')+'</small></span></div>'
+    +'<div class="rb" style="margin-top:12px"><button class="btn" id="fc_o" style="padding:10px 16px">Use the other one</button><button class="btn sec" id="fc_m" style="padding:10px 16px">Keep this one</button><button class="chip" id="fc_x" style="margin-left:auto">Not now</button></div>';
+  $('modal').classList.add('on');$('fc_x').onclick=shut;
+  $('fc_o').onclick=()=>{shut();fsOpenNow(o).catch(bad)};
+  $('fc_m').onclick=async()=>{shut();try{for(const q of fsFresh.slice())await fsAside(q);const me=fsMe(proj);for(const q of fsFresh)me.seen={...me.seen,...q.seen,[q.dev]:q.id};delete me.seen[fsDev];me.sig='-';fsKeep(proj,me);fsFresh=[];await fsNow(true)}catch(e){bad(e)}};
+}
+const fsBytes=async o=>{for(const p of [folderOf(o.proj)+'/'+fsClean(o.title)+' versions/RouteLab data/'+o.hash+'.map'])try{const b=await DT.fs.readFile(p);if(await hashOf(b)===o.hash)return b}catch(e){}
+  throw new Error('the map file is not in the folder yet. Wait until it is synced, and try again')};
+// the work of another device becomes a version here
+async function fsAside(o){
+  const b=await fsBytes(o),L=await verAll(o.proj);await vtx('blobs','readwrite',s=>s.put(new Blob([b]),o.hash));let out=o.out===o.hash?o.hash:'';
+  if(o.out&&!out)try{const x=await DT.fs.readFile(folderOf(o.proj)+'/'+fsLive(o.title,o.ext));if(await hashOf(x)===o.out){await vtx('blobs','readwrite',s=>s.put(new Blob([x]),o.out));out=o.out}}catch(e){}
+  await vtx('vers','readwrite',s=>s.put({id:o.proj+'|'+o.at+'|'+o.dev,proj:o.proj,n:(L.length?L[0].n:0)+1,at:o.at,title:o.title,ext:o.ext,name:o.name,note:'From the other computer',auto:true,from:o.ver?o.ver.n:0,chg:'',hash:o.hash,out,far:!out,nC:o.nC,nR:o.nR,state:o.state}));
+}
+async function fsOpenNow(o){
+  const b=await fsBytes(o),key=o.name+'|'+b.length,here=!!fileKey&&$('stage').classList.contains('on')&&verProj()===o.proj;
+  if(here&&verDirty())await saveVersion('Kept before opening the work from the other computer',true);
+  const rest=here?fsFresh.filter(q=>q.id!==o.id):[];
+  if(fileKey)flushSave();fsPend=false;await fsBusy;
+  for(const p of ['routes','courses','ver'])try{localStorage.removeItem('wcdviewer.'+p+'.'+key)}catch(e){}
+  exitLeg(false);edEnter(false);verOpening=true;
+  try{await load(new File([b],o.name),JSON.parse(JSON.stringify(o.state)))}finally{verOpening=false}
+  if(fileKey!==key)return;
+  setVerAt(o.ver&&o.ver.n?o.ver:null);
+  const me=fsMe(o.proj);me.seen={...me.seen,...o.seen,[o.dev]:o.id};delete me.seen[fsDev];me.id=o.dev===fsDev?o.id:'';me.sig=curSig();me.out=o.out;me.wrote=1;fsKeep(o.proj,me);fsFresh=rest;fsAt=Date.parse(o.at);fsTouch(true);
+  toast('Opened the work from '+verWhen(o.at),3500);
+}
+// the start screen: the maps in the folder
+let fsHs=0;
+async function fsHome(){
+  const box=$('fsbox');if(!box)return;const me=++fsHs;if(!fsWeb()){box.replaceChildren();return}
+  const el=(t,c,s)=>{const e=document.createElement(t);if(c)e.className=c;if(s)e.textContent=s;return e},out=[],bad=e=>{console.error(e);$('err').textContent='Could not use the folder: '+(e&&e.message||e)};
+  if(!fsRoot){const b=el('button','btn sec','Keep maps in a folder (OneDrive)');b.id='fsset';b.onclick=()=>fsAsk().catch(bad);out.push(b)}
+  else{
+    let st='prompt';try{st=await DT.permissions.state()}catch(e){}
+    const h=el('div','sub','Maps in “'+fsRoot.name+'”');h.style.padding='8px 0 0';out.push(h);
+    if(st!=='granted'){const b=el('button','btn sec','Open the folder “'+fsRoot.name+'”');b.id='fsopen';b.onclick=()=>fsAllow();out.push(b,el('div','sub','The browser asks you again after a restart. Choose “Allow on every visit” if it offers that.'))}
+    else{let E=[];try{E=await DT.fs.readdir(fsRoot.name)}catch(e){out.push(el('div','sub','The folder cannot be read. Has it been moved or renamed?'))}
+      const L=[],own=new Set();
+      for(const d of E)if(d.isDirectory&&/ versions$/.test(d.name)){const o=(await fsNows(fsRoot.name+'/'+d.name))[0];if(o){L.push({t:o.title,s:'saved '+verWhen(o.at)+(o.dev===fsDev?'':' on the other computer'),at:o.at,go:()=>fsOpenHome(o)});own.add(o.proj);own.add(fsLive(o.title,o.ext).toLowerCase())}}
+      for(const e of E)if(e.isFile&&MAP_EXT.test(e.name)&&!own.has(e.name.toLowerCase())&&!own.has(baseName(e.name))){let s={mtimeMs:0};try{s=await DT.fs.stat(fsRoot.name+'/'+e.name)}catch(x){}L.push({t:e.name,s:'file from '+verWhen(s.mtimeMs),at:new Date(s.mtimeMs).toISOString(),go:async()=>openAny(new File([await DT.fs.readFile(fsRoot.name+'/'+e.name)],e.name),true)})}
+      L.sort((a,b)=>b.at.localeCompare(a.at));if(!L.length&&E)out.push(el('div','sub','No maps there yet. Open one, and it is saved there.'));
+      for(const q of L.slice(0,12)){const d=el('div','rr'),s=el('span');s.append(el('b','',q.t),el('small','',q.s));d.append(s);d.tabIndex=0;d.setAttribute('role','button');d.onkeydown=e=>{if(e.key==='Enter')d.click()};d.onclick=()=>Promise.resolve(q.go()).catch(bad);out.push(d)}}
+  }
+  if(me===fsHs)box.replaceChildren(...out);
+}
+// from the start screen: a map that is also on this device opens from here first, so that nothing unsaved is lost; then the newest work follows
+async function fsOpenHome(o){
+  const r=(await idbAll().catch(()=>[])).find(q=>baseName(q.name)===o.proj);
+  if(!r){await fsOpenNow(o);return}
+  await load(new File([r.blob],r.name));await verOpened();await fsNow();
+  if(fsSt==='old')await fsOpenNow(o);else if(fsSt==='new'&&fsFresh.length===1)await fsOpenNow(fsFresh[0]);else if(fsSt==='new'||fsSt==='both')fsChoose();
+}
+// what choosing a folder means, before the browser's own window opens
+function fsAsk(){
+  if(!fsWeb())return Promise.resolve();const m=$('mbox'),st=$('stage'),home=!st.classList.contains('on');
+  return new Promise((res,rej)=>{
+    const box=home?$('fsbox'):m,end=()=>{if(!home)$('modal').classList.remove('on');else fsHome();res()};
+    box.innerHTML='<h3 style="margin:0 0 8px">Keep your maps in a folder</h3><div class="note" style="padding:0 0 8px;font-size:13px">Choose a folder inside OneDrive (or Dropbox). RouteLab then saves every map you work on there by itself, and OneDrive copies it to your other computers. If the browser refuses the folder, make a new one inside OneDrive, for example “RouteLab”, and choose that.</div><div class="note" style="padding:0 0 8px;font-size:13px">RouteLab itself sends nothing. What is in the folder is stored by OneDrive, and people you share the folder with can see it.</div><div class="rb"><button class="btn" id="fa_ok" style="padding:10px 16px">Choose folder…</button><button class="btn sec" id="fa_x" style="margin-left:auto;padding:10px 20px">Cancel</button></div>';
+    if(!home)$('modal').classList.add('on');$('fa_ok').scrollIntoView({block:'nearest'});$('fa_x').onclick=end;
+    $('fa_ok').onclick=()=>fsPick().then(ok=>{if(ok){end();toast('Your maps are now kept in “'+fsRoot.name+'”',4000)}},e=>{end();rej(e)})});
+}
+$('fsst').onclick=async()=>{if(fsSt==='ask')await fsAllow();else if(fsSt==='new'||fsSt==='both')fsChoose();else if(fsSt==='err'){toast('Could not save in your folder: '+fsErr,6000);fsTouch(true)}else openFiles()};
+document.addEventListener('visibilitychange',()=>{if(!fsWeb()||!fsRoot)return;if(document.hidden){if(fsPend)fsNow(true)}else if($('stage').classList.contains('on'))fsTouch(true);else fsHome()});
+addEventListener('focus',()=>{if(fsWeb()&&fsRoot&&$('stage').classList.contains('on')&&Date.now()-fsLast>5000)fsTouch(true)});
+setInterval(()=>{if(fsWeb()&&fsRoot&&!document.hidden&&$('stage').classList.contains('on')&&!fsPend)fsNow()},60000);
+addEventListener('beforeunload',e=>{if(fsPend&&fsWeb()&&fsRoot&&fileKey&&fsSt!=='ask'&&curSig()!==fsMe(verProj()).sig){fsNow(true);e.preventDefault()}});
+
 // ---- the Files dialog ----
 async function openFiles(){
   if(!fileKey)return;flushSave();const m=$('mbox'),proj=verProj(),me=++verSeq,fail=w=>e=>{console.error(e);toast(w+': '+(e&&e.message||e),5000)};
   if(edOn)edEnter(false);
   let L=[],news=[],err='',state='none',inst='';const root=folderOf(proj);
   try{if(DT&&DT.fs)state=await DT.permissions.state('full-access');else if(DT&&DT.install)inst=await DT.install.state()}catch(e){}
-  const ready=await folderReady(proj);
+  const ready=await folderReady(proj),web=fsWeb();
   try{if(ready)await folderSync(proj)}catch(e){err='Could not write in the folder: '+e.message}
   try{L=await verAll(proj);if(ready)news=await folderNew(proj,L)}catch(e){err=e.message}
   if(me!==verSeq)return;verList=L;
   const dirty=verDirty(),cur=L.find(v=>verAt&&v.n===verAt.n),top=L[0],best=L.find(v=>v.out);
   let packed=0,also=wide();try{packed=+localStorage.getItem('wcdviewer.pack.'+proj)||0;const a=localStorage.getItem('wcdviewer.also');if(a)also=a==='1'}catch(e){}
-  const where=ready?'<b>In your folder</b><br><small style="overflow-wrap:anywhere">'+esc(verDir(proj,verTitle(fileName)))+'</small>'
+  const where=web&&ready?'<b>Kept in your folder “'+esc(root)+'”</b><br><small style="overflow-wrap:anywhere">'+esc(fsLive(verTitle(fileName),nameExt()))+' always has your newest courses and map. The versions are in the folder “'+esc(verDir(proj,verTitle(fileName)).split('/').pop())+'”.</small>'
+    :web&&root?'<b>Your folder “'+esc(root)+'” is closed</b><br><small>The browser needs your permission again before RouteLab can save there. Choose “Allow on every visit” if it offers that.</small>'
+    :web?'<b>Only inside this browser, on this computer</b><br><small>Clearing the browser’s data deletes them. Choose a folder inside OneDrive or Dropbox, and RouteLab saves your maps there by itself.</small>'
+    :ready?'<b>In your folder</b><br><small style="overflow-wrap:anywhere">'+esc(verDir(proj,verTitle(fileName)))+'</small>'
     :DT&&DT.fs?(root?'<b>Your folder is not open yet</b><br><small>RouteLab must be allowed to use it again after each update.</small>':'<b>Only inside RouteLab on this computer</b><br><small>Choose a folder, such as one in Dropbox, and every version is saved there as a normal file.</small>')
-    :'<b>Only inside this browser, on this device</b><br><small>There is no folder you can find them in, and clearing the browser’s data deletes them. Save all versions to one .zip and put it in Dropbox. Open that .zip in RouteLab on another device to have them all there too.</small>'+(packed<L.length?'<br><small class="warn">'+(packed?plural(L.length-packed,'version')+' newer than your last .zip':'Not saved outside the browser yet')+'</small>':'');
-  const btn=ready?'<button class="chip" id="vf_show">Show folder</button><button class="chip" id="vf_pick">Change</button>':DT&&DT.fs?'<button class="chip" id="vf_pick">'+(root?'Allow':'Choose folder')+'</button>':'<button class="chip" id="vf_all">Save all versions (.zip)</button>'+(inst==='available'?'<button class="chip" id="vf_inst">Install as app, to use a folder</button>':inst==='installed'?'<button class="chip" id="vf_inst">Open the app</button>':'');
+    :'<b>Only inside this browser, on this device</b><br><small>There is no folder you can find them in, and clearing the browser’s data deletes them. Save all versions to one .zip and put it in OneDrive or Dropbox. Open that .zip in RouteLab on another device to have them all there too.'+(fsTop?' On a computer, Chrome and Edge can keep your maps in such a folder by themselves.':'')+'</small>'+(packed<L.length?'<br><small class="warn">'+(packed?plural(L.length-packed,'version')+' newer than your last .zip':'Not saved outside the browser yet')+'</small>':'');
+  const btn=web?(root?(ready?'':'<button class="chip" id="vf_allow">Allow</button>')+'<button class="chip" id="vf_web">Change folder…</button><button class="chip" id="vf_stop">Stop using it</button>':'<button class="chip" id="vf_web">Choose folder…</button><button class="chip" id="vf_all">Save all versions (.zip)</button>'):ready?'<button class="chip" id="vf_show">Show folder</button><button class="chip" id="vf_pick">Change</button>':DT&&DT.fs?'<button class="chip" id="vf_pick">'+(root?'Allow':'Choose folder')+'</button>':'<button class="chip" id="vf_all">Save all versions (.zip)</button>'+(inst==='available'?'<button class="chip" id="vf_inst">Install as app, to use a folder</button>':inst==='installed'?'<button class="chip" id="vf_inst">Open the app</button>':'');
   m.innerHTML='<h3>'+esc(verTitle(fileName))+': files and versions</h3>'
-    +'<div class="rc" style="margin:0 0 8px"><div class="note" style="padding:0;color:var(--ink)">'+where+'</div>'+(btn?'<div class="rb">'+btn+'</div>':'')+(state==='denied'||state==='unavailable'?'<div class="warn">RouteLab is not allowed to use files on this computer.'+(state==='denied'?' <button class="chip" id="vf_perm">Permissions</button>':'')+'</div>':'')+'</div>'
+    +'<div class="rc" style="margin:0 0 8px"><div class="note" style="padding:0;color:var(--ink)">'+where+'</div>'+(btn?'<div class="rb">'+btn+'</div>':'')+(!web&&(state==='denied'||state==='unavailable')?'<div class="warn">RouteLab is not allowed to use files on this computer.'+(state==='denied'?' <button class="chip" id="vf_perm">Permissions</button>':'')+'</div>':'')+'</div>'
     +(err?'<div class="warn">'+esc(err)+'</div>':'')
-    +news.slice(0,5).map((q,i)=>'<div class="rc" style="margin:0 0 8px;border-color:var(--acc)"><b>New in the folder: '+esc(q.name)+'</b><div class="note" style="padding:0">Changed '+esc(verWhen(q.at))+'. It is not in any version yet.</div><div class="rb"><button class="chip" data-new="'+i+'">Open it</button></div></div>').join('')
+    +news.slice(0,5).map((q,i)=>'<div class="rc" style="margin:0 0 8px;border-color:var(--acc)"><b>New in the folder: '+esc(q.name)+'</b><div class="note" style="padding:0">Changed '+esc(verWhen(q.at))+'. It is not in any version yet.</div><div class="rb"><button class="chip" data-new="'+i+'">Open it</button>'+(web?'<button class="chip" data-skip="'+i+'">Not needed</button>':'')+'</div></div>').join('')
     +'<div class="fr"><span>'+(dirty?'<b>Not saved as a version yet</b><br><small>'+(cur?'Changed since version '+cur.n:'')+'</small>':'<b>You have version '+(verAt?verAt.n:'')+' open</b><br><small>'+(top&&verAt&&top.n>verAt.n?'<span class="warn">The newest is version '+top.n+'</span>':'This is the newest version')+'</small>')+'</span></div>'
     +'<div class="rb" style="margin:2px 0 8px"><input id="vs_note" maxlength="200" placeholder="What changed? (optional)" style="flex:1;min-width:150px;width:auto"><button class="btn" id="vs_save" style="padding:10px 16px">Save version '+((top?top.n:0)+1)+'</button></div>'+(ready?'':'<label class="rb" style="margin:0 0 10px;flex-wrap:nowrap"><input type="checkbox" id="vs_also" style="width:20px;height:20px;flex:none"'+(also?' checked':'')+'><span>Also save the '+esc(top?top.ext:'')+' as a file, to send or put in Dropbox</span></label>')
-    +L.map((v,i)=>'<div class="fr vrow" style="align-items:flex-start"><span style="min-width:0"><b>Version '+v.n+(v.other?' (other device)':'')+'</b>'+(v===best&&dirty?' <small class="warn" style="padding:0">without your latest changes</small>':v===best?' <small style="background:#2e7d3220;color:#2e7d32;border-radius:999px;padding:2px 8px;font-weight:700">'+(v===top?'newest, send this':'newest .wcd')+'</small>':'')+'<br><small style="color:var(--mut)">'+esc(verWhen(v.at))+' · '+plural(v.nC,'course')+(v.nR?' · '+plural(v.nR,'route'):'')+(v.note?'<br><span style="color:var(--ink)">'+esc(v.note)+'</span>':v.auto?'<br>From '+esc(v.name):'')+(v.chg?'<br>'+esc(v.chg):'')+(v.out?'':'<br>The courses changed in RouteLab could not be written to '+esc(v.ext))+(v.out&&v.out!==v.hash?'<br>Courses written by RouteLab: '+(v.ext==='.wcd'?'open the file in Condes':'open the file')+' to check it before you send it':'')+'</small></span>'
-      +'<span class="rb" style="margin:0;flex-direction:column;align-items:stretch;flex:none">'+(v.out?'<button class="chip" data-a="send" data-v="'+i+'">'+(ready?'Show file':'Save '+esc(v.ext||'file'))+'</button>':'')+'<button class="chip" data-a="more" data-v="'+i+'">More…</button></span></div>').join('')
+    +L.map((v,i)=>'<div class="fr vrow" style="align-items:flex-start"><span style="min-width:0"><b>Version '+v.n+(v.other?' (other device)':'')+'</b>'+(v===best&&dirty?' <small class="warn" style="padding:0">without your latest changes</small>':v===best?' <small style="background:#2e7d3220;color:#2e7d32;border-radius:999px;padding:2px 8px;font-weight:700">'+(v===top?'newest, send this':'newest .wcd')+'</small>':'')+'<br><small style="color:var(--mut)">'+esc(verWhen(v.at))+' · '+plural(v.nC,'course')+(v.nR?' · '+plural(v.nR,'route'):'')+(v.note?'<br><span style="color:var(--ink)">'+esc(v.note)+'</span>':v.auto?'<br>From '+esc(v.name):'')+(v.chg?'<br>'+esc(v.chg):'')+(v.out?'':v.far?'<br>Open it (More…) to save it as a file':'<br>The courses changed in RouteLab could not be written to '+esc(v.ext))+(v.out&&v.out!==v.hash?'<br>Courses written by RouteLab: '+(v.ext==='.wcd'?'open the file in Condes':'open the file')+' to check it before you send it':'')+'</small></span>'
+      +'<span class="rb" style="margin:0;flex-direction:column;align-items:stretch;flex:none">'+(v.out?'<button class="chip" data-a="send" data-v="'+i+'">'+(ready&&!web?'Show file':'Save '+esc(v.ext||'file'))+'</button>':'')+'<button class="chip" data-a="more" data-v="'+i+'">More…</button></span></div>').join('')
     +'<div class="rb" style="margin-top:12px"><button class="chip" id="vs_rt">Routes file, copy routes…</button><button class="btn sec" id="vs_ok" style="margin-left:auto;padding:10px 20px">Done</button></div>';
   $('modal').classList.add('on');
   const on=(id,f)=>{const e=$(id);if(e)e.onclick=f},shut=()=>$('modal').classList.remove('on');
   on('vs_ok',shut);on('vf_all',()=>verPack(proj).then(openFiles,fail('Could not save the versions')));
   if($('vs_also'))$('vs_also').onchange=e=>{try{localStorage.setItem('wcdviewer.also',e.target.checked?'1':'0')}catch(x){}};on('vs_rt',openSaveLoad);
+  on('vf_allow',()=>fsAllow().then(openFiles));on('vf_web',()=>fsAsk().then(openFiles,fail('Could not use the folder')));on('vf_stop',()=>fsStop().then(()=>{toast('RouteLab no longer saves there. The files stay in the folder.',4000);openFiles()},fail('Could not stop')));
+  // a file that was changed elsewhere and is not wanted: a copy stays in the folder with the versions, and RouteLab may write over the map file again
+  m.querySelectorAll('[data-skip]').forEach(b=>b.onclick=async()=>{const q=news[+b.dataset.skip];try{const x=await DT.fs.readFile(q.path),h=await hashOf(x),me=fsMe(proj),D=verDir(proj,verTitle(fileName));
+    if(!q.path.startsWith(D+'/')){await DT.fs.mkdir(D);await writeNew(D,verTitle(fileName)+' not used '+localDay(q.at)+extOf(q.name),x)}me.skip=[...me.skip,h].slice(-50);me.wrote=0;fsKeep(proj,me);await fsNow(true)}catch(e){fail('Could not put the file aside')(e)}openFiles()});
   on('vf_show',()=>DT.shell.openPath(verDir(proj,verTitle(fileName))).catch(fail('Could not open the folder')));
   on('vf_perm',()=>DT.permissions.manage().then(openFiles,fail('Could not open the permissions')));
   on('vf_pick',async()=>{try{const p=await DT.permissions.request(['full-access']);if(p['full-access']!=='granted'){openFiles();return}if(root&&!ready)openFiles();else await pickFolder(proj)}catch(e){fail('Could not open the folders')(e)}});
   on('vf_inst',()=>DT.install[inst==='installed'&&DT.install.open?'open':'request']().then(openFiles,fail('Could not install')));
   on('vs_save',async()=>{const b=$('vs_save'),f=$('vs_also')&&$('vs_also').checked;b.disabled=true;try{const v=await saveVersion($('vs_note').value.trim(),false);toast('Saved version '+v.n);if(f&&v.out)await verSend(v)}catch(e){fail('Could not save the version')(e)}openFiles()});
-  m.querySelectorAll('[data-new]').forEach(b=>b.onclick=async()=>{const q=news[+b.dataset.new];try{if(verDirty())await saveVersion('Kept before opening '+q.name,true);const x=await DT.fs.readFile(q.path);shut();flushSave();exitLeg(false);await load(new File([x],q.name));await verOpened()}catch(e){fail('Could not open the file')(e)}});
+  m.querySelectorAll('[data-new]').forEach(b=>b.onclick=async()=>{const q=news[+b.dataset.new];try{if(verDirty())await saveVersion('Kept before opening '+q.name,true);const x=await DT.fs.readFile(q.path);shut();flushSave();exitLeg(false);await load(new File([x],web?q.name.replace(/( RouteLab)-[^.]*(?=\.\w+$)/,'$1'):q.name));await verOpened()}catch(e){fail('Could not open the file')(e)}});
   m.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{const v=L[+b.dataset.v];
     if(b.dataset.a==='more'){verMore(v);return}
-    if(ready)DT.shell.showItemInFolder(verDir(proj,v.title)+'/'+verFile(v)).catch(fail('Could not show the file'));else if(verDirty()&&!v.other)verAsk(v,top);else verSend(v).catch(fail('Could not save the file'))});
+    if(ready&&!web)DT.shell.showItemInFolder(verDir(proj,v.title)+'/'+verFile(v)).catch(fail('Could not show the file'));else if(verDirty()&&!v.other)verAsk(v,top);else verSend(v).catch(fail('Could not save the file'))});
 }
 // saving the file of a version while newer changes are on the map: the file would not have them, so ask which one is meant
 function verAsk(v,top){
@@ -7144,7 +7332,7 @@ let mtDirtC=null;
 const mtDirty=()=>{if(!MD||!FW)return false;if(!mtDirtC||mtDirtC[0]!==FW.objs||mtDirtC[1]!==FW.hid||mtDirtC[3]!==FW.se)mtDirtC=[FW.objs,FW.hid,mtSum()!==mtBase,FW.se];return mtDirtC[2]};
 const mtSumOf=m=>m?JSON.stringify([m.objs,(m.hid||[]).map(h=>h.i),...mtSeT(m)]):'[[],[]]';
 const mtOut=()=>MD&&FW&&mtAny(FW)&&(mtDirty()||FW.sheets.length||FW.ok.length)?{...FW,geo:mtGeo()}:undefined;
-let mtST=0;function mtSave(){clearTimeout(mtST);mtST=setTimeout(mtFlush,400)}
+let mtST=0;function mtSave(){fsTouch();clearTimeout(mtST);mtST=setTimeout(mtFlush,400)}
 function mtFlush(){clearTimeout(mtST);mtST=0;if(!MD||!FW||!fileKey)return Promise.resolve();if(mode==='m'&&edLive&&routes.length)refindKeep(mtDiff());const k=fileKey,o=mtOut(),r=o&&{fw:o,geo:o.geo,proj:mtProj(),at:Date.now()};
   return mtx('fw','readwrite',s=>r?s.put(r,k):s.delete(k)).catch(e=>{console.error(e);toast('Your map changes could not be saved on this device. Press Save map to keep them.',6000)})}
 addEventListener('pagehide',()=>{if(mtST)mtFlush()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&mtST)mtFlush()});
