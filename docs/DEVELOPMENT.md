@@ -46,8 +46,9 @@
 Keys keep the app's old name, `wcdviewer`, so that saved work still opens.
 
 - `localStorage`: `wcdviewer.routes.<file>`, `.courses.<file>`, `.hard.<file>` (forest hardness), `.checkok.<file>` and more. `<file>` is name and size.
-- `IndexedDB`: `wcdviewer` (recent maps, height models), `wcdviewer.versions` (versions, never changed or deleted), `wcdviewer.mapping` (fieldwork, scans).
+- `IndexedDB`: `wcdviewer` (recent maps, height models), `wcdviewer.versions` (versions, never changed or deleted, except for their name), `wcdviewer.mapping` (fieldwork, scans).
 - A new version of a file with the same name takes over the routes: `findPrev()` and `migrate()`.
+- File > Rename… (or a click on the name) gives the open map another name: `renameMap()`. Everything above is found by the file's name, so all of it moves, for all files of the same map (`baseName()`), versions included. Records are copied first, then the names in `localStorage` and `fileKey` change in one go, and the old records are deleted last; when something fails before that, all is put back. Things kept as `wcdviewer.<word>.<name|size>` move by themselves. Something kept once per map must be added to `LS_PROJ`.
 - Never put classes on the course objects: `edHash()` covers those, and saved course edits would be dropped. Read them with `clsOf(co)`.
 - Class names are shown in English (M21, W21) or, with `settings.names` = `da`, in Danish (H21, D21). `clsName(n)` does this for showing only. The keys of `RUN_CLS`, saved data and names read from a file stay as they are, also when saving. A new name typed in the app is kept in the language shown.
 
@@ -68,7 +69,9 @@ Keys keep the app's old name, `wcdviewer`, so that saved work still opens.
 - Results may differ a little from the computer because the network's weights are stored at half size. Checked on one tile: the same objects.
 - Everything in `gen/` is a plain file, because some hosts do not serve packed ones. `tools/native.txt` lists the compiled parts of the libraries that are taken. If AutOmap starts to use another part, add it there.
 - At most 1.5 km² at a time (`GN_MAX`), because of memory. The area is rounded out to whole metres.
-- Test hook: `__gen`. Test: `node tests/generator/make.mjs <file.laz>`.
+- A marked area on the open map: the Map tool `gen` (functions `gq…`, state `GQ`). The box is in map units, so it follows the turned map. AutOmap makes 40 m more on each side, and at least 200 x 200 m, because it needs the ground around a place. The result is cut to the box (`gqClip`), objects the map already shows are left out (`gqKnown`: same symbol, three quarters of it in the same place), and the rest is added as fieldwork in one step of Undo. It runs while the map is edited, and belongs to the map that was open when it started.
+- A selection box drawn just before Generate is pressed is used as the area.
+- Test hook: `__gen`. Tests: `node tests/generator/make.mjs <file.laz>` and `node tests/generator/area.mjs <map> <file.laz> [phone]`.
 
 ## Route analysis
 
@@ -137,6 +140,7 @@ Keys keep the app's old name, `wcdviewer`, so that saved work still opens.
 ## Round menu and tool icons
 
 - `qmShow` draws the menu; `qmCourse`, `qmRoutes` and `mtTab.menu` choose its tools from what was pressed. It opens on right click, or when a finger is held still for half a second (`qmHold`).
+- Mouse, all tabs: pressing the right button opens the menu at once (`qmR`), `pick` finds the tool in the direction of the pointer, and letting go chooses it (`qmLet`). Without movement the menu stays open for a click. The right button never moves the map; the scroll button does. In the Map tab the left button draws a selection box where there is nothing to grab, so there is a tool that moves the map (`pan`, H). A finger moves the map as before.
 - While something is being drawn in the Map tab a right click finishes the drawing instead (`mtTab.hold`).
 - `IC` holds the icons, drawn for RouteLab. The buttons in the Courses tab and the menu share them.
 
@@ -146,16 +150,42 @@ Keys keep the app's old name, `wcdviewer`, so that saved work still opens.
 - `CT_SYM` goes from description number to map symbols, `CT_SAY` the other way. Point features: the symbol's own point. Short lines and small areas: the middle. Long lines: the closest point. Junctions and crossings: where the lines meet. Column G picks the side, part, corner, tip or end.
 - Hills and depressions are closed contours, also when they are drawn in pieces. Spurs and re-entrants are the line through the bends of the contours, so they get 5 m instead of 0.2 mm on the map.
 - Without a description the nearest feature within about 10 m is a guess, and is never part of "Centre all".
-- A control that several courses use is never moved by these buttons. It can be placed by hand with Move.
+- `alt` in the result is what the Centre buttons offer: the nearest of each kind, single things first (`pt`: point symbols, junctions, small rings), from 0.3 m (`CT_ON`) to 15 m. The tolerance of 0.2 mm is only for the Check list, never a reason to offer nothing. A line that passes under the control must not hide a point symbol beside it.
+- The smallest hill, depression, marsh and earth bank are point symbols with a contour, marsh or bank number (`CT_MIN`). Point symbols with the map's own number are "symbol", unless they are purple.
+- `ctSnap`: a control that is dragged or put down settles on its feature within 12 pixels and 10 m. Alt turns it off.
+- A control that several courses use can be centred with its own button, which says how many courses change; the text and the message name them. "Centre all" leaves those controls out.
 - Not found on the map: saddle, terrace, broken ground, narrow passage, firm ground, copse, charcoal burning ground. "Upper part", "lower part" and "foot" do not change the centre.
+
+## Descriptions from the map
+
+- `dgFind(q, reach)` lists what the map shows at a place as whole descriptions, the likeliest first: `{d, x, y, off, w}`, sorted by `off` (metres) + `w` (how unlikely that kind is). The first one is `sure` when it is within 0.2 mm, has a low `w`, and the next feature is clearly behind. `dgOf(code)` gives the at most four worth showing.
+- Column C is only set when another one of the same kind is within 0.6 of the circle's radius. Column G comes from the shape (end, corner, tip, edge, part, between, foot of a cliff). The side of a point feature is never guessed: where the circle stands says nothing about it. Heights are never guessed.
+- `DG_SAY` holds words that setters use and `CT_SAY` does not: a small crossable watercourse is a "minor water channel", a narrow strip of thicket a "thicket".
+- Shown on the selected control ("Use: ..."), in the description window (`ctDesc`) and for a whole course or all controls (`dgAll`, one undo step). A description that is there is never replaced without a tap on another one.
+- `dgFit(q, d)` says when a control does not stand where its description says. It is silent when the map cannot settle it: words that setters mix count as one (`DG_FAM`), and features that are often not drawn (`dgSoft`) only count when the map clearly shows something else there. Shown on the selected control, in the course's list and at the top of Check (`dgRender`). OK there counts until the control or its description changes.
+- A short stroke of a contour that starts on a closed contour counts as a slope line (`ctFeats`): inside the ring it means a depression. This is only used for controls, not for the climb of routes.
+- Test: tests/map-tab/t33.js.
 
 ## Map tab
 
 - `MD` holds the objects of the opened file and is never changed. `FW` holds the fieldwork: new objects, corrected copies and a list of hidden objects.
-- Drawing: `mtHow()` is point by point, curve, freehand, rectangle or circle (`mtShapePts`). Freehand only has a key (Q) and is what a pen does.
-- Curve: `mtCurve` puts handles on the tapped points so that the line runs smoothly through them. A point with `cv` has a curved piece leading to it, so straight and curved pieces can follow each other in one line. The result is ordinary Bezier points, which all file formats keep.
+- Drawing: `mtHow()` is point by point with curves, 90° 45°, freehand, rectangle or circle (`mtShapePts`). Each is a tool of its own (`mtSetHow`): only one is on, and choosing another tool ends it. A rectangle and a circle are always closed, as a line too. Freehand only has a key (Q) and is what a pen does.
+- Curves are drawn as in OpenOrienteering Mapper (its `draw_path_tool.cpp` was read for the behaviour, no code was taken): a click is a corner, press and drag gives the line a direction at that point, and a piece is curved when both its ends have a direction. The length of the handles is 0.39 of the distance, not the length of the drag (`mtCurve`). Pressing on the last point again and dragging makes a corner with a new direction. With a finger it is the same: one finger draws, two fingers move the map. Differences: snapping is a switch, not Shift.
 - Course symbols: `drawOv` leaves courses, their symbols, comments and routes out of this tab. Symbols 7xx of the map file (`mtCrs`) are not offered or picked, and colours that only they use (`mtCrsCols`) are not shown. Nothing is removed from the file.
-- Other tools (`mtTool`): select, turn, measure.
+- Ctrl (`mtCtl`, also Cmd) while drawing: `mtRay` keeps to 0, 45, 90... degrees from the piece before (`mtBaseA`), and the first piece to horizontal, vertical and 45. While a point is dragged it always counts from horizontal. Thin help lines (`mthelp`) show the directions while Ctrl or the 90° tool is in use; they are only on the screen.
+- Enter closes the drawing (`mtFinish(true,true)`), a right click, a double click and Finish leave a line open. With the 90° tool Enter ends in right angles: `mtSqClose`, and `mtSqEnd` when the last side runs at 45 degrees.
+- The selection box takes everything that touches it (`mtTouch`). The 90° tool uses the same function from the direction of the first side, with right angles easier to hit than 45; `mtSqClose` makes the last side of an area fit.
+- Ctrl and a click on an object before drawing, or the button "Take a direction…" (the way on a phone), takes its direction (`mtDirA`): the first side follows it or goes in steps of 45 degrees from it, the others too while Ctrl is held. A point symbol that can turn is placed in that direction. It counts for one object. Ctrl where there is nothing to take a direction from works as above.
+- Shift while drawing (`mtShf`; on a phone the switch "Snap and join", `mtJn`) snaps even when Snap is off, and `mtAddJoined` makes the new line one with the lines whose ends it starts or stops at, or the new area one with the areas it was snapped to. Only with the same symbol; with another symbol, or in the middle of a line, it only snaps. A line that is joined at both its ends becomes closed.
+- Other tools (`mtTool`): select, edit line (`seg`), turn, resize (`size`), fill, measure, trace.
+- Select: Shift or Ctrl and a click adds an object or takes it away, and with a drag adds what is in the box. On a point of the selected object Ctrl deletes the point. Dragging what is selected with Ctrl moves it horizontally, vertically or at 45 degrees (`mtMoveP`).
+- Cut (`mtPend` is `cut`, stays on until Done): a click cuts a line in two (`mtCut`), a drag along it takes out that stretch as in Mapper (`mtCutDrag`, `mtCutDo`), a drag from edge to edge divides an area along a straight line (`mtCutArea`). In Mapper that line can have corners; not here.
+- Measure: a short right click is Done (`fin`, `done`). Held, or moved, the right button opens the menu as elsewhere.
+- Edit line: `mtSegAt` finds the side under the pointer, `mtSegMove` moves both its points. A click without a drag (`mtSegTap`, `mtBend`) makes the piece curved or straight; Ctrl and a click on a point deletes the point, in Select too. "Keep angles" (`mtOpt.keep`, Ctrl turns it around while dragging) moves the side parallel and lets the sides next to it grow or shrink.
+- Resize does nothing to point symbols and texts: their size belongs to the symbol. Several of them move apart.
+- Tools that need an object (`MT_ASK`: change symbol, fill object, direction, connect) ask for it when nothing is selected: `mtPend` is then `ask:` and the name.
+- Fill: `mtRegion` draws all lines and edges into a grid of squares, floods it from the tapped place, does it again finer, and then replaces the edge of the squares by the pieces of the real lines (`follow`), so curves stay curves. Contours, form lines and technical lines (6xx) do not close anything off. Line ends up to 2.5 m from another line count as closed. Islands from 60 m² become holes. When the place is exactly one existing area, that area gets the new symbol instead. When that finds nothing, lines drawn in RouteLab are tried once more with contours counted and gaps of up to 9 dots on the screen closed. A click on an edge takes the place beside it.
+- Connect: lines at their nearest ends (`mtJoin`), areas that touch or nearly touch (up to 1.5 m) by `mtUnion`, which uses the package polygon-clipping and puts the curves back. The first object keeps its symbol, and a line its direction.
 - Symbol window: `mtPaneSym`. It is only built again when `mtSymKey()` changes. The colours are a page of their own (`mtPaneCol`, `mtColRows`). Hiding a colour sets a class on its group in the drawing (`mtColDraw`), only in this tab; the file, field sheets and prints keep every colour. Symbols with all colours hidden cannot be picked or snapped to (`mtSymHid`).
 - IOF symbol sets: `IOF` holds all map symbols of ISOM 2017-2, ISSprOM 2019-2, ISMTBOM 2022 and ISSkiOM 2019 (no course symbols). The data is the text in `<script id="iofdata">`: JSON, gzip, base64, made by `tools/make_symbol_sets.py`. `iofReady` must be awaited before a map is read. Symbols the map lacks have keys such as `ismtbom:819`, so that numbers with different meanings in two sets do not mix. `iofJoin` finds the map's own symbol for each one, `iofCols` its colours (matched in printing order), `iofSize` the size for the map's scale.
 - When saving, `iofPlan` adds only the symbols and colours that were drawn with: `iofOmap` for `.omap`, `iofOcd` for `.ocd` and `.wcd`. New `.omap` colours need `<spotcolors>` when the file has spot colours, or Mapper hides them. New `.ocd` symbols need an icon.
@@ -221,19 +251,28 @@ cd tests/map-tab && mkdir -p shots
 CHROME=/path/to/chrome node t2.js /path/to/map.wcd name
 ```
 
-- `t2.js` draw, edit, undo and save. `t8.js` shortcuts and undo in all three tabs. `t11.js` curves, right angles, and no course symbols in the Map tab. `t5.js` touch. `t9.js` print layouts and their PDF (needs `pdfinfo`). `t10.js` older layouts, copying them, the frame by touch. `t7.js` shapes, turning, measuring and colours. `t6.js` route times after a map change, versions, scans.
+- `t2.js` draw, edit, undo and save. `t8.js` shortcuts and undo in all three tabs. `t11.js` corners and curves, right angles, and no course symbols in the Map tab. `t5.js` touch. `t9.js` print layouts and their PDF (needs `pdfinfo`). `t10.js` older layouts, copying them, the frame by touch. `t7.js` shapes, turning, measuring and colours. `t6.js` route times after a map change, versions, scans.
 - `t12.js map set tag` draws every symbol of an IOF set, saves, opens again and takes a picture before and after. `t13.js map pc|phone tag` chooses sets, searches and draws.
 - `t14.js map.ocd courses.ocd pc|phone tag` opens a map and an OCAD course setting project of the same area together, again, and one after the other.
 - `t18.js pc|phone [set]` makes new maps, draws every symbol, saves and opens `.omap` and `.ocd`, and lays a picture on an empty map. It needs no map of your own.
+- `t34.js pc|phone [map]` gives a map another name and compares all that is kept on the device before and after, also when the storage is full. It needs no map of your own.
 - `t26.js pc|phone folder` backgrounds: every file type, placing, tracing, walls. `python3 make_bg.py folder` makes its made-up files first (needs Pillow, numpy, reportlab, ezdxf, pyshp and pyproj). It needs no map of your own.
 - `t3.js` takes a `_RouteLab.zip` from AutOmap. `t4.js` makes a field sheet and reads it back from a simulated scan and photo, and needs `pdftoppm` and Python with Pillow and numpy.
 - `t15.js map.wcd pc|phone 1..6` routes after a map change. `t16.js map.wcd isom|issprom|ismtbom|isskiom|map|routes` impassable symbols and barriers.
 - `t22.js pc|phone` indoor routes on a made-up building with three floors: linking stairs, doors, corners, one-way passages, warnings, PDF (needs `pdftoppm`), saving. It needs no map of your own.
-- `t23.js pc|phone` route choices on a made-up mountain bike map. It needs no map of your own.
 - `t24.js pc|phone` sprint routes on a made-up town. It needs no map of your own.
 - `t21.js pc|phone` the warning on sprint, mountain bike and ski maps. It needs no map of your own.
-- `t28.js [page]` the start screen on short phone screens: everything can be reached with a finger (needs no map).
+- `t23.js pc|phone` route choices on a made-up mountain bike map. It needs no map of your own.
 - `t27.js map pc|phone` the RouteLab logo on prints (needs `pdftotext`).
+- `t28.js [page]` the start screen on short phone screens: everything can be reached with a finger (needs no map).
+- View keys (`mtView`, `mtVwDraw`): F2 hatches areas, F3 shows thin lines and outlines, F4 multiplies the colours that are printed over the others (`mtInk`, a rule of thumb from the CMYK values), F10 hides the backgrounds. They are classes on the drawing with one style rule per colour, only in the Map tab and on the screen. In Courses and Routes F4 is the course overprint.
+- Menu items get their icon from their button, or from `MIC`. A new item needs one (`t31.js` checks).
+- Symbols: right click (or press and hold) in the list, or "Hide, edit symbol" in the round menu, opens `mtSymMenu`. Hidden (`mtSHid`) and protected (`mtPro`) symbols are about the screen only and are kept per map in localStorage. `mtHits(..., true)` also finds protected ones; a hidden symbol is shown again when one draws with it.
+- Editing a symbol: `FW.se` holds only what differs from the file (name, colours, numbers in the file's units, size factor) and a mark of the original (`was`), so that an edit is not applied to a file that already has it. `mtSeInfo` lists what can be edited, `sePut` puts it in the open map, `mtSeSync` draws the affected objects again. Saving: `mtSeOmap` replaces the symbol in the text, `mtSeOcd` patches the record in place (OCAD 12 and newer; the small icon in the record is not redrawn). A part that is shared with other symbols becomes a private copy. Symbols from the IOF sets can be edited once they are in the file.
+- `t32.js <map> [phone]` hide, protect, edit, save and open again. It works with .wcd, .ocd and .omap.
+- `t31.js <map>` the view keys and the menu icons.
+- `t29.js pc|phone` Ctrl and 45 degrees, edit line, resize, rotate, fill, fill object, change symbol, direction, connect, the round menu. It needs no map of your own.
+- `t30.js` the three mouse buttons in all tabs, and the tool that moves the map. It needs no map of your own.
 - `mapper.sh` takes a screenshot of a file opened in OpenOrienteering Mapper.
 - In the browser, `window.__wcdTest`, `window.__dem` and `window.__mt` give tests access to the app.
 

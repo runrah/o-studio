@@ -2,7 +2,7 @@
 const T=require('./t.js');(async()=>{const p=await T.start({phone:true});const ok=(n,c,x)=>console.log(c?'ok  ':'FAIL',n,x===undefined?'':JSON.stringify(x).slice(0,300));const shot=n=>p.screenshot({path:'shots/ph_'+n+'.png'});
 await p.open(process.argv[2]);await p.evaluate(()=>__mt.setMode('m'));await p.waitForTimeout(400);await shot('1');
 const cdp=await p.context().newCDPSession(p);const tch=(type,pts)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:pts.map(([x,y],id)=>({x,y,id}))});const tap=async(x,y)=>{await tch('touchStart',[[x,y]]);await tch('touchEnd',[]);await p.waitForTimeout(60)};
-const vis=await p.evaluate(()=>['mSel','mDraw','mSym','mUndo','mCurve','mSq','mSnap','mPap','mSave'].map(i=>{const b=document.getElementById(i);if(!b)return [i,0];const r=b.getBoundingClientRect(),e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return [i,Math.round(r.x),Math.round(r.y),e===b||b.contains(e)]}));console.log(JSON.stringify(vis));
+const vis=await p.evaluate(()=>['mSel','mDraw','mSym','mUndo','mSq','mSnap','mPap','mSave'].map(i=>{const b=document.getElementById(i);if(!b)return [i,0];const r=b.getBoundingClientRect(),e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return [i,Math.round(r.x),Math.round(r.y),e===b||b.contains(e)]}));console.log(JSON.stringify(vis));
 const btn=(t,r='body')=>p.evaluate(([t,r])=>{const b=[...document.querySelectorAll(r+' button')].find(b=>b.textContent.startsWith(t)&&b.offsetParent);if(!b)return false;b.click();return true},[t,r]);
 await p.evaluate(()=>{const b=__mt.flat(__mt.MD.obj(4000)).bb;const cx=(b[0]+b[2])/2,cy=__mt.flip()-(b[1]+b[3])/2;__mt.view({x:cx-800,y:cy-1500,w:1600})});
 await p.tap('#mDraw');await p.waitForTimeout(500);await shot('2');

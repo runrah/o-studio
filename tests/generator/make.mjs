@@ -25,7 +25,8 @@ try {
   page.on('pageerror', e => errors.push(e.message))
   await page.route(/overpass/, r => r.abort())              // the test sends nothing to other servers
   await page.goto(`http://127.0.0.1:${server.address().port}/`)
-  await page.click('#gnNew')
+  await page.evaluate(() => window.__nw.open())
+  await page.click('#nw_g')
   const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.click('#gnSide button:has-text("Choose files")')])
   await chooser.setFiles(laz)
   await page.waitForFunction(() => window.__gen.s.look && !window.__gen.s.busy, null, { timeout: 120000 })

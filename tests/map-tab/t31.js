@@ -1,0 +1,13 @@
+// t31.js <map file>: the view keys F2, F3, F4 and F10 in the Map tab, and an icon for every item of the menus
+const T=require('./t.js');(async()=>{const p=await T.start();let bad=0;const ok=(n,c,x)=>{if(!c)bad++;console.log(c?'ok  ':'FAIL',n,x===undefined?'':JSON.stringify(x).slice(0,300))};
+await p.open(process.argv[2]);await p.evaluate(()=>__mt.setMode('m'));await p.waitForTimeout(400);for(let i=0;i<6;i++){await p.mouse.move(600,420);await p.mouse.wheel(0,-300);await p.waitForTimeout(80)}
+const cls=()=>p.evaluate(()=>document.querySelector('#mapwrap').firstChild.getAttribute('class')||''),clip={x:240,y:0,width:680,height:800},pic=async n=>{await p.waitForTimeout(250);return (await p.screenshot({path:'shots/V_'+n+'.png',clip})).toString('base64')};
+await p.waitForTimeout(3500);const a=await pic('0');let was=a;
+for(const [k,c] of [['F2','vwh'],['F3','vwb'],['F4','vwo']]){const t=Date.now();await p.keyboard.press(k);const ms=Date.now()-t;ok(k+' on',(await cls()).includes(c),ms+' ms');const b=await pic(k);ok(k+' changes the picture',b!==a);await p.keyboard.press(k);ok(k+' off',!(await cls()).includes(c))}
+await p.waitForTimeout(3500);ok('the map is as before',await pic('9')===a);
+// something new is hatched too, and other tabs are not touched
+await p.keyboard.press('F2');await p.evaluate(()=>{const k=(__mt.MD.by['401']||__mt.MD.by['401.0']).key;__mt.setFW([{id:1,s:k,t:3,p:[{z:true,n:[{x:0,y:0},{x:900,y:0},{x:900,y:900}]}]}])});ok('what is drawn is hatched too',await p.evaluate(()=>!!document.querySelector('#mapwrap [f="1"].va')));
+await p.evaluate(()=>__mt.setMode('c'));await p.waitForTimeout(200);ok('not in Courses',!(await cls()).includes('vwh'));await p.evaluate(()=>__mt.setMode('m'));await p.waitForTimeout(200);ok('there again in Map',(await cls()).includes('vwh'));
+await p.keyboard.press('F10');ok('F10 without backgrounds says so',/no backgrounds/.test(await p.evaluate(()=>document.querySelector('#toast').textContent)));
+for(const m of ['m','c','r']){await p.evaluate(m=>__mt.setMode(m),m);await p.waitForTimeout(200);for(const k of ['File','Edit','View','Tools','Help']){await p.click('#menub [data-m="'+k+'"]');const r=await p.evaluate(()=>[...document.querySelectorAll('#mdrop button')].filter(b=>!b.querySelector('i svg')).map(b=>b.children[2].textContent));ok(m+' '+k+': an icon for each item',!r.length,r);if(m==='m')await p.screenshot({path:'shots/V_'+k+'.png',clip:{x:0,y:0,width:520,height:800}});await p.keyboard.press('Escape');await p.evaluate(()=>document.body.click())}}
+ok('errors',!p.errs.length,p.errs);await p.done();process.exit(bad?1:0)})().catch(e=>{console.log(e);process.exit(1)})
