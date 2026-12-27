@@ -6,7 +6,7 @@ Use it at **https://routelab-orienteering.org**.
 
 RouteLab opens Condes `.wcd`, OCAD `.ocd` and OpenOrienteering Mapper `.omap` files, also a map and its courses in two files, and has three tabs:
 
-- **Map:** start an empty map (forest, sprint, mountain bike, ski or indoor), draw and correct the map, lay pictures, PDF, DXF, SHP and other files under it and trace them (with help finding walls in floor plans), print field sheets, trace scans, and make a draft map from laser data (`.laz`).
+- **Map:** start an empty map (forest, sprint, mountain bike, ski or indoor), draw and correct the map, lay pictures, PDF, DXF, SHP and other files under it and trace them (with help finding walls in floor plans), print field sheets, trace scans, and make a draft map from laser data (`.laz`). [Laz2omap](https://github.com/laz2omap/laz2omap) can download laser data for Denmark and more countries, and [MapMagic](https://mapmagic.dk/) has aerial photos, contours and map data for Denmark.
 - **Courses:** set courses, control descriptions, relays, printing, and a check for counterflow, crowded controls and shared legs.
 - **Routes:** draw or find route choices leg by leg, with length, climb, estimated time and height profile.
 
@@ -48,6 +48,7 @@ adds `dist/site/gen/`, the part that makes maps from laser data. It needs Python
 | `automap/` | AutOmap: makes a draft map from laser data, also as a program of its own on a computer |
 | `generator/` | Runs AutOmap in the browser |
 | `tools/pack_generator.py`, `tools/build_generator.sh` | Put AutOmap, Python and the libraries together for the website |
+| `site/about/`, `tools/film/` | The film on the About page, and the scripts that make it. The place in it is invented |
 | `docs/WEBSITE.md` | How the website goes online, also for your own copy |
 | `docs/DEVELOPMENT.md` | How the app works inside, and the file formats |
 | `tests/map-tab/` | Browser tests of the Map tab |

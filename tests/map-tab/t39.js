@@ -1,0 +1,24 @@
+// map flips: set by hand, kept through edits, parts with their own layout, the PDF, and saving in the file's own format. Needs a map with a course of at least six controls
+const T=require('./t.js'),fs=require('fs'),{execFileSync}=require('child_process');(async()=>{const [,,f,kind='pc']=process.argv,phone=kind==='phone';const ok=(n,c,x)=>{console.log(c?'ok  ':'FAIL',n,x===undefined||c?'':JSON.stringify(x).slice(0,400));if(!c)process.exitCode=1};
+const p=await T.start({phone});await p.open(f);const parts=()=>p.evaluate(()=>__wcdTest.parts()),lay=()=>p.evaluate(()=>__wcdTest.lay());
+const k=(await parts()).findIndex(c=>!c.fl&&c.p[0].seq.length>7);if(k<0){console.log('no course to test with');process.exit(1)}const at=async()=>(await parts())[k],name=(await at()).n;
+// by hand, in the list of the course
+await p.evaluate(()=>__mt.setMode('c'));await p.waitForTimeout(300);await p.evaluate(k=>__wcdTest.course(k),k);await p.waitForTimeout(500);if(phone&&!await p.evaluate(()=>document.querySelector('#sheet').classList.contains('open')))await p.click('#dpan');
+await p.evaluate(()=>[...document.querySelectorAll('#list .it')][4].click());await p.waitForTimeout(300);if(phone&&await p.evaluate(()=>document.querySelector('#sheet').classList.contains('open')))await p.click('#dpan');await p.waitForTimeout(400);
+await p.click('#ebtn button:has-text("Map flip")');await p.click('[data-v=f]');let c=await at();ok('two parts',c.p.length===2&&c.p[0].seq.length===5&&c.p[1].seq[0]===c.p[0].seq[4],c);
+ok('numbers go on',c.p[1].rows[0]===String(c.p[1].no0+1)&&c.p[1].rows[1]===String(c.p[1].no0+2),c.p[1].rows);ok('the symbol is at the end of part 1',c.p[0].rows.at(-1)==='15.6'&&!c.p[1].rows.includes('15.6'));
+const code=c.fl[0].c;ok('triangle on the map',await p.evaluate(()=>document.querySelectorAll('.flp').length)>0);await p.screenshot({path:'shots/f1_'+kind+'.png'});await p.click('#fl_ok');
+// edits: the flip stays with its control
+const back=JSON.stringify(c);await p.evaluate(([k,i])=>__wcdTest.take(k,i),[k,5]);c=await at();ok('kept when the next control is taken out',c.p.length===2&&c.fl[0].c===code,c.fl);
+await p.evaluate(([k,i])=>__wcdTest.take(k,i),[k,4]);c=await at();ok('gone with its control',!c.fl&&c.p.length===1,c.fl);await p.evaluate(()=>{__wcdTest.undo();__wcdTest.undo()});ok('undo brings it back',JSON.stringify(await at())===back);
+// layouts
+await p.evaluate(n=>__wcdTest.layouts(n),name);await p.waitForFunction(()=>/^Drag the map|cover|outside|could not/.test(document.querySelector('#ly_n').textContent),null,{timeout:60000});
+const r=await p.evaluate(()=>+document.querySelector('.lyr.on').dataset.r);await p.selectOption('[data-u="'+(r+1)+'"]','new');await p.selectOption('select[data-k=scale]','7500');let L=await lay(),J=L.jobs.filter(j=>j.co===name);ok('each part has its layout',J.length>=2&&J[0].lay!==J[1].lay,J);
+await p.waitForTimeout(300);const b=await p.locator('#ly_c').boundingBox();await p.mouse.move(b.x+b.width/2,b.y+b.height/2);await p.mouse.down();await p.mouse.move(b.x+b.width/2+30,b.y+b.height/2+10,{steps:4});await p.mouse.up();await p.waitForTimeout(200);L=await lay();const own=L.L.list.flatMap(l=>Object.keys(l.own));ok('moved for this part alone',own.length===1&&own[0].startsWith(name+'\n2'),own);
+await p.screenshot({path:'shots/f2_'+kind+'.png'});const n=async o=>{const d=await p.evaluate(async o=>{const r=await __wcdTest.pdf(o);let s='';for(const v of r.d)s+=String.fromCharCode(v);return btoa(s)},o),q='shots/f_'+kind+'.pdf';fs.writeFileSync(q,Buffer.from(d,'base64'));return +/Pages:\s+(\d+)/.exec(execFileSync('pdfinfo',[q]).toString())[1]};
+const N=(await lay()).jobs.length,C=(await parts()).filter(c=>c.p[0].seq.length>1);ok('a page for each part',await n({})===N,N);ok('same layout for all: also',await n({by:'same',paper:'A4',turn:'a',scale:10000,mid:'course',desc:true})===C.reduce((s,c)=>s+c.p.length,0));ok('whole courses',await n({whole:true,by:'same',paper:'A4',turn:'a',scale:10000,mid:'course',desc:true})===C.length);
+// kept on the device, and in the file
+const s0=JSON.stringify(await parts()),l0=JSON.stringify((await lay()).L.use);const out=await p.evaluate(()=>{const o=__wcdTest.out().data;let s='';for(const v of typeof o==='string'?new TextEncoder().encode(o):o)s+=String.fromCharCode(v);return btoa(s)});
+await p.reload();await p.open(f);ok('kept after opening again',JSON.stringify(await parts())===s0&&JSON.stringify((await lay()).L.use)===l0);
+if(!/\.ocd$/i.test(f)){const q='shots/out_f_'+kind+(/\.\w+$/.exec(f)||['.omap'])[0];fs.writeFileSync(q,Buffer.from(out,'base64'));await p.open(q);c=(await parts()).find(c=>c.n===name);ok('read back from the saved file',c&&c.fl&&c.fl.length===1&&c.fl[0].c===code&&c.fl[0].t==='f',c&&c.fl);fs.unlinkSync(q)}
+ok('no errors',!p.errs.length,p.errs);await p.done()})().catch(e=>{console.log(e);process.exit(1)})

@@ -13,7 +13,7 @@ from .terrain import Feat
 
 S_OPEN, S_ROUGH_OPEN = 401000, 403000
 S_SLOW, S_WALK, S_FIGHT = 406000, 408000, 410000
-S_SETTLEMENT = 520004
+S_SETTLEMENT = 520000
 S_UNDER = 407000           # vegetation: slow running, good visibility (undergrowth hatch)
 
 FOREST, OPEN, ROUGH, SLOW, WALK, FIGHT, UNDER = 0, 1, 2, 3, 4, 5, 6

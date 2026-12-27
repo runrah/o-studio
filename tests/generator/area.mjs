@@ -71,6 +71,7 @@ try {
   await start()
   const box = await page.evaluate(() => window.__gen.q.run.a)
   await page.waitForFunction(() => !window.__gen.q.run, null, { timeout: 300000 })
+  await page.waitForTimeout(500)      // the objects are read and added just after the run ends
   const got = await page.evaluate(() => window.__mt.FW.objs.map(o => window.__mt.flat(o).bb))
   ok('objects added', got.length > 0, got.length)
   ok('nothing outside the box', got.every(b => b[0] >= box[0] - 1 && b[1] >= box[1] - 1 && b[2] <= box[2] + 1 && b[3] <= box[3] + 1))

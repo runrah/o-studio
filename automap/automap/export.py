@@ -7,14 +7,25 @@ import numpy as np
 from . import curves, ocd
 from .terrain import Feat, S_ELONG_KNOLL, S_FORM_SLOPELINE, S_SLOPELINE
 
-DEFAULT_SYMBOLS = Path(__file__).with_name('data') / 'isom2017-2.ocd'
+DATA = Path(__file__).with_name('data')
 
-# if a symbol number is missing in the symbol set, try these instead
+
+def enlargement(scale):
+    """ISOM 2017-2: symbols are drawn at the size for 1:15 000, and at 150 % on maps in 1:10 000 and larger."""
+    return 1.0 if scale > 12500 else 1.5
+
+
+def default_symbols(scale):
+    """The built-in symbol set in the size for this scale."""
+    return DATA / ('isom2017-2_15000.ocd' if enlargement(scale) == 1.0 else 'isom2017-2_10000.ocd')
+
+
+# if another symbol set (--symbols) has no such number, or uses it for another type of symbol, try these instead
 FALLBACKS = {
-    301001: [301000], 301002: [301000], 520004: [520000], 502002: [502000, 503000],
-    105100: [105000], 513100: [513000], 410002: [410000], 104000: [104001],
-    101001: [], 103001: [], 521003: [521000],
+    301001: [301000], 301004: [301002], 502000: [502002, 503000], 105000: [105100, 105001], 513001: [513100, 513000],
+    410004: [410002], 104000: [104001], 521001: [521003], 520000: [520004],
 }
+KINDS = dict(point=ocd.T_POINT, line=ocd.T_LINE, area=ocd.T_AREA)
 
 # point symbols that show a direction in the terrain; all others stand upright on the map
 DIRECTED = {S_SLOPELINE, S_FORM_SLOPELINE, S_ELONG_KNOLL}
@@ -80,12 +91,13 @@ def _ring_coords(geo: Georef, xy, closed, curve, tol):
     return pc, xf, yf
 
 
-def to_objects(feats, geo: Georef, symbols: set, log=print):
+def to_objects(feats, geo: Georef, symbols: dict, log=print):
+    """symbols: number -> type"""
     objs, missing = [], {}
     for f in feats:
         sym = f.sym
-        if sym not in symbols:
-            alt = next((a for a in FALLBACKS.get(sym, []) if a in symbols), None)
+        if symbols.get(sym) != KINDS[f.kind]:
+            alt = next((a for a in FALLBACKS.get(sym, []) if symbols.get(a) == KINDS[f.kind]), None)
             if alt is None:
                 missing[sym] = missing.get(sym, 0) + 1
                 continue
@@ -117,7 +129,7 @@ def to_objects(feats, geo: Georef, symbols: set, log=print):
 
 
 def write_map(path, feats, geo: Georef, templates=(), symbol_file=None, log=print):
-    base = ocd.read(symbol_file or DEFAULT_SYMBOLS)
+    base = ocd.read(symbol_file or default_symbols(geo.scale))
     out = ocd.OcdFile(12)
     out.symbols = base.symbols
     out.strings = [(t, o, s) for (t, o, s) in base.strings if t in (9, 10)]
@@ -125,6 +137,6 @@ def write_map(path, feats, geo: Georef, templates=(), symbol_file=None, log=prin
     out.strings.append((1030, 0, ocd.view_string(0, 0, 1.0)))
     for t in templates:
         out.strings.append((8, 0, t))
-    out.objects = to_objects(feats, geo, {s.number for s in base.symbols}, log)
+    out.objects = to_objects(feats, geo, {s.number: s.type for s in base.symbols}, log)
     ocd.write(out, path)
     return out

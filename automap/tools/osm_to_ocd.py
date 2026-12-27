@@ -211,7 +211,7 @@ def _perim_t(p, box, eps=1e-6):
 
 
 def sea_features(coast_lines, box, log=print):
-    """Coastlines -> [Feat]: sea (301.001) plus coast border (301.002), clipped to the box."""
+    """Coastlines -> [Feat]: sea (301.001) plus coast border (301.004), clipped to the box."""
     x0, y0, x1, y1 = box
     W, H = x1 - x0, y1 - y0
     P = 2 * (W + H)

@@ -43,8 +43,10 @@ shots/
 !site/icon-180.png
 !site/icon-192.png
 !site/icon-512.png
+# the still picture of the film on the About page: an invented place, see tools/film/
+!site/about/film.jpg
 # AutOmap: its symbols (no map), its icon, its requirements, and the generator's list of compiled parts
-!automap/automap/data/isom2017-2.ocd
+!automap/automap/data/isom2017-2_1?000.ocd
 !automap/automap/data/logo.png
 !automap/requirements.txt
 !tools/native.txt

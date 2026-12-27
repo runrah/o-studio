@@ -3,7 +3,7 @@
 const T=require('./t.js');(async()=>{const f=process.argv.slice(2);let bad=0;const lines=[];
 await Promise.all([0,1].map(async phone=>{const tag=phone?'phone':'wide',ok=(n,c,x)=>{if(!c)bad++;lines.push((c?'ok   ':'FAIL ')+tag+' '+n+(x===undefined?'':' '+JSON.stringify(x).slice(0,300)))};
   const p=await T.start({phone}),shot=n=>process.env.SHOTS?p.screenshot({path:process.env.SHOTS+'/'+n+'_'+tag+'.png'}):0;await p.open(f);await p.evaluate(()=>__mt.setMode('c'));await p.waitForTimeout(500);
-  const ds=()=>p.evaluate(()=>Object.fromEntries(Object.values(__wcdTest.ctls()).filter(c=>c.type===0).map(c=>[c.code,JSON.stringify(c.d||null)]))),un=async()=>{await p.evaluate(()=>document.querySelector('#eUn').click());await p.waitForTimeout(150)};
+  const ds=()=>p.evaluate(()=>Object.fromEntries(Object.values(__wcdTest.ctls()).filter(c=>c.type<2).map(c=>[c.code,JSON.stringify(c.d||null)]))),un=async()=>{await p.evaluate(()=>document.querySelector('#eUn').click());await p.waitForTimeout(150)};
   const t0=Date.now(),S=await p.evaluate(()=>Object.values(__wcdTest.ctls()).filter(c=>c.type===0).map(c=>({c:c.code,has:!!(c.d&&c.d.D),L:__wcdTest.dg(c.code)})));ok('all controls looked up',S.length>0,{ms:Date.now()-t0,n:S.length,found:S.filter(s=>s.L.length).length,sure:S.filter(s=>s.L[0]&&s.L[0].sure).length});
   ok('every suggestion has a feature and words',S.every(s=>s.L.every(o=>o.d.D&&o.s)));
   const pick=S.find(s=>!s.has&&s.L[0]&&s.L[0].sure);if(!pick){lines.push('no control without description');await p.done();return}

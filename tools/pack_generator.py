@@ -87,8 +87,9 @@ def main(pyodide, out, models=None):
         r = p.relative_to(automap.parent).as_posix()
         if p.suffix == '.py' and p.name not in ('train.py', 'unet.py', 'gui.py', 'dataset.py', '__main__.py'):
             src[SITE + r] = p.read_text(encoding='utf-8')
-    data(out / 'models' / 'symbols.json', (automap / 'data' / 'isom2017-2.ocd').read_bytes(), 'AutOmap: empty OCAD 12 map with the ISOM 2017-2 symbols')
-    files.append(dict(file='../models/symbols.json', path=SITE + 'automap/data/isom2017-2.ocd'))
+    for k in ('10000', '15000'):
+        data(out / 'models' / f'symbols{k}.json', (automap / 'data' / f'isom2017-2_{k}.ocd').read_bytes(), f'AutOmap: empty OCAD 12 map with the ISOM 2017-2 symbols for 1:{k}')
+        files.append(dict(file=f'../models/symbols{k}.json', path=SITE + f'automap/data/isom2017-2_{k}.ocd'))
     if models:
         for n in ('trees.json', 'unet.json'):
             src[SITE + 'automap/data/models/' + n] = (Path(models) / n).read_text()

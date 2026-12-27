@@ -423,7 +423,8 @@ def steps(inp: Inputs, out_dir, opt: Options = None, log=print):
     vec = fot.polygonize(fot.dedupe(vec), log)
     if opt.road_overlap_m > 0:
         vec = fot.dedupe_roads(vec, opt.road_overlap_m, log)
-    opt.fot.scale = float(opt.scale)
+    size = export.enlargement(opt.scale)                 # sizes in mm are those for 1:15 000
+    opt.fot.scale = opt.scale * size
     if vec:
         log(f'Vector data: {len(vec)} features in {len(set(f.layer for f in vec))} layers')
     if opt.osm != 'off':
@@ -532,7 +533,7 @@ def steps(inp: Inputs, out_dir, opt: Options = None, log=print):
     if L is not None and (opt.lidar_buildings == 'on' or (opt.lidar_buildings == 'auto' and not build_v.any())):
         from . import buildings as lbuild
         rings = lbuild.from_lidar(L, exclude=ndi.binary_dilation(build_v, iterations=int(round(4 / opt.veg_res))) if build_v.any() else None)
-        min_side = opt.fot.min_building_mm * opt.scale / 1000.0
+        min_side = opt.fot.min_building_mm * opt.scale * size / 1000.0
         for ring in rings:
             if abs(curves.ring_area(ring)) < min_side ** 2:
                 feats.append(terrain.Feat(fot.S_BUILDING_MIN, 'point', ring[:-1].mean(axis=0)[None, :]))
@@ -857,11 +858,11 @@ def steps(inp: Inputs, out_dir, opt: Options = None, log=print):
     feats = postprocess.drop_points_near_lines(feats, log=log)
     if opt.contour_first:
         feats = postprocess.drop_points_in_loops(feats, log=log)
-    feats = postprocess.resolve_points(feats, opt.point_min_dist_mm * opt.scale / 1000.0, log)
+    feats = postprocess.resolve_points(feats, opt.point_min_dist_mm * opt.scale * size / 1000.0, log)
     feats = postprocess.limit_point_density(feats, float(cover.sum()) * r * r / 1e6,
                                             dict(knoll=opt.max_knolls_km2, depression=opt.max_depressions_km2, pit=opt.max_pits_km2), pnames, log)
     if opt.cut_contours:
-        feats = postprocess.cut_lines_at_points(feats, opt.scale, log)
+        feats = postprocess.cut_lines_at_points(feats, opt.scale * size, log)
 
     # ---- write -----------------------------------------------------------------
     handoff.rate_rest(feats, grid, ground_ok)

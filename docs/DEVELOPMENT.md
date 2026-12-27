@@ -32,7 +32,7 @@
 
 - The opened file is never changed. The result is read back and compared before it is handed out.
 - `.wcd` (`wcdWrite`) is patched, never rebuilt: controls and courses are two counted, untagged lists, so records can be added without disturbing class numbers. No change gives an identical file. `W_TPL` holds patterns for a new control and course, with dummy places.
-- A `.wcd` also has a list of course lines in front of the controls (u32 count, then records with the codes and places of both ends). `wcdLegs` keeps those places and codes up to date. A leg without a record is normal. Each point has a number: 1 when the line is drawn to the next point, 0 when that piece is cut away. `wcdLegs` writes gaps in lines this way, and `parseCondes` reads them. A leg with a bend made in Condes is left as it is.
+- A `.wcd` also has a list of course lines in front of the controls (u32 count, then records with the codes and places of both ends). `wcdLegs` keeps those places and codes up to date. A leg without a record is normal. Each point has a number: 1 when the line is drawn to the next point, 0 when that piece is cut away. `wcdLegs` writes gaps in lines this way, and `parseCondes` reads them. Bends: see "Bends in the lines between controls".
 - A control circle in a `.wcd` is 36 pieces of 10 degrees, one bit each, from east and against the clock. A set bit is cut away. `wRing*` read and write them, so a gap in a circle is rounded to whole pieces in Condes.
 - Not written to `.wcd`: changed control descriptions (the file keeps the ones made in Condes), first aid, refreshments, forbidden routes, crossing sections, registration marks. The save dialog says so.
 - Condes 10.7.4 differs in two ways: a course can carry its own page setup behind its data (`W_PAGE` to `W_PEND`, with the number of the course in it), and a control has 4 bytes less in each of its eight number settings, so the pattern for a new control is shortened. Forbidden areas cannot be added when the file has no `CCondesCourseElement`; saving then stops with a message. Changed files have not been opened in Condes 10, and the save dialog says that too.
@@ -52,6 +52,15 @@ Keys keep the app's old name, `wcdviewer`, so that saved work still opens.
 - File > Rename… (or a click on the name) gives the open map another name: `renameMap()`. Everything above is found by the file's name, so all of it moves, for all files of the same map (`baseName()`), versions included. Records are copied first, then the names in `localStorage` and `fileKey` change in one go, and the old records are deleted last; when something fails before that, all is put back. Things kept as `wcdviewer.<word>.<name|size>` move by themselves. Something kept once per map must be added to `LS_PROJ`.
 - Never put classes on the course objects: `edHash()` covers those, and saved course edits would be dropped. Read them with `clsOf(co)`.
 - Class names are shown in English (M21, W21) or, with `settings.names` = `da`, in Danish (H21, D21). `clsName(n)` does this for showing only. The keys of `RUN_CLS`, saved data and names read from a file stay as they are, also when saving. A new name typed in the app is kept in the language shown.
+
+## Private notes
+
+- Block "PRIVATE NOTES", names `n…`. Notes to oneself on a leg, a control, a course or a place. They are not the comments of a Condes file (`items`).
+- Kept once per map in `wcdviewer.notes.<map>` (in `LS_PROJ`), so every file and version of a map shows the same notes. They are left out of `stateObj()`, `fileObj()`, versions, prints and map files on purpose: a file may go to somebody else. Only the tick "Put my notes in the file" (`nTick`, `nExp`) adds them to a routes file, a backup, one version with routes or all versions. The tick is off again each time.
+- `nLink` finds what a note is about: first the place, then the control code, within `MOVE_MAX` when a file is opened and at any distance after an edit made here (`edSave` calls it). What it found is in `nR`; the note itself is only changed by an edit, so looking at an old version changes nothing. A course is found by name, then by the same controls.
+- In the user's folder each device writes `RouteLab data/notes <device>.json` and joins those of the others (`fsNotes`, `nMerge`): the newest text of each note counts, and a deleted note stays as a mark.
+- Signs on the map: `nDraw`, only for what is shown, never in the Map tab. `nTap` opens one, `nAt` is the Note tool (`edTool` 'q').
+- Not covered by undo. Test: `tests/map-tab/t37.js pc|phone`, which needs no map of your own.
 
 ## A folder on the computer (OneDrive, Dropbox)
 
@@ -73,6 +82,14 @@ Keys keep the app's old name, `wcdviewer`, so that saved work still opens.
 - `nwOcd` writes such a map, or any `.omap` with an IOF set, as `.ocd`: an empty OCAD 12 file (`nwBlank`), then the usual `mtOcdOut` with the whole set (`iofAll`). It swaps the globals of the open map while it works and puts them back. Texts and courses are left out.
 - A picture can be laid on an empty map by a known distance (`mtLineUp`, sheet -1).
 
+## About page
+
+- `#abo`, block "ABOUT ROUTELAB": opened from the start screen, Help > About RouteLab and the address ending in `#about`. What RouteLab is, a film, a short guide, how far to trust it, how to cite, licence.
+- The film (`site/about/film.mp4`, picture `film.jpg`) is copied to `dist/about/` and `dist/site/about/`. It is fetched only when it is played. It starts by itself only when the browser reports a fast connection that is not mobile data, without data saving or reduced motion; other browsers wait for Play. If the page may not play its own file directly, the film is fetched and played from memory.
+- `tools/film/world.py` makes the invented landscape and `tools/film/record.mjs` films the app with it. Never film a real map or course.
+- `build.mjs` writes the day of the build into `AB_BUILT`, for the citation, and on the website the links to the source and the licences. Change the text when betas or fitted speeds change.
+- Test: `node tests/map-tab/t54.js`.
+
 ## Maps from laser data
 
 - The window is the block "MAPS FROM LASER DATA". It loads `gen/run.mjs` (from `generator/`) when it opens, so `index.html` alone, without `gen/` beside it, cannot make maps.
@@ -81,8 +98,14 @@ Keys keep the app's old name, `wcdviewer`, so that saved work still opens.
 - Results may differ a little from the computer because the network's weights are stored at half size. Checked on one tile: the same objects.
 - Everything in `gen/` is a plain file, because some hosts do not serve packed ones. `tools/native.txt` lists the compiled parts of the libraries that are taken. If AutOmap starts to use another part, add it there.
 - At most 1.5 km² at a time (`GN_MAX`), because of memory. The area is rounded out to whole metres.
-- A marked area on the open map: the Map tool `gen` (functions `gq…`, state `GQ`). The box is in map units, so it follows the turned map. AutOmap makes 40 m more on each side, and at least 200 x 200 m, because it needs the ground around a place. The result is cut to the box (`gqClip`), objects the map already shows are left out (`gqKnown`: same symbol, three quarters of it in the same place), and the rest is added as fieldwork in one step of Undo. It runs while the map is edited, and belongs to the map that was open when it started.
+- A marked area on the open map: the Map tool `gen` (functions `gq…`, state `GQ`). The box is in map units, so it follows the turned map. AutOmap makes 40 m more on each side, and at least 200 x 200 m, because it needs the ground around a place. The result is cut to the box (`gqClip`), objects the map already shows are left out (`gqKnown`: same symbol, three quarters of it in the same place), and the rest is added in one step of Undo. It runs while the map is edited, and belongs to the map that was open when it started.
 - A selection box drawn just before Generate is pressed is used as the area.
+- Symbols: generated maps use RouteLab's own ISOM 2017-2 set. `node tools/make_automap_symbols.mjs` writes it to `automap/automap/data/` in two sizes (1:15 000, and 150 % for 1:10 000 and larger). Run it again when the set in `iofdata` changes. The numbers AutOmap draws with are in `fot.py`, `terrain.py` and `vegetation.py`; for another symbol set (`--symbols`), `export.FALLBACKS` has the alternatives, and the type of symbol must fit.
+- Maps generated before 27 December 2026 have another set, where some numbers mean something else. Fieldwork that moves from such a map to a new one gets the new numbers (`MT_OLD`, `mtReNo`).
+- Colours of RouteLab's own sets are shown with the same CMYK formula as those of an .ocd (`ink` in `readOmap`). Other .omap files keep Mapper's screen colours.
+- `node tests/generator/symbols.mjs <file.laz> [older generated map]` compares a generated map with a new one.
+- Added objects lie in `FW.objs` with the others, but `g` tells who made them: `g:[certainty, basis, source]` is generated and untouched (no blue marking, follows the layer "Map from the file"), `g:0` was generated and then corrected, and no `g` is drawn by hand. The last two are fieldwork. A corrected or deleted generated object leaves an entry in `FW.hid` (`i:-1, g:1`), so a newer generated map does not bring it back. A newer map takes the place of the untouched ones inside its bounds. In a saved .omap or .ocd the untouched ones are ordinary map objects. Test: `node tests/generator/own.mjs <generated map .zip> <file.laz>`.
+- Links to where data can be fetched: `DATA_AT` and `openData` (Help > Where to find map data). Laz2omap (Windows program) downloads .laz for Denmark and other countries, listed on its coverage page. MapMagic has everything else for Denmark but no .laz, and needs an account. Test: `node tests/generator/links.mjs <map> [phone]`.
 - Test hook: `__gen`. Tests: `node tests/generator/make.mjs <file.laz>` and `node tests/generator/area.mjs <map> <file.laz> [phone]`.
 
 ## Route analysis
@@ -110,16 +133,44 @@ Keys keep the app's old name, `wcdviewer`, so that saved work still opens.
 
 ## Counterflow, course check, relays
 
-- Counterflow compares one path per leg across all courses, and leaves out places where either runner is on a path.
+- Counterflow (`legPaths`, `modScan`, `modMerge`) compares every realistic route choice of each leg across all courses, and leaves out places where either runner is on a path. A leg without a route counts as a straight line.
+- Stretches shorter than `modMin()` (40 m unless changed in the card) are left out.
+- A suggestion for counterflow is shown only when it is proven. `sgFlow` is a quick filter with straight lines. `sgTrial` makes the change (`sgPut`, the same code as "Use this") on copies of controls, courses and routes, and `sgProof` runs the whole counterflow check there with every route choice. It is turned down when the two sides still meet at the place, when a new likely place comes up, or when the number of places grows. Routes are found with the speeds of all classes on the leg (`autoForSets`), so the result after "Use this" is the one that was promised. The search stops after 30 s with something found and 50 s without.
+  - Realistic: at most `settings.modSlack` % slower than the fastest passable route of the leg (20, as in the route search), at the speed of each course that runs the leg. A route with "Use in total" always counts as likely.
+  - Less likely (`rare`): one of the runners needs a route more than `MOD_LIKE` (5) % slower. These have white markers, lists of their own here and in Check, and are left out away from controls, or when the losses of the two runners add up to more than the limit. 5 is a judgement, not measured.
+  - `modMerge` keeps one place per pair of legs at a control, with the choices most runners take; the other combinations are in `alts`. An OK mark set on a less likely place (`r:1`) no longer hides it when the likely choices meet there too.
+  - The course check uses the same places. A less likely one counts half when a suggestion is judged, and a suggestion may turn a likely place into a less likely one; its text says so.
 - Course check (`sg*`): a control used on other courses is never moved, and no control comes within 30 m of another, or 60 m at a similar feature.
-- Relays (`rlBuild`): what lies between the controls that all chosen courses share is a fork.
+- Relays (`rlBuild`): what lies between the controls that all chosen courses share is a fork. Each fork is shared out in the team, chosen for each leg (`fk[key].by`) or follows another fork (`fk[key].as`). Shared-out forks run through all shifts first, and then, when the relay has `mix`, through other orders of the alternatives. Relays without `mix` (before Dec 28, 2026) keep their table, because maps may be printed. `rlFair` compares the legs a whole team runs.
+- The courses the runners get are ordinary courses made by `rlMake`; a course with the same controls is used instead of a new one. `rlNow()` holds all relays as they are now and is kept until a course or relay changes.
+- Team numbers and names: `rlTeam(rl,t)`. `rlJobs(o)` gives the print a job for each runner, with `team`, `leg`, `tname` and `rcls`. In layouts: {team}, {leg}, {teamname}.
+- Runners and load: `ldOf` = the typed runners and the relay runners on a course. In `ldPeaks` the first legs start together, and a runner starts when the one before is expected in, with the spread added up.
+- Check: the courses of one relay count as one course (`sgUnits`), and a suggestion changes all of them or none.
+- Relays are not written into .wcd as relays, only as the courses made from them. IOF XML has them as TeamCourseAssignment, and the courses have the relay as CourseFamily. Test: tests/map-tab/t61.js.
+
+## Runners and load on the controls
+
+- Window "Runners and load" (`openLoad`, Edit menu, Classes and Check). First page: courses, classes and expected runners. Second page: the load on each control.
+- The numbers are kept in `classes[course]`: `nc` (class key -> runners), `n` (runners without a class), `s0` (minutes from the first start of the event), `iv` (minutes between starts, 2 when not set) and `off` (the course does not count). `ldKey` makes M21E and H21E one key, and `ldNum` finds the number of a class that has moved to another course. Write them with `ldPut` or `ldSet`, not `clsSet`: that marks the classes as changed and a new map file would be written.
+- They follow the map in RouteLab's own data (saved state, versions, routes file). They are not written into .wcd, .omap or .ocd. IOF XML gets `numberOfCompetitors` on courses and classes.
+- `ldTotals` is a plain sum. `ldPeaks` estimates the busiest 5 minutes: starts one by one, time to the control from the chosen routes with the speed of the course, spread as a normal distribution with 20 % of that time (`LD_SD`, a guess). A leg without a route counts as a straight line through ordinary forest.
+- `ldDraw` shows the runners as discs on the map (View menu). Check uses the same sums for its limit on runners (`sgMaxR`).
 
 ## Control descriptions
 
 - Kept on the control: `d = {C,D,E,F,G,H}`, and `Z` (way to the finish) on a finish. Symbols are in `DSC`, with Purple Pen's numbers from the 2004 edition. The comment above `DSC` says how they relate to the 2024 edition. Saved work uses these numbers: never change them.
-- Lines across the sheet (taped route, mandatory crossing, map exchange, map flip, way to the start) are kept per course in `co.ins`, with the leg as the key.
+- Lines across the sheet (taped route, mandatory crossing, way to the start) are kept per course in `co.ins`, with the leg as the key. Map flips and map exchanges are not lines but part of the course, see "Map flips and map exchanges".
 - `dsDraw` draws the sheet for the screen and for PDF, with thick and thin lines as in the sample of the specification.
 - Crossing, junction and between need two features: the picker fills column E with the feature of column D when it is empty.
+
+## Map flips and map exchanges
+
+- `co.fl = [{c, n, t}]`: at the n-th visit (from 0) to control `c`, the map is flipped (`t: 'f'`) or exchanged (`t: 'x'`). `co.seq` stays a plain list of control codes. `flTidy` runs after every edit and drops the flips whose control has left the course. An older line of kind 15.6 in `co.ins` is turned into a flip by `flOld`.
+- `coParts(co)` gives the parts, each a copy of the course with its own `seq` and `whole`, `part`, `parts`, `at` (where it begins) and `no0` (how many controls come before it). The control of the flip is on both parts, and the numbers go on. A start point inside a course also begins a new part.
+- On part 2 and later, the first control has its circle with the start triangle inside (715). Its size, as large as fits in the circle, is a choice of this program. Part 1 ends with the flip row in the descriptions.
+- `.wcd`: the last byte of each control entry in a course is 0, or 1 for a map exchange, 2 for random order and 3 for a map flip. This was worked out from files, not from a specification. `wcdProp` reads it, and `wCourse` writes 1 and 3.
+- `.omap`: a `flips` tag beside the course's other tags. `.ocd` and IOF XML do not hold flips.
+- Printing: a page for each part, or the whole course on one page (`o.whole`, or "whole course" in the print window). Test: `tests/map-tab/t39.js map pc|phone`.
 
 ## Menus at the top left
 
@@ -138,9 +189,17 @@ Keys keep the app's old name, `wcdviewer`, so that saved work still opens.
 - In the key handler `press(id)` uses a button only when it can be seen, `go(id)` also when the open tab does not show it.
 - Keys are read by the sign they give (`e.key`), so they follow the keyboard's language.
 
+## Bends in the lines between controls
+- `bends = [{on: '45>46', pts: [[x, y], ...]}]` in map units, beside `gaps` in `objDoc()`, so undo, versions and backups have them. A bend belongs to the line in every course that has it, as in Condes, and in the other direction too, unless that has an entry of its own (`pts: []` is straight). Read with `bendPts`, change with `bendSet`.
+- `legPath(a, z)` is the way of the line for everything that follows it: drawing, print, gaps, hits, notes, `.wcd`, `.omap`, `.ocd`. Places on it are distances from the first control (`legAtT`, `legCut`, `legNear`, `legRuns`). `legLen` is the length: course length, leg lengths, descriptions and IOF XML follow the bends, as in Condes. Found routes and running times do not.
+- The tool (Bend, key K, `bdDown`, `bdDrag`, `bdDrop`) puts a point where a line is dragged. A point that is let go on the line between its neighbours goes away. Dragging a line without the tool still puts a control in, and `legSplit` shares the points between the two new lines.
+- The points stay where they are when one end moves. When both ends move together they come along. Deleting a control deletes the bends of its lines.
+- In a `.wcd` the points stand in the record of the line, all with the number 1 (`wLegNow`, `wBends`). Less than 0.15 mm off counts as straight. The form is from a file made in Condes 10, where such a line stands in a second list behind the first (seemingly for one course only). RouteLab reads and writes the first list and leaves the second alone. A saved bend has not been looked at in Condes yet.
+- In `.omap` the bends are a tag beside the gaps, and the lines are drawn with their corners. `.ocd` gets the drawing. IOF XML has only the lengths.
+
 ## Gaps in circles and lines
 
-- `gaps = [{x, y, r, on}]`: small round erasers at fixed places on the map. `on` is the one circle (`45`) or line (`45>46`, in every course that has it) that is cut; what crosses there stays whole. A gap without `on`, from older versions, cuts everything it touches. `gpOutline` and `gpLine` work out what is left each time, so a gap stays in place when a control moves and has no effect once nothing passes it.
+- `gaps = [{x, y, r, on}]`: small round erasers at fixed places on the map. `on` is the one circle (`45`) or line (`45>46`, in every course that has it) that is cut; what crosses there stays whole. A gap without `on`, from older versions, cuts everything it touches. `gpOutline` and `legRuns` work out what is left each time, so a gap stays in place when a control moves and has no effect once nothing passes it.
 - Course lines stop 0.35 of the circle's radius before the symbols, as in Condes (`legSp`). They are never cut automatically at numbers, circles or other lines.
 - A tap cuts 0.17 of the circle's radius to each side, about 20 degrees of a circle. After Smaller or Larger the next tap uses that size.
 - Circles are measured at their print size, `crR()`. One drawn larger, as when the map is zoomed out, gets its gaps in the same directions.
@@ -149,10 +208,46 @@ Keys keep the app's old name, `wcdviewer`, so that saved work still opens.
 - As in Condes, a start or a finish cannot be cut.
 - Dragging along a line or circle with the scissors (`gpDown`, `gpDrag`, `gpDrop`) makes one longer gap, also with `on`. `gpSpan` gives the stretch it takes away now. Its ends can be dragged, and cuts that meet on the same line are joined.
 
+## Moving controls in Courses
+
+- `edDown` decides what a press begins (`dragC`): with the mouse a control, a point symbol, or a selection box (`box`); with a tool the click counts where the button is let go (`put2`). The scroll button and the Move tool (`pan`) always leave the press to the map. A finger must first select a control, and otherwise moves the map.
+- `edPress` finds the pressed control: within 18 pixels of the middle, or anywhere in the circle when it is drawn larger, unless a point symbol or line is right under the pointer.
+- With a course chosen only its own controls can be moved (`edOwn`): others can be selected, described and added to the course. With All controls every control can be moved. A control that several courses use moves in all of them.
+- `edMul` holds several selected controls (box, Shift or Ctrl + click); `edSel` is then empty. Dragging one moves all by the same distance, without settling on features, as one undo step.
+- Hide other controls (`edOnly`, key O, on from the start, kept on the device): `edSeen` says which controls are drawn and can be pressed. A new control within 5 m of a hidden one of the same kind uses that one.
+
+## Unused controls and new numbers
+
+- Edit > Delete unused controls… (`edDelUnused`) lists the controls, starts and finishes that are on no course (`edUnused`) and deletes the ticked ones as one undo step. Crossing points are symbols and stay. Relays take their controls from courses, so those count as used.
+- Edit > Renumber controls… (`edRenumber`) gives all controls new numbers without gaps, from 31. `edPlan` makes the list that is shown first. Starts and finishes keep their codes, and their codes are not given to others.
+- `edFlips(n)` says whether a number is another control number when read upside down: only the digits 0, 1, 6, 8 and 9, not the same number turned, and above 30 (66, 68, 86, 89, 98, 99, 106, 161...). New controls (`edNext`) skip these too. The IOF rules ask for such codes to be underlined, with 161 as the example, and for no numbers below 31.
+- `edCodes(M)` changes any number of codes at once, so two controls can change places. Everything that names a control by its code must be handled there: courses, lines in the descriptions, map flips, routes, gaps, counterflow marks, legs waiting for a search. Warnings marked OK and legs without a way (`edCodesKept`) are outside undo, so undo finds the changed codes by place (`edCodesDiff`). Notes follow by place (`nLink`). A single rename uses the same function.
+- `edFixed()` finds controls that a course of the open `.wcd` uses in a way RouteLab does not show. They are neither deleted nor renumbered, because such a course is saved as it stands.
+- Saving a `.wcd`: `ren` holds new code to old code. A new control that has got the code of an older one is entered there as unknown, so that it does not take over that one's data. The controls are put in the order of their codes when the file had them so.
+
+### A control between two others
+
+- `edLeg` is the chosen line of the course (place `i`, its controls `a` and `b`). `edRefresh` drops it as soon as those no longer fit or something else is selected. `on`: the next tap puts a control in it.
+- Ways in: the mouse drags a line (`dragC.leg`); a finger first taps it, then drags it or presses "Insert a control"; the + between two rows of the course's list (`edLegFrom`). Shift or Ctrl from a line still draws a selection box.
+- `legAt` decides what letting go does, and is used both for the picture (`legDraw`) and for the change (`legPut`): use a control, make a new one, or nothing.
+- `legIns` is true meanwhile, so controls that are hidden with Hide other controls are shown.
+- Condes does it with a button, a click on the leg and a click on a control or the map. The result is the same.
+
+### Several courses at once, colours, and a paler map
+
+- Courses and Routes work the same way, and share the code. New things that make sense in both belong in both.
+- The chosen course is `curC()`: `edC` in Courses, `rtC` in Routes. It goes along when the tab changes. `active` holds the courses that are shown. In the menu the name chooses (`coPick`) and the eye shows or hides one beside it (`coEye`). `coPick` keeps the others when the chosen course was already among several shown, and otherwise shows that course alone.
+- No course chosen or shown means all controls. With one, `edHides` hides the controls beside it unless Hide other controls (`edOnly`, key O) is off. The tools that put a control in a course, and inserting, show them all.
+- Moving, inserting and other changes look at `edC` only. The chosen course is drawn last, and the others a little paler.
+- Measure (key M) is the same in all three tabs: `measDraw` and `measBar` make the picture and the buttons. In Map it is the tool 'meas'; in Courses and Routes `msOn` takes the taps before anything else, so nothing is selected or moved. Choosing another tool, another tab or Esc ends it. A private note is on U, so that M means one thing.
+- The buttons under "Course" (`#cogrp`) are one group that `syncMode` moves to the open tab. The panel is made by the same functions: `coHead`, `coRow`, `coList`.
+- `coCol(k)`: a course shown alone has `PURPLE`, the colour it gets in print; several at once have a colour each from `COLORS`. Use it wherever a course is named with a swatch.
+- Dim the map (key D, kept on the device): `dimSync` sets the opacity of `#mapwrap`, which holds only the map. Never in the Map tab, in print or in files.
+
 ## Round menu and tool icons
 
 - `qmShow` draws the menu; `qmCourse`, `qmRoutes` and `mtTab.menu` choose its tools from what was pressed. It opens on right click, or when a finger is held still for half a second (`qmHold`).
-- Mouse, all tabs: pressing the right button opens the menu at once (`qmR`), `pick` finds the tool in the direction of the pointer, and letting go chooses it (`qmLet`). Without movement the menu stays open for a click. The right button never moves the map; the scroll button does. In the Map tab the left button draws a selection box where there is nothing to grab, so there is a tool that moves the map (`pan`, H). A finger moves the map as before.
+- Mouse, all tabs: pressing the right button opens the menu at once (`qmR`), `pick` finds the tool in the direction of the pointer, and letting go chooses it (`qmLet`). Without movement the menu stays open for a click. The right button never moves the map; the scroll button does. In Map and Courses the left button draws a selection box where there is nothing to grab, so there is a tool that moves the map (`pan`, H in Map). A finger moves the map as before.
 - While something is being drawn in the Map tab a right click finishes the drawing instead (`mtTab.hold`).
 - `IC` holds the icons, drawn for RouteLab. The buttons in the Courses tab and the menu share them.
 
@@ -174,9 +269,10 @@ Keys keep the app's old name, `wcdviewer`, so that saved work still opens.
 - Column C is only set when another one of the same kind is within 0.6 of the circle's radius. Column G comes from the shape (end, corner, tip, edge, part, between, foot of a cliff). The side of a point feature is never guessed: where the circle stands says nothing about it. Heights are never guessed.
 - `DG_SAY` holds words that setters use and `CT_SAY` does not: a small crossable watercourse is a "minor water channel", a narrow strip of thicket a "thicket".
 - Shown on the selected control ("Use: ..."), in the description window (`ctDesc`) and for a whole course or all controls (`dgAll`, one undo step). A description that is there is never replaced without a tap on another one.
-- `dgFit(q, d)` says when a control does not stand where its description says. It is silent when the map cannot settle it: words that setters mix count as one (`DG_FAM`), and features that are often not drawn (`dgSoft`) only count when the map clearly shows something else there. Shown on the selected control, in the course's list and at the top of Check (`dgRender`). OK there counts until the control or its description changes.
+- `dgFit(q, d)` says when a control does not stand where its description says. When it stands on something else (`on`: a point, junction, end or small ring within 0.2 mm), the described feature only counts if it is as close. Otherwise it is silent when the map cannot settle it: features that are often not drawn (`dgSoft`) only count when the map clearly shows something else there. `DG_FAM` holds the few descriptions that setters mix for the same symbol (hill and knoll, depression and small depression, track and ride); small depression and pit are not among them. Special symbols (`DG_ANY`) can be nearly anything. Shown on the selected control, in the course's list and at the top of Check (`dgRender`). OK there counts until the control or its description changes.
+- Starts follow the same rules (`edFt`): suggestions, the warning, centring, and settling when dragged. A start without a description is never in Check, and the distances between controls are not used for it.
 - A short stroke of a contour that starts on a closed contour counts as a slope line (`ctFeats`): inside the ring it means a depression. This is only used for controls, not for the climb of routes.
-- Test: tests/map-tab/t33.js.
+- Tests: tests/map-tab/t33.js and t34.js.
 
 ## Map tab
 
@@ -228,6 +324,9 @@ The block "BACKGROUNDS TO DRAW FROM" in `app.src.html` (functions `bg…`) lays 
 - A control may stand at a cliff or building: the search first allows only the last 2 m (`CTL_NEAR`), and 8 m (`CTL_FREE`) when that gives no route. A route that crosses something is never offered; a leg may have none.
 - `badRoutes` searches automatic routes again that cross something when a file is opened. Drawn routes are only marked "Not passable".
 - Boundary lines (708) block only with the setting for it.
+- Out-of-bounds routes (711, a line with crosses; block "OUT-OF-BOUNDS ROUTES", `shutBuild`) may be crossed straight over but not followed, as ISOM 2017-2 says. The crosses are single points, so the closed stretch is worked out: from each cross along its path to the next cross, also straight on over a junction (`SHUT_LINK`), and behind the last cross to the next junction, at most 100 m (`SHUT_END`, a choice, not in the specification). Crosses on no path are joined by straight lines up to 100 m; one alone there closes nothing. A line object 711 in the map counts as it is drawn.
+- The closed stretch (`A.shut`) gets short bars across it (`A.ribs`, symbol 711000 in `A.bar`; cells in the raster of a sprint map), 12 m apart. Whoever crosses passes between two of them. The search never touches one; `analyse` allows one alone, so that a drawn route may cross a little aslant. Bars stop before another path and stay out of the way at junctions. Not for indoor maps.
+- When a course symbol is drawn, moved or removed, `objStale` compares what is closed with before (`objWas`) and searches the routes near it again on every course, also after Undo.
 
 ## Maps the route finder is not made for
 
@@ -265,12 +364,12 @@ cd tests/map-tab && mkdir -p shots
 CHROME=/path/to/chrome node t2.js /path/to/map.wcd name
 ```
 
-- `t2.js` draw, edit, undo and save. `t8.js` shortcuts and undo in all three tabs. `t11.js` corners and curves, right angles, and no course symbols in the Map tab. `t5.js` touch. `t9.js` print layouts and their PDF (needs `pdfinfo`). `t10.js` older layouts, copying them, the frame by touch. `t7.js` shapes, turning, measuring and colours. `t6.js` route times after a map change, versions, scans.
+- `t2.js` draw, edit, undo and save. `t8.js` shortcuts and undo in all three tabs. `t11.js` corners and curves, right angles, and no course symbols in the Map tab. `t5.js` touch. `t9.js` print layouts and their PDF (needs `pdfinfo`). `t10.js` older layouts, copying them, the frame by touch. `t40.js` the texts and logos already on the map (needs `pdftotext` and a map with texts beside it). `t7.js` shapes, turning, measuring and colours. `t6.js` route times after a map change, versions, scans.
 - `t12.js map set tag` draws every symbol of an IOF set, saves, opens again and takes a picture before and after. `t13.js map pc|phone tag` chooses sets, searches and draws.
 - `t14.js map.ocd courses.ocd pc|phone tag` opens a map and an OCAD course setting project of the same area together, again, and one after the other.
 - `t18.js pc|phone [set]` makes new maps, draws every symbol, saves and opens `.omap` and `.ocd`, and lays a picture on an empty map. It needs no map of your own.
 - `t35.js map [1|2]` the folder chosen in the browser, with two computers that share it (the browser's private storage stands in for OneDrive).
-- `t34.js pc|phone [map]` gives a map another name and compares all that is kept on the device before and after, also when the storage is full. It needs no map of your own.
+- `t36.js pc|phone [map]` gives a map another name and compares all that is kept on the device before and after, also when the storage is full. It needs no map of your own.
 - `t26.js pc|phone folder` backgrounds: every file type, placing, tracing, walls. `python3 make_bg.py folder` makes its made-up files first (needs Pillow, numpy, reportlab, ezdxf, pyshp and pyproj). It needs no map of your own.
 - `t26d.js pc|phone folder` where a DXF lies: systems, units, far away, no coordinates in the map. `t26p.js pc|phone folder` aerial photos of 108 million dots. Same folder as t26.
 - `t3.js` takes a `_RouteLab.zip` from AutOmap. `t4.js` makes a field sheet and reads it back from a simulated scan and photo, and needs `pdftoppm` and Python with Pillow and numpy.
@@ -283,18 +382,30 @@ CHROME=/path/to/chrome node t2.js /path/to/map.wcd name
 - `t28.js [page]` the start screen on short phone screens: everything can be reached with a finger (needs no map).
 - View keys (`mtView`, `mtVwDraw`): F2 hatches areas, F3 shows thin lines and outlines, F4 multiplies the colours that are printed over the others (`mtInk`, a rule of thumb from the CMYK values), F10 hides the backgrounds. They are classes on the drawing with one style rule per colour, only in the Map tab and on the screen. In Courses and Routes F4 is the course overprint.
 - Menu items get their icon from their button, or from `MIC`. A new item needs one (`t31.js` checks).
-- Symbols: right click (or press and hold) in the list, or "Hide, edit symbol" in the round menu, opens `mtSymMenu`. Hidden (`mtSHid`) and protected (`mtPro`) symbols are about the screen only and are kept per map in localStorage. `mtHits(..., true)` also finds protected ones; a hidden symbol is shown again when one draws with it.
+- Symbols: right click (or press and hold) in the symbol list opens `mtSymMenu`. Hidden (`mtSHid`) and protected (`mtPro`) symbols are about the screen only and are kept per map in localStorage. `mtHits(..., true)` also finds protected ones; a hidden symbol is shown again when one draws with it.
 - Editing a symbol: `FW.se` holds only what differs from the file (name, colours, numbers in the file's units, size factor) and a mark of the original (`was`), so that an edit is not applied to a file that already has it. `mtSeInfo` lists what can be edited, `sePut` puts it in the open map, `mtSeSync` draws the affected objects again. Saving: `mtSeOmap` replaces the symbol in the text, `mtSeOcd` patches the record in place (OCAD 12 and newer; the small icon in the record is not redrawn). A part that is shared with other symbols becomes a private copy. Symbols from the IOF sets can be edited once they are in the file.
 - `t32.js <map> [phone]` hide, protect, edit, save and open again. It works with .wcd, .ocd and .omap.
 - `t31.js <map>` the view keys and the menu icons.
 - `t29.js pc|phone` Ctrl and 45 degrees, edit line, resize, rotate, fill, fill object, change symbol, direction, connect, the round menu. It needs no map of your own.
 - `t30.js` the three mouse buttons in all tabs, and the tool that moves the map. It needs no map of your own.
+- `t38.js map [phone]` moving controls in Courses with each mouse button and with a finger, the selection box, only the course's own controls, and hiding the others. It needs a map with several courses.
+- `t41.js pc|phone [map.wcd]` deleting unused controls and renumbering, with undo. It makes its own map; with a `.wcd` it also saves that and opens it again.
+- `t44.js pc|phone [map.wcd]` runners per class, pasting from a spreadsheet, the load on the controls, and that the numbers are kept. It makes its own map.
+- `t45.js map [phone]` counterflow with a slower route choice from the start to control 1: the limit, the less likely ones, OK marks and Check. It needs a map with courses and makes its own routes.
+- `t46.js pc|phone` Measure in Map, Courses and Routes: the same length, area and buttons, undo, Done, and nothing moved.
+- `t47.js pc|phone` lines with crosses (711): found routes cross them but do not follow them; drawn, moved, undone, on every course, from an old file, in the map itself, sprint and mountain bike. Makes its own maps.
+- `t49.js pc|phone [map.wcd]` bends: made, moved, removed, length, gaps, a control put in, moved controls, undo, `.omap`, and in a `.wcd` that is saved and opened again.
+- `t50.js map` short counterflow is left out, and suggestions are really used: the place must be gone and the count must be the promised one. It needs a map with courses.
+- `t60.js map pc|phone` the back of the map: names, descriptions, map flips, relays, which way up, and the print window (needs `pdftotext` and `pdfinfo`).
+- `t42.js pc|phone` a control put in between two others: dragged line, tapped line, + in the list. It makes its own map.
+- `t43.js pc|phone` several courses at once, their colours, the dimmed map, and that menu, buttons and panel are the same in Courses and Routes. It makes its own map.
 - `mapper.sh` takes a screenshot of a file opened in OpenOrienteering Mapper.
 - In the browser, `window.__wcdTest`, `window.__dem` and `window.__mt` give tests access to the app.
 
 ## Print layouts
 
 - `layouts = {list, use}`: a layout is a page: paper, scale, frame of the map, texts and pictures, size and place of the descriptions. `use` points from a course, or from one class of a course (`course|class`), to a layout; without an entry the first layout counts. The fields are listed above `let layouts`. Stored with the course edits (`edDoc`), and once more per map name, so that a new version of the file keeps them. Not written to `.wcd`, `.omap` or `.ocd`.
+- A part of a course with a map flip can have its own layout: the course name in `use` and `own` is then followed by a line break and the number of the part. Without an entry the part uses the layout of the course. `lyOf(name, class, part)` looks them up. The parts of a course stay together in the PDF, in order.
 - `lyClean` checks everything that is loaded, and turns the first form of layouts (one title, one text: `show`, `title`, `text`, `pos`) into `items`.
 - The frame (`fr`, room to each edge of the paper in mm, `lyFr`) decides which part of the map is printed. The map itself is never changed. Without own values, `lyTop` leaves as much room above the map as the texts there need.
 - `items` are title, course and class, scale, scale bar, texts, pictures and north arrow, each with its own typeface, size, colour and place. Texts may hold fields such as `{course}` (`LY_FLD`). What an item does not set comes from the layout.
@@ -303,8 +414,18 @@ CHROME=/path/to/chrome node t2.js /path/to/map.wcd name
 - The RouteLab logo (`mark`) is an item like the others: `markDraw` draws the logo of the start page with the name and the address. Without a place of its own, `markAt` puts it in a corner of the map, the lower ones first, away from the course, the descriptions and the texts. New layouts have it, and `lyClean` gives it once to layouts from before it existed (`mk`), so one that was taken off stays off. Without layouts the switch in the print window decides (`prLogo`, kept on the device). Description sheets and field sheets do not have it.
 - Places are measured from the nearest edges of the page (`lyPin`, `lyAt`), so they still fit on another paper size.
 - `openLayouts` is the window. Its preview runs the same `lyPage` as the PDF; `pdfShow` draws the pen's PDF commands on a canvas. A new command in `pdfPen` must be added there too. All changes in one visit are one step for undo.
+- Texts and logos already in the map file: `mpAll` finds them. Every drawn object is put on a grid of 0.5 mm, and what touches is one piece. The largest piece is the map; what it encloses belongs to it. Of the rest, pieces with a text or with a drawing that is no map symbol (numbers 101 to 799) are listed as atoms, and atoms close to each other also as one block. Texts on the map itself count only when they are very large or name a scale, a contour interval, an address or a copyright. White areas, north lines and a frame round the sheet are passed over. Texts are measured with the canvas at one size, so the result is the same on every screen. The result is kept until the map is edited (`anGeo`).
+- An atom or block is known by its box (`src`, y up), so it is found again in a new version of the file (`mpHit`, 1 mm). A layout uses it as an item of the kind `map`, as a text with `src`, or leaves it out (`l.off`). Then `mpHid` keeps it from being printed at its own place. Nothing in the map file changes. In the PDF such atoms are forms of their own (`Pm` and the number), the preview has a picture of each (`mpPic`), and `prRaster` can leave objects out.
 - The typefaces are the PDF's standard ones (`PDF_FONT`), which are not embedded.
 - In the print window "Same for all, chosen here" prints as before layouts existed.
+
+## The back of the map
+
+- `o.back` in the print window: nothing, the name (`n`), name and descriptions (`nd`), descriptions (`d`), or the next part of a map flip (`p`). It is off at first and kept until the page is closed.
+- `bkPlan(jobs,o)` says which side of a sheet each job is. With a back, every sheet is two pages of the PDF, front and back, so nothing shifts in two-sided printing. With `p`, a part goes on the back when it follows a map flip and has the same paper size. A map exchange starts a new sheet, and a sheet without a next part gets the name.
+- `bkCard` draws the name page, in grey so that it shows less through the paper. For a relay it has team and leg (`j.team`, `j.leg`, `j.tname`, `j.rcls`, or the name `12.3` split at the dot) and never the name of the variation, which would tell runners about the forks.
+- The back is upright when the sheet is turned over sideways. Printers that turn over the long side do that for upright pages; for lying pages the back is therefore turned by half a turn (`bkTurn`), and the other way round for the short side. The PDF also asks the program to print two-sided at 100 % (`ViewerPreferences`), which not every program follows.
+- Test: `tests/map-tab/t60.js map pc|phone`.
 
 ## Vector graphics in the PDF
 
@@ -322,6 +443,9 @@ CHROME=/path/to/chrome node t2.js /path/to/map.wcd name
 
 - `crSize(scale)` holds the sizes of the course symbols in mm on paper; the screen, the PDF, `.omap` and the line ends in `.ocd` all use it. ISOM 2017-2 at 1:15 000: circle 5.0, start sides 6.0, finish 4.0 and 6.0, lines 0.35, numbers 4.0 high. Forest maps grow with the scale. Up to 1:5 000 the ISSprOM sizes hold: 6.0, 7.0, 5.0 and 7.0.
 - `drawMarks` and `omapMarks`: forbidden area (709) with lines at 45 degrees in both directions, 0.2 wide, 1.2 centre to centre, edge 0.25; boundary (708) 0.7; crossing point (710) 0.6 inside; forbidden route (711) crosses of 3.0; first aid (712) 4.0 with arms of 1.33; refreshments (713) 3.5 high, 2.1 at the bottom.
+- Sources read again in December 2026: ISOM 2017-2 with the changes of January 2022 (those of January 2024 only touch 715 among the course symbols) and ISSprOM 2019-2 revision 6. The ISSprOM sizes are for 1:4 000 and grow to 133 % at 1:3 000. The edge of a forbidden area has a meaning: solid is marked all the way in the terrain, dashed is marked here and there, none is not marked. A new area has no edge until one is chosen, and the last choice is remembered (`wcdviewer.areaedge`).
+- Zoomed far out, the hatch keeps its proportions (line one sixth of the spacing) and never gets closer than 4.5 pixels.
+- Forbidden areas and boundary lines are drawn by the Map tab's own drawing (`mtTab`): `oDraw()` says when, `oMade()` takes the finished shape, `oSync()` lends the tool to Courses and gives the Map tab its own back, `oKey()` has the keys. A curved one has nodes with handles in `n`; `pts` is always the plain list of corners, which everything else reads. `.omap` keeps `n`, `.wcd` and `.ocd` get the corners. Test: `tests/map-tab/t48.js pc|phone`.
 - The widths in a `.wcd` are kept for saving but not drawn. Printing "under the black" puts 709, 711 and the numbers over the black (ISOM's upper purple), the rest under it.
 - Saving an `.omap` again gives the symbols of an earlier save the present drawing (`redo`). `.ocd` uses the map's own symbols, and the lines end at their size.
 

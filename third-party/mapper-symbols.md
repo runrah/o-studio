@@ -3,6 +3,8 @@
 The symbol sets in `app.src.html` (`<script id="iofdata">`) are made by `tools/make_symbol_sets.py` from the symbol sets of
 OpenOrienteering Mapper 0.9.5: ISOM 2017-2, ISSprOM 2019 and ISSkiOM 2019.
 
+AutOmap's symbol files (`automap/automap/data/isom2017-2_*.ocd`) are the same ISOM 2017-2 set, written by `tools/make_automap_symbols.mjs`.
+
 Copyright 2012-2017 Thomas Schöps, 2012-2020 Kai Pastor, 2012-2013 Pete Curtis, 2012-2013 Jan Dalheimer. https://github.com/OpenOrienteering/mapper
 Licence: GNU General Public License, version 3 or (at your option) any later version: https://www.gnu.org/licenses/gpl-3.0.html
 

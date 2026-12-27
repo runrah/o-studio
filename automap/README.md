@@ -125,7 +125,7 @@ Settings people change most (`python -m automap -h` prints all of them with thei
 | `road_drop_unmapped=false` | leave out FOT roads and paths that the road model says mappers do not draw (it also drops some that are mapped, so it is off) |
 | `marsh=true`, `marsh_scale=1.0`, `marsh_min_area=100`, `marsh_use_fot=false` | marsh from the network or the trained trees; scale below 1 = more marsh; FOT wet areas only on request |
 | `lidar_water=auto`, `lidar_buildings=auto` | lakes / buildings from the point cloud where the vector data has none (`on`, `off`) |
-| `point_min_dist_mm=1.0` | smallest distance between two landform point symbols |
+| `point_min_dist_mm=1.0` | smallest distance between two landform point symbols (mm at 1:15 000 symbol size) |
 | `cut_contours=true` | interrupt contours and form lines at point symbols |
 | `unet_point_threshold=0.5`, `unet_line_threshold=0.5` | lower = more point symbols / lines from the network |
 | `fot.harmonise_roads=true` | one class along a road between junctions; wide road only in built-up areas |
@@ -267,16 +267,19 @@ If the program says it could not load one, run `automap.ml.train` again.
 | `automap/ml/unet.py` | the neural network: model, training, prediction, smoke test |
 | `tools/check_env.py` | prints package versions and whether PyTorch sees the GPU |
 | `automap/data/models/` | the trained models |
-| `automap/data/isom2017-2.ocd` | symbol set (see below) |
+| `automap/data/isom2017-2_10000.ocd`, `isom2017-2_15000.ocd` | symbol sets (see below) |
 | `tools/make_symbolset.py` | makes a clean symbol set from any OCD 11/12 map |
 
 ## Symbol set
 
-`automap/data/isom2017-2.ocd` holds only symbols and colours. It was made from an existing map file with
-all objects, templates and non-ISOM symbols and colours removed (199 symbols
-101.000 - 715.000, 35 colours). To use an official clean file instead:
+`automap/data/isom2017-2_15000.ocd` and `isom2017-2_10000.ocd` hold only symbols and colours: RouteLab's own ISOM 2017-2 set, the same
+as in its "New map". The first is for maps smaller than 1:12 500, the second (150 %, as ISOM says) for 1:10 000 and larger. The set comes
+from OpenOrienteering Mapper (GPL-3.0-or-later). In the RouteLab repository, `tools/make_automap_symbols.mjs` writes both files again,
+and `third-party/mapper-symbols.md` has the credits.
 
-    python tools\make_symbolset.py clean.ocd automap\data\isom2017-2.ocd
+To use the symbols of another map instead:
 
-or pass it with `--symbols clean.ocd`. The symbol numbers the program uses are
+    python tools\make_symbolset.py map.ocd clean.ocd
+
+and pass it with `--symbols clean.ocd`. The symbol numbers the program uses are
 listed at the top of `terrain.py`, `vegetation.py` and `fot.py`.

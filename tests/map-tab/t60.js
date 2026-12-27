@@ -1,0 +1,28 @@
+// the back of the map: names, descriptions, map flips and relays, upright and lying pages, and the print window. Needs a map with courses, one of at least eight controls, and pdftotext
+const T=require('./t.js'),fs=require('fs'),{execFileSync}=require('child_process');(async()=>{const [,,f,kind='pc']=process.argv,phone=kind==='phone';const ok=(n,c,x)=>{console.log(c?'ok  ':'FAIL',n,x===undefined||c?'':JSON.stringify(x).slice(0,500));if(!c)process.exitCode=1};
+const p=await T.start({phone});await p.open(f);await p.evaluate(()=>__mt.setMode('c'));await p.waitForTimeout(300);const same={by:'same',paper:'A4',scale:10000,mid:'course',desc:true};
+const pdf=async(n,o)=>{const r=await p.evaluate(async o=>{const r=await __wcdTest.pdf(o);let s='';for(const v of r.d)s+=String.fromCharCode(v);return btoa(s)},o),q='shots/bk_'+n+'_'+kind+'.pdf';fs.writeFileSync(q,Buffer.from(r,'base64'));const i=execFileSync('pdfinfo',['-f','1','-l','999',q]).toString(),N=+/Pages:\s+(\d+)/.exec(i)[1];
+  return {n:N,size:[...i.matchAll(/size:\s+([\d.]+) x ([\d.]+)/g)].map(m=>[Math.round(m[1]),Math.round(m[2])]),duplex:/Duplex\/DuplexFlip(\w+)Edge/.exec(fs.readFileSync(q,'latin1')),txt:execFileSync('pdftotext',['-layout',q,'-']).toString().split('\f').slice(0,N)}};
+const parts=()=>p.evaluate(()=>__wcdTest.parts()),C=(await parts()).filter(c=>c.p[0].seq.length>1),a=await pdf('no',{...same,turn:'p'}),b=await pdf('n',{...same,turn:'p',back:'n'});
+ok('off: nothing changes',a.n===C.reduce((s,c)=>s+c.p.length,0)&&!a.duplex,a.n);ok('two pages for each map',b.n===2*a.n&&b.duplex&&b.duplex[1]==='Long',[a.n,b.n]);
+ok('front and back alike in size',b.size.every((s,i)=>i%2===0||String(s)===String(b.size[i-1])),b.size.slice(0,4));ok('the name is on the back',b.txt[1].includes(C[0].n)&&!/Scale|1:10/.test(b.txt[1]),b.txt[1]);
+const turned=async(n,i)=>{const o=execFileSync('pdftotext',['-bbox','-f',String(i),'-l',String(i),'shots/bk_'+n+'_'+kind+'.pdf','-']).toString(),W=[...o.matchAll(/yMin="([\d.]+)".*?yMax="([\d.]+)">(.*?)</g)];return W.map(m=>[+m[1],m[3]])};
+// the event stands above the course name; when the page is turned it is below
+const up=async(n,o)=>{await pdf(n,o);const W=await turned(n,2),km=W.filter(w=>w[1]==='km').map(w=>w[0])[0],top=Math.min(...W.map(w=>w[0]));return km>top+20};
+ok('upright page, long side: as it is',await up('u1',{...same,turn:'p',back:'n'}));ok('upright page, short side: turned',!await up('u2',{...same,turn:'p',back:'n',edge:'s'}));
+ok('lying page, long side: turned',!await up('u3',{...same,turn:'l',back:'n'}));ok('lying page, short side: as it is',await up('u4',{...same,turn:'l',back:'n',edge:'s'}));
+await pdf('nd',{...same,turn:'p',back:'nd'});await pdf('ndl',{...same,turn:'l',back:'nd',edge:'s'});await pdf('d',{...same,turn:'p',back:'d',desc:false});
+// a map flip: the next part on the back, a map exchange starts a new sheet
+const k=(await parts()).findIndex(c=>!c.fl&&c.p[0].seq.length>8);if(k>=0){await p.evaluate(k=>__wcdTest.course(k),k);const name=(await parts())[k].n,one=async()=>{const n=(await parts()).filter(c=>c.p[0].seq.length>1);return n.reduce((s,c)=>s+c.p.length,0)};
+  await p.evaluate(k=>{__wcdTest.flip(k,3,'f');__wcdTest.flip(k,6,'x')},k);const c=(await parts())[k];ok('three parts',c.p.length===3,c.fl);const all=(await parts()).filter(c=>c.p[0].seq.length>1),i0=2*all.slice(0,all.findIndex(c=>c.n===name)).length,q=await pdf('p',{...same,turn:'p',back:'p'});
+  ok('part 2 on the back of part 1',/Part 1 of 3/.test(q.txt[i0])&&/Part 2 of 3/.test(q.txt[i0+1]),[q.txt[i0].slice(-200),q.txt[i0+1].slice(-200)]);ok('after the exchange a new sheet',/Part 3 of 3/.test(q.txt[i0+2])&&/Map 3 of 3/.test(q.txt[i0+3]),q.txt[i0+3]);ok('the next course begins on a front',q.n===2*all.reduce((s,c)=>{let n=0;for(let i=0;i<c.p.length;i++){n++;const e=c.p[i].seq.at(-1),t=(c.fl||[]).find(q=>q.c===e);if(i+1<c.p.length&&t&&t.t==='f')i++}return s+n},0),q.n);
+  const w=await pdf('w',{...same,turn:'p',back:'n',whole:true});ok('whole course on one page',w.n===2*all.length,w.n);
+  // relay with two courses that differ
+  await p.evaluate(k=>{__wcdTest.flip(k,3,'');__wcdTest.flip(k,6,'')},k);await p.evaluate(()=>document.querySelector('#list [data-a=copy]').click());await p.waitForTimeout(300);const L=await parts(),n=L.length-1;await p.evaluate(([n])=>__wcdTest.take(n,4),[n]);
+  await p.evaluate(s=>__wcdTest.bkRel([{name:'Test relay',src:s,legs:2,teams:3}]),[name,L[n].n]);const rr=await pdf('r',{...same,turn:'p',back:'n',what:'relay',rl:0});ok('relay: team and leg on the back',rr.n===12&&/1\.2/.test(rr.txt[3])&&/Team 1 · Leg 2/.test(rr.txt[3])&&!rr.txt[3].includes(name),[rr.n,rr.txt[3]]);
+  const rl=await pdf('rl',{by:'own',turn:'p',back:'nd',what:'relay',rl:0});ok('relay with layouts',rl.n===12&&/Team 3 · Leg 2/.test(rl.txt[11]),rl.txt[11])}
+// the print window
+await p.evaluate(()=>document.querySelector('#ePr').click());await p.waitForTimeout(300);ok('off at first',await p.evaluate(()=>document.querySelector('#p_j').value===''&&document.querySelector('#p_rv').style.display==='none'));
+await p.selectOption('#p_j','nd');await p.waitForTimeout(200);const s=await p.evaluate(()=>document.querySelector('#p_o').innerText);ok('the window counts sheets',/sheet/.test(s)&&/pages/.test(s),s);await p.evaluate(()=>document.querySelector('#p_bk').scrollIntoView({block:'center'}));await p.screenshot({path:'shots/bk_win_'+kind+'.png'});
+await p.selectOption('#p_w','desc');ok('not for descriptions alone',await p.evaluate(()=>document.querySelector('#p_rj').style.display==='none'));
+ok('no errors',!p.errs.length,p.errs);await p.done()})().catch(e=>{console.log(e);process.exit(1)})

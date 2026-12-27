@@ -1,5 +1,6 @@
 // Bundles entry.js and puts it in app.src.html in place of /*BUNDLE*/. Writes
 //   dist/index.html  the whole app in one file
+//   dist/about/      the film on the About page
 //   dist/lib/        the readers for PDF and TIFF, loaded only when such a file is opened
 //   dist/site/       the website: the same app, with a web app manifest, icons, a link to the source and the licences
 import { build } from 'esbuild'
@@ -28,10 +29,11 @@ const once = (text, from, to) => {
   if (text.split(from).length !== 2) throw new Error('app.src.html must contain this exactly once: ' + from)
   return text.replace(from, () => to)
 }
-const app = once(src, '/*BUNDLE*/', bundle)
+const app = once(once(src, '/*BUNDLE*/', bundle), "const AB_BUILT=''", `const AB_BUILT='${new Date().toISOString().slice(0, 10)}'`) // the day, for "How to cite"
 mkdirSync(root + 'dist', { recursive: true })
 writeFileSync(root + 'dist/index.html', app)
 console.log('dist/index.html written')
+cpSync(root + 'site/about', root + 'dist/about', { recursive: true }) // the film on the About page
 
 // ---- lib/: pdf.js (the build for older browsers too) and UTIF, next to the page ----
 rmSync(root + 'dist/lib', { recursive: true, force: true })
@@ -52,6 +54,7 @@ let page = once(app, '<title>RouteLab</title>', `<title>RouteLab</title>
 page = once(page, '<script type="application/json" id="claude-artifacts-manifest">{"permissions":["full-access"]}</script>\n', '')
 page = once(page, 'Everything runs on your device. The file is never uploaded.</p>', `Everything runs on your device. The file is never uploaded.</p>
   <p style="font-size:12px">Free and <a href="${attr(SOURCE)}" style="color:inherit">open source</a> · <a href="licences.txt" style="color:inherit">licences</a></p>`)
+page = once(page, '<!--ABOUT-LINKS-->', ` <a href="${attr(SOURCE)}" target="_blank" rel="noopener">Source code</a> · <a href="licences.txt" target="_blank">All licences</a>`)
 rmSync(root + 'dist/site', { recursive: true, force: true })
 cpSync(root + 'site', root + 'dist/site', { recursive: true })
 cpSync(root + 'dist/lib', root + 'dist/site/lib', { recursive: true })
