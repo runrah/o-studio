@@ -8425,8 +8425,8 @@ async function bgUnzip(f){
   return out}
 // nothing is open: first an empty map. Its place comes from the file when that has one
 async function bgNewMap(L){
-  bgWait=L;await nwOpen();if(!NW)return;let at='',w=0,h=0;
-  try{const G=[];for(const g of bgSets(L))if(/\.(shp|geojson|json|gpx|kml|kmz|tiff?|png|jpe?g)$/i.test(g.f.name)){const r=await bgRead(g,true);if(r&&r.crs&&r.box)G.push(r)}
+  bgWait=L;await nwOpen();if(!NW)return;let at='',w=0,h=0,said='';
+  try{const G=[];for(const g of bgSets(L)){if(!g.x.wld&&/\.jpe?g$/i.test(g.f.name)){const w=await bgAskWld(g.f);if(w){g.x.wld=w;L.push(w)}else g.hand=1}if(/\.(shp|geojson|json|gpx|kml|kmz|tiff?|png|jpe?g|dxf)$/i.test(g.f.name)){const r=await bgRead(g,true);if(r&&r.cands){const L=r.cands,c=G.length?null:L.find(q=>q.n===said)||(L.length>1?await bgAsk(g.f.name,L,'new'):L[0]);if(c&&c!=='hand'){said=c.n;bgSysOf.set(g.f,c);const [a,b,d,e]=r.box.map(v=>v*c.u);r.crs=c.crs;r.box=c.sw?[b,a,e,d]:[a,b,d,e]}}if(r&&r.crs&&r.box)G.push(r)}}
     if(G.length){const q=G[0],[x0,y0,x1,y1]=q.box,c=bgLL(q.crs,(x0+x1)/2,(y0+y1)/2),a=bgLL(q.crs,x0,(y0+y1)/2),b=bgLL(q.crs,x1,(y0+y1)/2),d=bgLL(q.crs,(x0+x1)/2,y0),e=bgLL(q.crs,(x0+x1)/2,y1),R=111320;
       at=c[0].toFixed(5)+', '+c[1].toFixed(5);w=Math.ceil((b[1]-a[1])*R*Math.cos(c[0]*Math.PI/180)/50)*50+100;h=Math.ceil((e[0]-d[0])*R/50)*50+100}}catch(e){console.warn(e)}
   if(bgWait!==L||!NW||!$('nw').classList.contains('on'))return;if(at&&w<=30000&&h<=30000){NW.at=at;NW.w=w;NW.h=h}nwOpen()}
@@ -8441,7 +8441,7 @@ async function bgRead(g,quick){
   if(/^AutoCAD Binary DXF/.test(t))bgNo('this is a binary .dxf file. Save it as an ordinary (ASCII) .dxf');
   if(/^%PDF/.test(t))return bgPdf(b,nm);
   if(b[0]===0&&b[1]===0&&b[2]===0x27&&b[3]===0x0A)return bgShp(b,g.x,nm);
-  if(/^\s*(999\s[^\n]*\n\s*)*0\s*\r?\n\s*SECTION/.test(t))return bgDxf(bgText(b),nm);
+  if(/^\s*(999\s[^\n]*\n\s*)*0\s*\r?\n\s*SECTION/.test(t))return bgDxf(bgText(b),nm,{prj:g.x.prj&&await g.x.prj.text(),sys:bgSysOf.get(f),quick});
   if(/^(II\*\0|MM\0\*)/.test(t))return bgTif(b,g,nm,quick);
   if(/^(II\+\0|MM\0\+)/.test(t))bgNo('BigTIFF files cannot be read. Save it as an ordinary GeoTIFF');
   if(/^[\uFEFF\s]*\{/.test(new TextDecoder().decode(b.subarray(0,64))))return bgGeoJson(JSON.parse(new TextDecoder().decode(b)),nm);
@@ -8476,7 +8476,7 @@ function bgPack(name,R,o={}){
   const raw=box(O),B=o.f?(()=>{for(const q of O)q.p=q.p.map(r=>{const n=new Array(r.length);for(let i=0;i<r.length;i+=2){const z=o.f(r[i],r[i+1]);n[i]=z[0];n[i+1]=z[1]}return n});return box(O)})():raw,w=Math.max(B[2]-B[0],(B[3]-B[1])*1e-3,1e-6),h=Math.max(B[3]-B[1],w*1e-3);
   const n=O.reduce((s,q)=>s+q.p.reduce((a,r)=>a+r.length/2,0),0);if(n>3e6)bgNo('it has '+Math.round(n/1e6)+' million points, which is too much. Cut out the part you need first');
   for(const q of O)q.p=q.p.map(r=>{const v=new Float32Array(r.length);for(let i=0;i<r.length;i+=2){v[i]=r[i]-B[0];v[i+1]=B[3]-r[i+1]}return v});
-  const T=(R.T||[]).filter(t=>t.tx&&(o.f||t.x>=B[0]-w&&t.x<=B[2]+w&&t.y>=B[1]-h&&t.y<=B[3]+h)).slice(0,4000).map(t=>o.f?null:({...t,x:t.x-B[0],y:B[3]-t.y})).filter(Boolean);
+  const T=(R.T||[]).filter(t=>t.tx&&(o.f||t.x>=B[0]-w&&t.x<=B[2]+w&&t.y>=B[1]-h&&t.y<=B[3]+h)).slice(0,4000).map(t=>{if(!o.f)return {...t,x:t.x-B[0],y:B[3]-t.y};const p=o.f(t.x,t.y),q=o.f(t.x+Math.cos(t.a)*t.h,t.y+Math.sin(t.a)*t.h);return {...t,x:p[0]-B[0],y:B[3]-p[1],h:Math.hypot(q[0]-p[0],q[1]-p[1]),a:Math.atan2(q[1]-p[1],q[0]-p[0])}}).filter(t=>[t.x,t.y,t.h,t.a].every(isFinite)&&t.x>-w&&t.x<2*w&&t.y>-h&&t.y<2*h);
   return {name,w,h,v:{L:R.L,O,T,...(R.F&&R.F.length?{F:R.F}:{})},box:raw,at:[B[0],B[3]],n}}
 const BG_COL=['#1f5fbf','#c0392b','#2e7d32','#8e44ad','#b9770e','#00838f','#ad1457','#5d4037','#455a64','#558b2f'];
 // open lines that meet end to end, two and two, become one line; a line that comes back to its start is closed
@@ -8490,7 +8490,7 @@ const bgShut=(r,tol)=>r.length>=8&&Math.hypot(r[0]-r[r.length-2],r[1]-r[r.length
 // ---- DXF ----
 const BG_UNIT={1:.0254,2:.3048,3:1609.344,4:.001,5:.01,6:1,7:1000,8:2.54e-8,10:.9144,13:1e-6,14:.1,15:10,16:100,21:.3048006096};
 function bgAci(c){c=Math.abs(c);const B=['#000000','#d40000','#a08a00','#008a00','#008a8a','#0000d4','#b000b0','#222222','#777777','#999999'];if(c<10)return B[c]||'#222222';if(c>=250)return '#'+(40+(c-250)*22).toString(16).padStart(2,'0').repeat(3);const h=(Math.floor(c/10)-1)*15;return 'hsl('+h+' 80% '+[38,55,32,50,26,45,20,38,15,30][c%10]+'%)'}
-function bgDxf(txt,name){
+function bgDxf(txt,name,x={}){
   const N=txt.length;let p=0;const line=()=>{let e=txt.indexOf('\n',p);if(e<0)e=N;const s=txt.slice(p,e);p=e+1;return s.endsWith('\r')?s.slice(0,-1):s};
   let c=0,v='';const next=()=>{if(p>=N)return false;c=parseInt(line());v=line();return c===c||p<N};
   const ent=()=>{const E={k:v.trim(),g:[]};while(next()&&c!==0)E.g.push([c,v]);return E}; // one record: all codes until the next 0
@@ -8530,7 +8530,41 @@ function bgDxf(txt,name){
   draw(EN,[1,0,0,1,0,0],'',0);
   let a=Infinity,b=-Infinity;for(const L of wire)for(const r of L||[])for(let i=0;i<r.length;i+=2){if(r[i]<a)a=r[i];if(r[i]>b)b=r[i]}const tol=Math.max((b-a)*1e-6,1e-9)||1e-6;
   wire.forEach((L,l)=>{for(const r of bgChain(L,tol))R.O.push({l,t:2,p:[r]})});
-  const o=bgPack(name,R),us=BG_UNIT[+H.$INSUNITS];o.dxf=1;o.su=us||0;const m=Math.max(o.w,o.h);o.guess=us||(m>3000?.001:m>400?.01:1);o.crs=null;o.own=true;o.skip=[...skip].map(q=>q[1]+' '+q[0]).slice(0,4);return o}
+  const o=bgPack(name,R),us=BG_UNIT[+H.$INSUNITS];o.dxf=1;o.su=us||0;const m=Math.max(o.w,o.h);o.guess=us||(m>3000?.001:m>400?.01:1);o.crs=null;o.own=true;o.skip=[...skip].map(q=>q[1]+' '+q[0]).slice(0,4);return bgDxfPlace(o,R,us,x,x.prj?bgPrj(x.prj):bgDxfCrs(txt))}
+// ---- where a DXF lies. Map data in DXF has real coordinates, but hardly ever says in which system, and the unit it gives is often wrong ----
+const bgFileOf=new WeakMap(),bgSysOf=new WeakMap(); // file -> the system the person chose for it
+const BG_SYS=[[25832,'UTM zone 32',6.5],[25833,'UTM zone 33, SWEREF 99 TM',12],[25831,'UTM zone 31',6],[25834,'UTM zone 34',6],[25835,'UTM zone 35, TM35FIN',9],[25830,'UTM zone 30',6],[25829,'UTM zone 29',6],[4093,'DKTM1',1.5],[4094,'DKTM2',1.5],[4095,'DKTM3',1.5],[4096,'DKTM4',1.5],[2196,'Kp2000 Jylland',2.5],[2197,'Kp2000 Sjælland',2.5],[2198,'Kp2000 Bornholm',1.5],[3857,'Web Mercator'],[4326,'Degrees'],
+  ...[['12 00',3007],['13 30',3008],['15 00',3009],['16 30',3010],['18 00',3011],['14 15',3012],['15 45',3013],['17 15',3014],['18 45',3015],['20 15',3016],['21 45',3017],['23 15',3018]].map(q=>[q[1],'SWEREF 99 '+q[0],1.5]),...Array.from({length:26},(q,i)=>[5105+i,'NTM zone '+(5+i),1])];
+function bgDxfCrs(t){ // the system, when the file names it: a comment, or the GEODATA of AutoCAD
+  const h=/EPSG\D{0,4}(\d{4,5})/i.exec(t.slice(0,3000));if(h&&bgEpsg(h[1]))return bgEpsg(h[1]);const i=t.lastIndexOf('\nGEODATA');if(i<0)return null;
+  const g=t.slice(i,i+40000).split(/\r?\n/).slice(2);let x='';for(let j=0;j+1<g.length&&+g[j]!==0;j+=2)if(+g[j]===301||+g[j]===303)x+=g[j+1];
+  const m=/<Alias[^>]*id="(\d{4,5})"[^>]*type="CoordinateSystem"/i.exec(x)||/EPSG\D{0,4}(\d{4,5})/i.exec(x),z=/UTM\D{0,4}(\d\d)N?/i.exec(x);return m&&bgEpsg(m[1])||z&&+z[1]>0&&+z[1]<=60&&bgEpsg(32600+ +z[1])||null}
+// the systems in which a drawing with its middle at x, y and w wide would lie somewhere sensible: [{n,crs,u: metres per unit,sw: north comes first,la,lo,m: metres from the map}]
+function bgCands(x,y,w,us,crs,plain){
+  const G=mtGeo(),own=MD&&G.g?mapGeo():null,ext=own&&bgExt(),S=crs?[[0,'the system named in the file',99,crs]]:BG_SYS.map(q=>[...q.slice(0,2),q[2],bgEpsg(q[0])]),U=plain?[1]:[...new Set([1,us||1,.001])],all=[];
+  if(own&&!crs){const c=bgEpsg(own.code),i=c?S.findIndex(q=>['l0','k','fe','fn'].every(k=>q[3][k]===c[k])):-1;S.unshift(i>=0?S.splice(i,1)[0]:[own.code||0,'the map’s own system',99,c||(G.z?null:bgEpsg(25832))])}
+  for(const sw of plain?[false]:[false,true])for(const u of U){const out=[],X=(sw?y:x)*u,Y=(sw?x:y)*u;for(const [code,n,far,c] of S){if(!c||c.ll&&(u!==1||w>1||Math.abs(X)>180||Math.abs(Y)>89)||w*u>1.5e6)continue;
+      const [la,lo]=bgLL(c,X,Y);if(!(Math.abs(la)<85&&Math.abs(lo)<=180)||!c.ll&&!c.merc&&Math.abs(lo-c.l0)>far)continue;
+      const q={n,code,crs:c,u,sw,la,lo,m:Infinity};if(own){const f=bgToMap(c),p=f&&f(X,Y);if(p&&p.every(isFinite))q.m=Math.hypot(Math.max(0,ext.x0-p[0],p[0]-ext.x1),Math.max(0,ext.y0-p[1],p[1]-ext.y1))*AN_k()}out.push(q)}all.push(out)}
+  const near=all.flat().filter(q=>q.m<5000+w*q.u/2);if(near.length)return {near:near.find(q=>q.m===0&&q.u===1)||near.reduce((a,b)=>b.m<a.m?b:a)};
+  // not on this map: only what lies in or near Europe counts, and with another unit than metres only large numbers do, so that a floor plan is left alone
+  const odd=us&&us!==1&&us!==1000;for(const L of all){const K=L.filter(q=>crs||q.la>34&&q.la<72&&q.lo>-11&&q.lo<35&&(!odd||Math.max(Math.abs(x),Math.abs(y))>5e6));if(K.length)return {list:own?K.sort((a,b)=>a.m-b.m):K}}return {}}
+function bgDxfPlace(o,R,us,x,crs){
+  const md=k=>{const v=R.O.map(q=>q.p[0][k]).filter(isFinite).sort((a,b)=>a-b);return [v[v.length>>1],v[Math.floor(v.length*.98)]-v[Math.floor(v.length*.02)]]},X=md(0),Y=md(1),C=bgCands(X[0],Y[0],Math.max(X[1],Y[1]),us,crs);
+  const place=c=>{const f=bgToMap(c.crs);if(!f)return null;const r=bgPack(o.name,R,{f:(a,b)=>c.sw?f(b*c.u,a*c.u):f(a*c.u,b*c.u)});r.dxf=1;r.skip=o.skip;r.crs=c.crs;r.geo=1;r.sys=c.n;return r};
+  if(x.sys&&!x.quick){const r=place(x.sys);if(r)return r}
+  if(C.near)return !x.quick&&place(C.near)||o;if(!C.list)return o;if(crs&&!x.quick&&MD&&mtGeo().g)return place(C.list[0])||o;
+  o.cands=C.list;o.su=C.list[0].u;return o}
+// the window for questions belongs to the map page. On the front page it is moved out for as long as the question stands
+function bgAskOn(M,done){const at=M.nextSibling,up=M.parentNode,home=!$('stage').classList.contains('on');if(home){document.body.appendChild(M);M.style.zIndex=99}let over=false;const end=v=>{if(over)return;over=true;ob.disconnect();M.classList.remove('on');if(home){M.style.zIndex='';up.insertBefore(M,at)}done(v)},ob=new MutationObserver(()=>{if(!M.classList.contains('on'))end(null)});M.classList.add('on');ob.observe(M,{attributes:true,attributeFilter:['class']});return end}
+// coordinates, but no place on this map by themselves. Gives a system, 'hand', 'new' (start a map there) or null
+function bgAsk(name,L,kind){return new Promise(res=>{
+  const m=$('mbox'),M=$('modal'),many=L.length>1,B=[];m.innerHTML='<h3>Where does it lie?</h3><div class="note" style="padding:0 0 8px"></div>'+(kind==='none'?'':'<div class="fr"><label for="bq_s">Coordinate system</label><select id="bq_s" style="max-width:60%"></select></div><div class="note" id="bq_t" style="padding:6px 0"></div>')+'<div class="rb" id="bq_b" style="flex-wrap:wrap;margin-top:10px"></div>';
+  m.querySelector('.note').textContent='“'+name+'” has coordinates, '+(kind==='none'?'but this map has none, so it cannot fall into place here. A new map can start at the right place.':kind==='far'?'but they do not lie on this map'+(many?', or they belong to a system that the file does not name.':'.'):'but does not say which system they belong to. In Denmark it is nearly always UTM zone 32.');
+  const S=$('bq_s'),say=()=>{const q=L[+S.value];$('bq_t').textContent='Then its middle is at '+q.la.toFixed(4)+', '+q.lo.toFixed(4)+(kind==='far'&&isFinite(q.m)?', '+(q.m<1e4?(q.m/1000).toFixed(1):Math.round(q.m/1000))+' km from the map':'')+'.'};if(S){L.forEach((q,i)=>{const e=document.createElement('option');e.value=i;e.textContent=q.n;S.appendChild(e)});S.onchange=say;say()}
+  let end;const add=(t,fn,main)=>{const b=document.createElement('button');b.className=main?'btn':'btn sec';b.style.padding='10px 16px';b.textContent=t;b.onclick=()=>end(fn());$('bq_b').appendChild(b)};
+  const empty=!MD||!MD.n&&!FW.objs.length;if(kind==='new'){add('Use this place',()=>L[+S.value],1);add('Without a place',()=>'hand')}else{if(kind==='far')add('Lay it there',()=>L[+S.value]);add('New map at its place',()=>'new',empty);add('Place it by hand',()=>'hand',!empty)}
+  end=bgAskOn(M,res)})}
 function bgHatch(g,bulge,arc,nurbs){
   const out=[];let i=g.findIndex(a=>a[0]===91);if(i<0)return out;let n=+g[i++][1];const D=Math.PI/180,rd=k=>{while(i<g.length&&g[i][0]!==k)i++;return i<g.length?+g[i++][1]:0};
   while(n-->0&&i<g.length){const fl=rd(92),o=[];
@@ -8564,7 +8598,8 @@ function bgPlace(name,O,F,crs){
   // no place on this map: metres, turned by hand
   if(known&&(crs.ll||crs.merc)){const q=O[0].p[0],c=bgLL(crs,q[0],q[1]),T={l0:c[1],k:1,fe:0,fn:0};const f=(x,y)=>{const z=bgLL(crs,x,y);return bgEN(T,z[0],z[1])};let a=Infinity,b=Infinity,e=-Infinity,d=-Infinity;for(const o of O)for(const r of o.p)for(let i=0;i<r.length;i+=2){a=Math.min(a,r[i]);e=Math.max(e,r[i]);b=Math.min(b,r[i+1]);d=Math.max(d,r[i+1])}const r=bgPack(name,{O,L:V.L,F},{f});r.v.by=V.by;r.box=[a,b,e,d];r.crs=crs;r.su=1;return r}
   const r=bgPack(name,{O,L:V.L,F});r.v.by=V.by;r.crs=crs||null;r.su=1;return r}
-const bgNear=r=>{const x=r.at[0],y=r.at[1],E=mapExt(),d=5000/AN_k();return x+r.w>E.x0-d&&x<E.x1+d&&y>E.y0-d&&y-r.h<E.y1+d};
+const bgExt=()=>{const E={...mapExt()},b=base;if(b)Object.assign(E,{x0:Math.min(E.x0,b.x),x1:Math.max(E.x1,b.x+b.w),y0:Math.min(E.y0,flipSum-b.y-b.h),y1:Math.max(E.y1,flipSum-b.y)});return E}; // the map and its empty sheet
+const bgNear=r=>{const x=r.at[0],y=r.at[1],E=bgExt(),d=5000/AN_k();return x+r.w>E.x0-d&&x<E.x1+d&&y>E.y0-d&&y-r.h<E.y1+d};
 function bgGeoJson(J,name){
   const O=[],rows=[],add=(g,pr)=>{if(!g)return;const P=c=>c.flatMap(q=>[+q[0],+q[1]]),put=(t,p)=>{O.push({l:0,t,p});rows.push(pr||{})},c=g.coordinates;({Point:()=>put(1,[P([c])]),MultiPoint:()=>c.forEach(q=>put(1,[P([q])])),LineString:()=>put(2,[P(c)]),MultiLineString:()=>put(2,c.map(P)),Polygon:()=>put(3,c.map(P)),MultiPolygon:()=>c.forEach(q=>put(3,q.map(P))),GeometryCollection:()=>(g.geometries||[]).forEach(q=>add(q,pr))}[g.type]||(()=>{}))()};
   if(J.type==='FeatureCollection')(J.features||[]).forEach(f=>add(f.geometry,f.properties));else if(J.type==='Feature')add(J.geometry,J.properties);else add(J);if(!O.length)bgNo('there is nothing in it to draw from');
@@ -8579,13 +8614,77 @@ const BG_MAX=16e6; // dots: more than this is made smaller, or a phone runs out 
 async function bgPic(f,b,g,name,svg,quick){
   let B=null,W=0,Hh=0;
   if(svg){const u=URL.createObjectURL(new Blob([b],{type:'image/svg+xml'}));try{const i=new Image();await new Promise((a,r)=>{i.onload=a;i.onerror=()=>r(new Error('this .svg cannot be read'));i.src=u});let w=i.naturalWidth||1000,h=i.naturalHeight||1000;const k=4000/Math.max(w,h);w=Math.round(w*k);h=Math.round(h*k);const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(i,0,0,w,h);B=await canBlob(c,'image/png');W=w;Hh=h}finally{URL.revokeObjectURL(u)}}
-  else{let q;try{q=await createImageBitmap(f)}catch(e){bgNo(/\.(heic|heif)$/i.test(f.name)?'this browser cannot read .heic photos. Save it as JPG first':'this kind of picture cannot be read here. Use JPG, PNG or PDF')}W=q.width;Hh=q.height;
+  else{
+    const D=bgDims(b),big=D&&D.w*D.h>BG_MAX;
+    if(D&&(quick||big)){ // its place first: then only the part under the map has to be read
+      const r=await bgWorld({name,w:D.w,h:D.h},g,D.w,D.h);if(quick||r.cands&&!g.hand)return r;
+      if(D.base&&(r.geo||D.w*D.h>6e7)){await bgBigJpeg(b,D,r);return r}}
+    let q;const how=D?D.w+' × '+D.h+' dots, '+Math.round(D.w*D.h/1e6)+' million':'',large=()=>bgNo('the picture is too large for this browser ('+how+'). '+(D.jpg?'Save it as an ordinary JPG (not “progressive”), which can be read at any size, or cut out the part you need':'Save it as JPG, which can be read at any size, or cut out the part you need'));
+    if(D&&D.w*D.h>2.6e8)large();try{q=await createImageBitmap(f)}catch(e){if(D&&D.w*D.h>5e7)large();bgNo(/\.(heic|heif)$/i.test(f.name)?'this browser cannot read .heic photos. Save it as JPG first':D?'the picture is damaged or only partly downloaded':'this kind of picture cannot be read here. Use JPG, PNG or PDF')}W=q.width;Hh=q.height;
     if(W*Hh>BG_MAX&&!quick){const k=Math.sqrt(BG_MAX/W/Hh),c=document.createElement('canvas');c.width=Math.round(W*k);c.height=Math.round(Hh*k);const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(q,0,0,c.width,c.height);B=await canBlob(c,/^\x89PNG/.test(String.fromCharCode(...b.subarray(0,4)))?'image/png':'image/jpeg',.92)}else B=new Blob([b],{type:f.type||(b[0]===0xFF?'image/jpeg':b[0]===0x89?'image/png':'')});q.close()}
   return bgWorld({name,w:W,h:Hh,blob:B},g,W,Hh)}
+// ---- very large photos. Aerial photos come with hundreds of millions of dots, more than a browser opens. An ordinary (baseline) JPG is read
+// here row by row, made smaller while reading, and only the part under the map is kept ----
+function bgDims(b){ // size of a JPG or PNG from its first bytes. base: a JPG that bgJpeg can read
+  if(b[0]===0x89&&b[1]===0x50){const n=o=>(b[o]<<24|b[o+1]<<16|b[o+2]<<8|b[o+3])>>>0;return {w:n(16),h:n(20)}}
+  if(b[0]!==0xFF||b[1]!==0xD8)return null;for(let p=2;p+9<b.length;){if(b[p]!==0xFF){p++;continue}const m=b[p+1];if(m===0xFF){p++;continue}if(m>=0xD0&&m<=0xD9||m===1){p+=2;continue}
+    if(m>=0xC0&&m<=0xCF&&m!==0xC4&&m!==0xC8&&m!==0xCC){const w=b[p+7]<<8|b[p+8],h=b[p+5]<<8|b[p+6];return w&&h?{w,h,jpg:1,base:m<=0xC1&&b[p+4]===8&&(b[p+9]===1||b[p+9]===3)}:null}if(m===0xDA)return null;p+=2+(b[p+2]<<8|b[p+3])}return null}
+const BG_ZZ=[0,1,8,16,9,2,3,10,17,24,32,25,18,11,4,5,12,19,26,33,40,48,41,34,27,20,13,6,7,14,21,28,35,42,49,56,57,50,43,36,29,22,15,23,30,37,44,51,58,59,52,45,38,31,39,46,53,60,61,54,47,55,62,63];
+// the part [u0,v0,u1,v1] of a JPG, every 8 dots made into n: {c: canvas, u0,v0,w,h: what it covers, in dots of the photo}
+async function bgJpeg(b,D,box,n,say){
+  const Q=[],HD=[],HA=[],C=[];let p=2,ri=0,rgb=false,scan=0,hm=1,vm=1;const no=()=>bgNo('the picture is damaged or only partly downloaded');
+  while(!scan){while(p<b.length&&b[p]!==0xFF)p++;const m=b[p+1];if(m===undefined)no();if(m===0xFF){p++;continue}if(m===0xD8||m===1||m>=0xD0&&m<=0xD7){p+=2;continue}const l=b[p+2]<<8|b[p+3],e=p+2+l;let o=p+4;
+    if(m===0xDB)while(o<e){const t=b[o++],q=new Float32Array(64);for(let i=0;i<64;i++){q[BG_ZZ[i]]=t>>4?b[o]<<8|b[o+1]:b[o];o+=t>>4?2:1}Q[t&15]=q}
+    else if(m===0xC4)while(o<e){const t=b[o++],L=b.subarray(o,o+16);o+=16;const T=new Uint16Array(65536);let c=0,k=o;for(let i=0;i<16;i++){for(let j=0;j<L[i];j++,k++,c+=65536>>i+1)T.fill(i+1<<8|b[k],c,c+(65536>>i+1))}o=k;(t>>4?HA:HD)[t&15]=T}
+    else if(m===0xDD)ri=b[o]<<8|b[o+1];else if(m===0xEE&&l>=14&&b[o]===65&&b[o+1]===100)rgb=b[o+11]===0;
+    else if(m===0xC0||m===0xC1){for(let i=0;i<b[o+5];i++){const z=o+6+3*i;C.push({id:b[z],h:b[z+1]>>4,v:b[z+1]&15,q:b[z+2],pred:0})}hm=Math.max(...C.map(c=>c.h));vm=Math.max(...C.map(c=>c.v))}
+    else if(m===0xDA){if(b[o]!==C.length)bgNo('this kind of JPG cannot be read at this size. Save it again as an ordinary JPG');for(let i=0;i<b[o];i++){const c=C.find(c=>c.id===b[o+1+2*i]),t=b[o+2+2*i];if(!c)no();c.d=HD[t>>4];c.a=HA[t&15];c.Q=Q[c.q];if(!c.d||!c.a||!c.Q)no()}scan=1}p=e}
+  if(C.length===1)C[0].h=C[0].v=hm=vm=1;
+  const mw=8*hm,mh=8*vm,nx=Math.ceil(D.w/mw),ny=Math.ceil(D.h/mh),x0=Math.max(0,Math.floor(box[0]/mw)),x1=Math.min(nx,Math.ceil(box[2]/mw)),y0=Math.max(0,Math.floor(box[1]/mh)),y1=Math.min(ny,Math.ceil(box[3]/mh)),rw=(x1-x0)*hm*n,rh=vm*n;
+  const cw=Math.min(rw,Math.floor((D.w-x0*mw)*n/8)),ch=Math.min((y1-y0)*rh,Math.floor((D.h-y0*mh)*n/8)),cv=document.createElement('canvas');cv.width=cw;cv.height=ch;const ctx=cv.getContext('2d',{alpha:false});if(!ctx)bgNo('there is not enough memory for this picture');
+  for(const c of C){const a=hm/c.h,d=vm/c.v;c.n=a===d&&Number.isInteger(a)&&n*a<=8?n*a:n;c.rx=rw/((x1-x0)*c.h*c.n);c.ry=rh/(c.v*c.n);c.W=(x1-x0)*c.h*c.n;c.B=new Uint8ClampedArray(c.W*c.v*c.n);
+    const N=c.n;c.k=new Float32Array(N*N);for(let x=0;x<N;x++)for(let u=0;u<N;u++)c.k[x*N+u]=(u?1:Math.SQRT1_2)*Math.cos((2*x+1)*u*Math.PI/2/N)/2}
+  const F=new Float32Array(64),t=new Float32Array(64),img=ctx.createImageData(rw,rh),I=img.data;for(let i=3;i<I.length;i+=4)I[i]=255;
+  let bits=0,nb=0,left=ri,T0=performance.now();const len=b.length;
+  // 16 bits ahead; after a marker or the end only zeros come
+  const fill=()=>{while(nb<=16){let v=p<len?b[p]:0;if(v===0xFF){if(b[p+1]===0)p+=2;else v=0}else p++;bits=(bits<<8|v)&0x1FFFFFF;nb+=8}};
+  for(let my=0;my<y1;my++){const yin=my>=y0;
+    for(let mx=0;mx<nx;mx++){
+      if(ri){if(!left){nb=0;bits=0;while(p<len-1&&!(b[p]===0xFF&&b[p+1]>=0xD0&&b[p+1]<=0xD7)){if(b[p]===0xFF&&b[p+1]===0xD9)break;p++}if(b[p+1]!==0xD9)p+=2;for(const c of C)c.pred=0;left=ri}left--}
+      const inn=yin&&mx>=x0&&mx<x1;
+      for(let ci=0;ci<C.length;ci++){const c=C[ci],N=c.n,Qt=c.Q,A=c.a;for(let by=0;by<c.v;by++)for(let bx=0;bx<c.h;bx++){
+        if(nb<16)fill();let e=c.d[bits>>nb-16&65535],s=e&255;nb-=e>>8;if(!e)no();if(s){if(nb<s)fill();nb-=s;const v=bits>>nb&(1<<s)-1;c.pred+=v<1<<s-1?v-(1<<s)+1:v}
+        let ac=false;if(inn)F[0]=c.pred*Qt[0];
+        for(let k=1;k<64;k++){if(nb<16)fill();e=A[bits>>nb-16&65535];nb-=e>>8;s=e&15;const z=e>>4&15;if(!s){if(z<15)break;k+=15;continue}k+=z;if(nb<s)fill();nb-=s;
+          if(inn&&k<64){const j=BG_ZZ[k];if((j&7)<N&&j>>3<N){const v=bits>>nb&(1<<s)-1;F[j]=(v<1<<s-1?v-(1<<s)+1:v)*Qt[j];ac=true}}}
+        if(!inn)continue;const B=c.B,W=c.W;let o=(by*W+(mx-x0)*c.h+bx)*N;
+        if(!ac){const v=F[0]/8+128;for(let y=0;y<N;y++,o+=W)B.fill(v,o,o+N);continue}
+        const K=c.k;for(let v=0;v<N;v++){const f=v*8;for(let x=0;x<N;x++){let a=0;for(let u=0;u<N;u++)a+=F[f+u]*K[x*N+u];t[v*8+x]=a}}
+        for(let y=0;y<N;y++,o+=W)for(let x=0;x<N;x++){let a=128;for(let v=0;v<N;v++)a+=t[v*8+x]*K[y*N+v];B[o+x]=a}F.fill(0)}}}
+    if(yin){const [a,u,v]=C;for(let y=0,i=0;y<rh;y++){const ra=(y/a.ry|0)*a.W,ru=u?(y/u.ry|0)*u.W:0,rv=v?(y/v.ry|0)*v.W:0;for(let x=0;x<rw;x++,i+=4){const Y=a.B[ra+(x/a.rx|0)];if(!u){I[i]=I[i+1]=I[i+2]=Y;continue}const cb=u.B[ru+(x/u.rx|0)],cr=v.B[rv+(x/v.rx|0)];if(rgb){I[i]=Y;I[i+1]=cb;I[i+2]=cr}else{I[i]=Y+1.402*(cr-128);I[i+1]=Y-.344136*(cb-128)-.714136*(cr-128);I[i+2]=Y+1.772*(cb-128)}}}ctx.putImageData(img,0,(my-y0)*rh)}
+    if(p>=len&&my<ny-1)no();if(performance.now()-T0>80){say(my/y1);await new Promise(r=>setTimeout(r,0));T0=performance.now()}}
+  return {c:cv,u0:x0*mw,v0:y0*mh,w:cw*8/n,h:ch*8/n}}
+async function bgBigJpeg(b,D,r){ // r has its place, if there is one: gives it the picture
+  const W=D.w,H=D.h;let box=[0,0,W,H];
+  if(r.geo){const E=bgExt(),T=bgXY({m:r.m,w:W,h:H}),P=[[E.x0,E.y0],[E.x1,E.y0],[E.x0,E.y1],[E.x1,E.y1]].map(q=>T.back(...q)),U=P.map(q=>q[0]),V=P.map(q=>q[1]),d=.03*Math.max(Math.max(...U)-Math.min(...U),Math.max(...V)-Math.min(...V)),q=[Math.max(0,Math.min(...U)-d),Math.max(0,Math.min(...V)-d),Math.min(W,Math.max(...U)+d),Math.min(H,Math.max(...V)+d)];if(q[2]-q[0]>50&&q[3]-q[1]>50)box=q}
+  const small=!wide()||/iPhone|iPad|Android/.test(navigator.userAgent)||/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1,m=$('msg'),was=m.textContent,part=(box[2]-box[0])*(box[3]-box[1])<.97*W*H;let q=null,blob=null;
+  for(const max of small?[BG_MAX]:[40e6,BG_MAX]){let n=8;while(n>1&&(box[2]-box[0])*(box[3]-box[1])*n*n/64>max)n--;try{q=await bgJpeg(b,D,box,n,f=>{m.textContent='Reading the photo… '+Math.round(f*100)+' %'});blob=await canBlob(q.c,'image/jpeg',.9);if(!blob)throw new Error('no picture');r.res=8/n;break}catch(e){if(max===BG_MAX){m.textContent=was;throw e}}finally{if(q)q.c.width=1}}
+  m.textContent=was;r.blob=blob;r.w=q.w;r.h=q.h;r.part=part;if(r.geo){const [x,y,ax,ay,bx,by]=r.m,u=q.u0/W,v=q.v0/H;r.m=[x+u*ax+v*bx,y+u*ay+v*by,ax*q.w/W,ay*q.w/W,bx*q.h/H,by*q.h/H]}}
+// a large photo without its place file: nearly always an aerial photo, so ask for the file first. Gives a file, false (go on without) or null
+const bgWld=(f,w)=>new File([w],f.name.replace(/\.[^.]*$/,'')+'.wld');
+function bgPickWld(f){return new Promise(res=>{const i=document.createElement('input');i.type='file';i.onchange=async()=>{const w=i.files[0],v=w&&w.size<2000?(await w.text()).trim().split(/\s+/).map(q=>+q.replace(',','.')):[];if(v.length>=6&&v.every(isFinite))return res(bgWld(f,w));toast('This is not a place file. It has six lines with numbers and a name that ends in .jgw, .pgw or .wld.',6000);res(null)};i.click()})}
+async function bgAskWld(f){
+  if(f.size<5e5)return false;const D=bgDims(new Uint8Array(await f.slice(0,4e5).arrayBuffer()));if(!D||D.w*D.h<6e7)return false;
+  return new Promise(res=>{const m=$('mbox'),M=$('modal');
+    m.innerHTML='<h3>Where does the photo lie?</h3><div class="note" style="padding:0 0 10px"></div><div class="rb" style="flex-wrap:wrap"><button class="btn" id="bw_f" style="padding:10px 16px">Choose the place file…</button><button class="btn sec" id="bw_n" style="padding:10px 16px">Go on without it</button></div>';
+    m.querySelector('.note').textContent='“'+f.name+'” is very large ('+D.w+' × '+D.h+' dots), so it is probably an aerial photo. Its place is written in a small file with the same name that ends in .jgw. With it the photo falls into place, and the part under your map is kept in more detail.';
+    $('bw_f').onclick=async()=>{const w=await bgPickWld(f);if(w)end(w)};$('bw_n').onclick=()=>end(false);const end=bgAskOn(M,res)})}
 // A picture with a place: T = [A,D,B,E,C,F] as in a world file, for the middle of the first dot
 async function bgWorld(r,g,W,Hh,T,crs){
   if(!T&&g.x.wld){const v=(await g.x.wld.text()).trim().split(/\s+/).map(s=>+s.replace(',','.'));if(v.length>=6&&v.every(isFinite))T=v}if(!T)return r;if(crs===undefined&&g.x.prj)crs=bgPrj(await g.x.prj.text());
-  const at=(u,v)=>[T[0]*(u-.5)+T[2]*(v-.5)+T[4],T[1]*(u-.5)+T[3]*(v-.5)+T[5]],P=[at(0,0),at(W,0),at(0,Hh),at(W,Hh)],X=P.map(p=>p[0]),Y=P.map(p=>p[1]);r.box=[Math.min(...X),Math.min(...Y),Math.max(...X),Math.max(...Y)];if(crs===undefined&&X.every(x=>Math.abs(x)<=180)&&Y.every(y=>Math.abs(y)<=90))crs={ll:1};r.crs=crs||null;
+  const at=(u,v)=>[T[0]*(u-.5)+T[2]*(v-.5)+T[4],T[1]*(u-.5)+T[3]*(v-.5)+T[5]],P=[at(0,0),at(W,0),at(0,Hh),at(W,Hh)],X=P.map(p=>p[0]),Y=P.map(p=>p[1]);r.box=[Math.min(...X),Math.min(...Y),Math.max(...X),Math.max(...Y)];if(crs===undefined&&X.every(x=>Math.abs(x)<=180)&&Y.every(y=>Math.abs(y)<=90))crs={ll:1};
+  if(crs===undefined){const S=bgSysOf.get(g.f),C=S?{}:bgCands((r.box[0]+r.box[2])/2,(r.box[1]+r.box[3])/2,r.box[2]-r.box[0],0,null,true),c=S||C.near;if(c){crs=c.crs;r.sys=c.n}else if(C.list)r.cands=C.list}
+  r.crs=crs||null;
   const known=!!crs,M=MD&&crs!==null&&bgToMap(crs||null);if(M){const [a,b,c]=P.map(p=>M(p[0],p[1]));const m=[a[0],a[1],b[0]-a[0],b[1]-a[1],c[0]-a[0],c[1]-a[1]],k=Math.hypot(m[2],m[3])/W;const q={at:[Math.min(a[0],c[0]),Math.max(a[1],b[1])],w:Math.hypot(m[2],m[3]),h:Math.hypot(m[4],m[5])};if(known||bgNear(q)){r.m=m;r.geo=1;return r}}
   if(!crs||!(crs.ll||crs.merc))r.su=Math.hypot(T[0],T[1]);else if(crs.ll)r.su=Math.hypot(T[2],T[3])*111320;else r.su=Math.hypot(T[0],T[1])*Math.cos(bgLL(crs,r.box[0],r.box[1])[0]*Math.PI/180);return r}
 const bgLib=n=>import(new URL('lib/'+n,document.baseURI).href).catch(e=>{console.error(e);bgNo('the part of RouteLab that reads this kind of file could not be loaded. Check the internet connection and try again')});
@@ -8645,19 +8744,19 @@ const bgCorners=s=>{const T=bgXY(s);return [[0,0],[s.w,0],[s.w,s.h],[0,s.h]].map
 const bgZoom=s=>fitPts(bgCorners(s).map(p=>[p[0],flipSum-p[1]]),Math.max(50,.04*Math.hypot(s.m[2],s.m[3])));
 const bgFail=(n,e)=>'“'+n+'” could not be used: '+(e&&e.message||e);
 async function bgAdd(files){
-  if(!MD)return;$('msg').textContent='Reading the file…';$('msg').classList.add('on');await new Promise(r=>setTimeout(r,30));const bad=[],got=[];const md=MD;
-  try{for(const g of bgSets(files))try{const r=await bgRead(g);if(r)for(const q of [].concat(r))got.push(bgMake(q))}catch(e){console.error(e);bad.push(bgFail(g.f.name,e))}}catch(e){bad.push(e.message)}
+  if(!MD)return;$('msg').textContent='Reading the file…';$('msg').classList.add('on');await new Promise(r=>setTimeout(r,30));const bad=[],got=[];const md=MD;let said='';
+  try{for(const g of bgSets(files))try{if(!g.x.wld&&!g.hand){$('msg').classList.remove('on');const w=await bgAskWld(g.f);if(MD!==md)return;if(w===null)continue;if(w)g.x.wld=w;$('msg').classList.add('on')}let r=await bgRead(g);if(r&&r.cands){const L=r.cands;let c=L.find(q=>q.n===said);if(!c){$('msg').classList.remove('on');c=said==='hand'?said:await bgAsk(g.f.name,L,mtGeo().g?'far':'none');if(MD!==md)return;if(c==='new'){for(const f of files)bgSysOf.delete(f);await bgNewMap([...files,...(g.x.wld&&![...files].includes(g.x.wld)?[g.x.wld]:[])]);return}if(!c)continue;said=c.n||c;$('msg').classList.add('on')}if(c!=='hand')bgSysOf.set(g.f,c);else g.hand=1;if(c!=='hand'||!r.v&&!r.blob)r=await bgRead(g)}if(r)for(const q of [].concat(r)){const s=bgMake(q);if(q.blob&&!q.v&&!q.mm&&!q.geo&&!g.x.wld)bgFileOf.set(s,g.f);got.push(s)}}catch(e){console.error(e);bad.push(bgFail(g.f.name,e))}}catch(e){bad.push(e.message)}
   $('msg').classList.remove('on');$('msg').textContent='Reading map…';if(MD!==md)return;if(bad.length)toast(bad.join(' '),8000);if(!got.length)return;
   // pages and drawings without a place stand side by side in the middle of the screen
   const I=viewInsets(),px=mtPx(),F=got.filter(s=>!s.geo1),vw=(W-I.left)*px,vh=(H-I.top-I.bottom)*px,cx=view.x+I.left*px+vw/2,cy=flipSum-(view.y+I.top*px+vh/2);
   const fit=Math.min(vw*.8/F.reduce((a,s)=>a+s.w*1.05,1e-9),...F.map(s=>vh*.75/s.h));let x=0;const K=F.map(s=>s.su1?s.su1/AN_k():fit),tot=F.reduce((a,s,i)=>a+s.w*K[i]*1.05,0);F.forEach((s,i)=>{bgPut(s,K[i],0,cx-tot/2+x+s.w*K[i]*.525,cy);x+=s.w*K[i]*1.05});
   mtScans.push(...got);got.forEach(mtScanSave);mtPane='b';mtDrawScans();bgFitAll(got);mtRefresh();
   const no=got.filter(s=>!s.ok);if(no.length){bgSize(no);return}
-  if(F.length){if(!bad.length)toast('The drawing’s own size was used: '+bgSizeT(F[0])+'. Now put it in the right place.',5000);bgStart(F[0],'move')}else if(!bad.length)toast((got.length>1?got.length+' files were':'It was')+' laid in the right place by '+(got.length>1?'their':'its')+' own coordinates.'+(got.some(s=>s.odd)?' The file uses an older reference system, so it can lie a few hundred metres off: check it.':''),5000)}
+  if(F.length){if(!bad.length)toast('The drawing’s own size was used: '+bgSizeT(F[0])+'. Now put it in the right place.',5000);bgStart(F[0],'move')}else if(!bad.length)toast((got.length>1?got.length+' files were':'It was')+' laid in the right place by '+(got.length>1?'their':'its')+' own coordinates'+(got.length===1&&got[0].sys?' ('+got[0].sys+')':'')+'.'+(got.some(s=>s.odd)?' The file uses an older reference system, so it can lie a few hundred metres off: check it.':'')+(got.length===1&&got[0].res>1?' It is shown with '+(got[0].res*bgXY(got[0]).k*AN_k()).toFixed(2)+' m per dot'+(got[0].part?', and only the part under the map was kept':'')+'.':''),7000)}
 function bgFitAll(L){const P=L.flatMap(bgCorners).map(p=>[p[0],flipSum-p[1]]),X=P.map(p=>p[0]),px=mtPx();if(Math.max(...X)-Math.min(...X)>W*px*.95||Math.max(...X)<view.x||Math.min(...X)>view.x+view.w||L.some(s=>s.geo1))fitPts(P,100)}
 function bgMake(q){
   const s=bgNew(q.name,{w:q.w,h:q.h});if(q.blob)s.blob=q.blob;if(q.v)s.v=q.v;if(q.mm)s.mm=q.mm;s.look=q.blob?'pic':'vec';if(q.skip&&q.skip.length)s.skip=q.skip;if(q.crs&&q.crs.odd)s.odd=1;
-  if(q.geo){s.m=q.m||[q.at[0],q.at[1],q.w,0,0,-q.h];s.ok=true;s.geo1=1}
+  if(q.geo){s.m=q.m||[q.at[0],q.at[1],q.w,0,0,-q.h];s.ok=true;s.geo1=1;if(q.sys)s.sys=q.sys;if(q.res){s.res=q.res;s.part=q.part}}
   else{s.su1=q.su||(q.own?q.guess:0)||(q.mm&&q.sc?q.mm*q.sc/1000:0);s.ok=!!q.su;if(q.own&&!q.su)s.unit=q.guess;if(q.sc)s.sc=q.sc;s.m=[0,0,1,0,0,-1]}return s}
 // ---- its size on the ground ----
 function bgSize(L){
@@ -8667,6 +8766,7 @@ function bgSize(L){
   m.querySelector('.note').textContent='“'+s.name+'”'+(L.length>1?' and '+(L.length-1)+' more':'')+(s.mm?'. The scale is usually printed on the drawing. It only holds for the paper size it was made for, so measure a door or a wall afterwards (M).':s.unit?'. The file does not say which unit it uses.':'. A picture does not say how large the place is.');
   const B=(t,fn)=>{const b=document.createElement('button');b.className='chip';b.textContent=t;b.onclick=fn;$('bs_b').appendChild(b)};
   if(!wide()&&$('sheet').classList.contains('open'))tgl();
+  const pf=L.length===1&&bgFileOf.get(s);if(pf)B('Choose its place file (.jgw, .pgw)…',async()=>{const w=await bgPickWld(pf);if(!w)return;shut();mtx('scan','readwrite',q=>q.delete(s.id)).catch(()=>{});mtScans=mtScans.filter(q=>q!==s);mtDrawScans();await bgAdd([pf,w])});
   B('I know a distance in it',()=>{shut();bgStart(s,'dist',L)});if(MD.n||FW.objs.length)B('Match places on the map',()=>{shut();bgStart(s,'match',L)});for(const q of old)B('Same size and turn as “'+q.name+'”',()=>{shut();const u=bgXY(q).k*(s.mm?s.mm/q.mm:1),a=bgAng(q);for(const z of L){const c=bgMid(z);bgPut(z,u,a,c[0],c[1])}set(z=>bgXY(z).k);bgBeside(L,q);bgStart(s,'move')});
   const say=()=>{const v=val();$('bs_t').textContent=v>0?'Then it is '+(s.w*v>=10?Math.round(s.w*v):(s.w*v).toFixed(1))+' × '+(s.h*v>=10?Math.round(s.h*v):(s.h*v).toFixed(1))+' m.':'';if($('bs_ok'))$('bs_ok').disabled=!(v>0)},val=()=>s.mm?+$('bs_s').value*s.mm/1000:s.unit?+$('bs_u').value:0;
   if(s.mm){$('bs_s').value=s.sc||'';$('bs_s').oninput=say}if(s.unit){$('bs_u').value=String(s.unit);$('bs_u').onchange=say}say();
@@ -8818,7 +8918,7 @@ function bgWAdd(){
 function bgPick(){const i=document.createElement('input');i.type='file';i.multiple=true;i.onchange=()=>i.files.length&&bgTake([...i.files],false).then(ok=>{if(!ok)toast('This is not a file to draw from. A map is opened with File > Open.',6000)}).catch(e=>{console.error(e);toast('The file could not be read: '+e.message,6000)});i.click()}
 function bgPane(l){
   const L=bgAll();mtDiv(l,'note','Lay a floor plan, an older map or map data under your drawing and draw on top of it. The files stay on this device. They are not saved in the map file.');mtBtns(l,[['Add files…',bgPick,!L.length],...(L.length?[['Trace by tapping',()=>{mtSetTool(mtTool==='trace'?'sel':'trace',true);if(mtTool==='trace'&&!wide()&&$('sheet').classList.contains('open'))tgl();mtRefresh()},mtTool==='trace']]:[])]);
-  if(!L.length){mtDiv(l,'note','Pictures (JPG, PNG, TIFF, SVG), PDF, DXF from CAD programs, SHP (choose the .shp, .dbf and .prj together, or the .zip), GeoJSON, KML and GPX. Files with coordinates fall into place by themselves when the map has coordinates too.');return}
+  if(!L.length){mtDiv(l,'note','Pictures (JPG, PNG, TIFF, SVG), PDF, DXF from CAD programs, SHP (choose the .shp, .dbf and .prj together, or the .zip), GeoJSON, KML and GPX. Files with coordinates fall into place by themselves when the map has coordinates too. To start from such a file, open it when no map is open, or choose “New map at its place”.');return}
   for(const s of L.slice().reverse()){const d=mtDiv(l,'rc');d.innerHTML='<div class="rh"><span></span></div><div class="note" style="padding:0 0 4px"></div><div class="fr"><span>Strength</span><input type="range" min="0.1" max="1" step="0.05" style="width:150px;padding:0"></div>';d.querySelector('span').textContent=s.name;d.children[1].textContent=(s.bg&&!s.ok?'Its size is not set yet':s.w>1?bgSizeT(s):'')+(s.skip?'. Not shown: '+s.skip.join(', '):'');const r=d.querySelector('input');r.setAttribute('aria-label','Strength');r.value=s.op;r.oninput=()=>{s.op=+r.value;const e=document.querySelector('.mscan[data-bg="'+s.id+'"]');if(e)e.setAttribute('opacity',s.op)};r.onchange=()=>mtScanSave(s);
     const b=mtBtns(d,[[s.on?'Hide':'Show',()=>{s.on=!s.on;mtScanSave(s);mtDrawScans();mtRefresh()}],['Zoom to',()=>{bgZoom(s);if(!wide()&&$('sheet').classList.contains('open'))tgl()}],['Move, turn, scale',()=>{bgStart(s,'move');bgZoom(s)}],['Find walls…',()=>bgFind(s)],...(s.v?[['Layers ('+s.v.L.length+')',()=>{bgOpen=bgOpen===s.id?'':s.id;mtRefresh()},bgOpen===s.id]]:[]),
       ['Remove',()=>{mtx('scan','readwrite',q=>q.delete(s.id)).catch(()=>{});mtScans=mtScans.filter(q=>q!==s);if(bgP&&bgP.s===s)bgP=null;if(bgW&&bgW.s===s)bgW=null;mtDrawScans();mtRefresh()}]]);b.style.padding='0';
@@ -9139,7 +9239,7 @@ function gnDraw(){
   const M=$('gen');M.addEventListener('dragover',e=>e.preventDefault());M.addEventListener('drop',e=>{e.preventDefault();e.stopPropagation();if(e.dataTransfer.files.length)gnFiles([...e.dataTransfer.files])});
   M.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')gnClose()})}
 // ---- the left column ----
-const gnKind=f=>{const n=f.name.toLowerCase();return GN_WLD.test(n)?'place of a picture':/contour|kurve/.test(n)?'contours':GN_IMG.test(n)?/chm/.test(n)?'tree heights':'aerial photo':/\.(json|osm)$/.test(n)?'OpenStreetMap':/ort[ho]/.test(n)?'aerial photo':'map data'};
+const gnKind=f=>{const n=f.name.toLowerCase();return GN_WLD.test(n)?'place of a picture':/contour|kurve/.test(n)?'contours':GN_IMG.test(n)?/chm/.test(n)?'tree heights':/\.tiff?$/.test(n)||GN.extra.some(q=>GN_WLD.test(q.name)&&bgBase(q.name)===bgBase(f.name))?'aerial photo':'not used: add its place file (.jgw) too':/\.(json|osm)$/.test(n)?'OpenStreetMap':/ort[ho]/.test(n)?'aerial photo':'map data'};
 const gnMB=n=>n<1e6?Math.max(1,Math.round(n/1e3))+' kB':Math.round(n/1e6)+' MB';
 const gnSizeText=()=>{const b=GN.box,a=gnArea(b);return !b?'No area chosen yet.':Math.round(b[2]-b[0])+' × '+Math.round(b[3]-b[1])+' m, '+(a/1e6).toFixed(2)+' km²'+(a>GN_MAX?'. That is too large for one go: choose at most '+GN_MAX/1e6+' km².':'')};
 function gnSize(){const e=$('gnS');if(e)e.textContent=gnSizeText();const b=$('gnGo');if(b)b.disabled=!GN.box||gnArea(GN.box)>GN_MAX||gnArea(GN.box)<9e3}

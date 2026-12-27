@@ -99,3 +99,32 @@ a.save(P('photo.jpg'), quality=92); open(P('photo.jgw'), 'w').write('\n'.join(st
 open(P('drawing.svg'), 'w').write('<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100"><rect x="20" y="20" width="100" height="50" fill="none" stroke="black" stroke-width="2"/></svg>')
 for x in ('bad.dwg',): open(P(x), 'wb').write(b'AC1032' + bytes(200))
 json.dump({'E': E, 'N': N, 'rects': rects}, open(P('truth.json.txt'), 'w'))
+
+# ---- map data as DXF, for t26d.js: a yard of 100 x 100 m around the same point, in several systems and units ----
+def geodxf(name, epsg, u=1, units=0, swap=False, at=(0, 0), geodata=False):
+    tr = Transformer.from_crs(25832, epsg, always_xy=True); d = ezdxf.new('R2004'); d.units = units; m = d.modelspace()
+    d.layers.add('HOUSE'); d.layers.add('FOREST')
+    def f(L):
+        P = [tr.transform(x + at[0], y + at[1]) for x, y in L]
+        return [(b * u, a * u) if swap else (a * u, b * u) for a, b in P]
+    for L, lay in ((sq(0, 0, 100), 'HOUSE'), (sq(200, 0, 100), 'FOREST'), (sq(-300, 100, 50), 'HOUSE')):
+        h = m.add_hatch(dxfattribs={'layer': lay}); h.paths.add_polyline_path(f(L)[:4], is_closed=True)
+    m.add_text('A1', height=5 * u, dxfattribs={'layer': 'HOUSE'}).set_placement(f([(E + 50, N + 50)])[0])
+    d.saveas(P(name))
+    if geodata:
+        s = open(P(name)).read(); i = s.rindex('  0\nENDSEC')
+        xml = '<Alias id="%d" type="CoordinateSystem"><ObjectId>X</ObjectId></Alias>' % epsg
+        open(P(name), 'w').write(s[:i] + '  0\nGEODATA\n  5\nFFFF\n303\n' + xml[:20] + '\n301\n' + xml[20:] + '\n' + s[i:])
+geodxf('d utm32.dxf', 25832); geodxf('d wrong unit.dxf', 25832, units=4); geodxf('d mm.dxf', 25832, u=1000, units=4)
+geodxf('d utm33.dxf', 25833); geodxf('d dktm.dxf', 4095); geodxf('d north first.dxf', 25832, swap=True); geodxf('d named.dxf', 25833, at=(60000, 0), geodata=True)
+geodxf('d far.dxf', 25832, at=(80000, 0)); geodxf('d prj.dxf', 25833); open(P('d prj.prj'), 'w').write(CRS.from_epsg(25833).to_wkt('WKT1_ESRI'))
+
+# ---- aerial photos larger than a browser opens at once, for t26p.js: 12000 x 9000 dots of 0.1 m, with a checked pattern in known colours ----
+def big(name, size=(12000, 9000), **k):
+    a = Image.new('RGB', size, (120, 150, 90)); g = ImageDraw.Draw(a)
+    for i in range(0, size[0], 1000):
+        for j in range(0, size[1], 1000): g.rectangle([i, j, i + 499, j + 499], fill=(i * 200 // size[0] + 30, j * 200 // size[1] + 30, 200 - i * 150 // size[0]))
+    if k.pop('gray', 0): a = a.convert('L')
+    a.save(P(name + '.jpg'), quality=80, **k); open(P(name + '.jgw'), 'w').write('\n'.join(str(v) for v in (.1, 0, 0, -.1, E - 600 + .05, N + 450 - .05)))
+big('big'); big('big 444', subsampling=0); big('big 422 restart', subsampling=1, restart_marker_blocks=100); big('big gray', gray=1, size=(9001, 7003)); big('big progressive', progressive=True)
+b = open(P('big.jpg'), 'rb').read(); open(P('big cut.jpg'), 'wb').write(b[:len(b) // 2])
