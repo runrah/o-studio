@@ -1,6 +1,6 @@
 // t21.js pc|phone: maps that the route finder is not made for (MTBO, ski) and the betas say so wherever routes and times are shown, and forest maps do not. Needs no map of your own
 const T=require('./t.js');(async()=>{const phone=process.argv[2]==='phone',tag=phone?'phone':'pc',p=await T.start({phone,html:process.env.HTML});let bad=0;const ok=(n,c,x)=>{if(!c)bad++;console.log(c?'ok  ':'FAIL',tag,n,x===undefined?'':JSON.stringify(x).slice(0,300))};
-ok('front page',await p.evaluate(()=>/beta for sprint maps/.test(document.querySelector('#home').innerText)));await p.screenshot({path:'shots/U_'+tag+'_home.png'});
+ok('front page',await p.evaluate(()=>/Sprint, mountain bike, ski and indoor are in beta/.test(document.querySelector('#home').innerText)));await p.screenshot({path:'shots/U_'+tag+'_home.png'});
 const map=(set,o={})=>p.evaluate(([set,o])=>{let t=__nw.omap({set,scale:o.scale||(set==='issprom'?4000:10000),w:1200,h:1200,at:null});for(const [a,b] of o.rep||[])t=t.split(a).join(b);return t},[set,o]);
 const open=async(name,xml)=>{await p.open({name:name+'.omap',mimeType:'application/xml',buffer:Buffer.from(xml)});await p.waitForTimeout(300)};
 const see=()=>p.evaluate(()=>({pill:document.querySelector('#rkp').classList.contains('on')?document.querySelector('#rkp').textContent:'',card:(document.querySelector('#list .rkw')||{innerText:''}).innerText,tag:/not reliable/.test(document.querySelector('#list').innerText)}));

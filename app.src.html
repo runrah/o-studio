@@ -16,7 +16,11 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1
 #home h1{margin:auto 0 0;font-size:26px;letter-spacing:-.01em;display:flex;align-items:center;gap:12px}
 #home h1 span{text-align:left;line-height:1.1}
 #home h1 small{display:block;font-size:15px;font-weight:500;letter-spacing:.01em;color:var(--mut)}
-#home p{margin:0;color:var(--mut);max-width:34ch}
+#home p{margin:0;color:var(--mut);max-width:34ch;text-wrap:balance}
+#home>:empty{display:none}#home p.hn{font-size:13px;max-width:none;margin:-4px 0 4px}
+#home>.btn{width:100%;max-width:320px}
+.hl{appearance:none;border:0;background:none;color:inherit;font:inherit;padding:6px 4px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#home footer{margin-top:12px;font-size:13px;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:6px}#home footer .hl{font-weight:600;color:var(--ink)}
 .btn{appearance:none;border:0;background:var(--acc);color:#fff;font:600 16px system-ui;padding:14px 22px;border-radius:12px;cursor:pointer}
 .btn.sec{background:var(--card);color:var(--ink);border:1px solid var(--line)}
 #err{color:#b3261e;max-width:36ch;font-size:14px}
@@ -208,10 +212,10 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1
 #toast.on{display:block}
 /* at the top while the bar with buttons for the Map tab is shown, so that it covers none of them; a tap takes it away */
 body:has(#mbar.on) #toast{bottom:auto;top:calc(10px + env(safe-area-inset-top));left:calc(50% + 5px);width:max-content;max-width:calc(100% - 124px)}
-#fsbox{width:100%;max-width:360px;display:flex;flex-direction:column;gap:6px}#fsbox .btn.sec{align-self:center}
+#fsbox{width:100%;max-width:320px;display:flex;flex-direction:column;gap:6px}#fsbox .btn.sec{align-self:center}#fsset{color:var(--mut);font-size:14px}
 #fsst{display:block;border:0;background:none;color:var(--mut);font:500 11px/1.3 system-ui;padding:0 2px;text-align:left;cursor:pointer;grid-column:1/-1}#fsst.bad{color:#b3261e;font-weight:700}
 @media (prefers-color-scheme:dark){#fsst.bad{color:#ff8a80}}
-#recent{width:100%;max-width:360px;display:flex;flex-direction:column;gap:6px}
+#recent{width:100%;max-width:320px;display:flex;flex-direction:column;gap:6px}
 .rr{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-align:left;cursor:pointer}
 .rr span{flex:1;min-width:0}.rr b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rr small{color:var(--mut)}.rr button{border:0;background:none;color:var(--mut);font-size:18px;padding:4px 8px;cursor:pointer}
@@ -267,21 +271,22 @@ body:has(#mbar.on) #toast{bottom:auto;top:calc(10px + env(safe-area-inset-top));
 <body>
 <div id="home">
   <h1><svg width="56" height="56" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><clipPath id="logoClip"><rect width="64" height="64" rx="14"/></clipPath></defs><g clip-path="url(#logoClip)"><rect width="64" height="64" fill="#0f3d33"/><g fill="none" stroke="#5fae8d" stroke-width="3.6"><path d="M36 -5C62 -6 72 14 68 34S50 66 28 62 -6 42 -1 22 16 -4 36 -5Z"/><path d="M36 8C51 7 59 18 56 32S42 51 28 49 7 38 11 23 23 9 36 8Z"/></g><path d="M8 72C8 52 30 58 28 45 27 38 30 34 33 30 40 20 52 26 54 14 55 8 60 4 70 4" fill="none" stroke="#0f3d33" stroke-width="13"/><path d="M8 72C8 52 30 58 28 45 27 38 30 34 33 30 40 20 52 26 54 14 55 8 60 4 70 4" fill="none" stroke="#ff6a13" stroke-width="6.5"/><circle cx="33" cy="29" r="10" fill="#0f3d33" stroke="#ffffff" stroke-width="6"/></g></svg><span>RouteLab <small>Orienteering</small></span></h1>
-  <p>Open a Condes file (<b>.wcd</b>), or a map from OCAD (<b>.ocd</b>) or OpenOrienteering Mapper (<b>.omap</b>).</p>
+  <p>Draw maps, set courses, compare routes</p>
   <button class="btn" id="pick">Open files</button>
-  <p style="font-size:12px;margin:0">Map and courses in two files, as in OCAD? Choose both at once.</p>
+  <p class="hn">Condes (.wcd), OCAD (.ocd) or Mapper (.omap).<br>Map and courses in two files? Choose both.</p>
   <div id="pair"></div>
+  <div id="err"></div>
   <button class="btn sec" id="nwNew">New map</button>
-  <button class="btn sec" id="abB" style="padding:9px 16px;font-size:14px">About RouteLab: film, guide, how to cite</button>
   <input id="file" type="file" multiple hidden>
   <input id="jfile" type="file" accept=".json,application/json,text/plain" hidden>
-  <p style="font-size:12px;margin:0"><b>Routes and times are made for forest maps, and as a beta for sprint maps.</b> Mountain bike (MTBO) and ski maps are in beta too, with guessed speeds: do not trust the routes there yet.</p>
-  <p style="font-size:12px;margin:0"><b>New: indoor (beta).</b> Draw a building floor by floor and find routes over the stairs. The routes and times there are guesses, not measured: do not trust them yet.</p>
-  <p style="font-size:12px;margin:0">Changed the file in Condes? Open it again here and your routes come along.</p>
   <div id="fsbox"></div>
   <div id="recent"></div>
-  <div id="err"></div>
-  <p style="font-size:12px">Everything runs on your device. The file is never uploaded.</p>
+  <footer>
+    <button class="hl" id="abB">About RouteLab: film and guide</button>
+    <p>Made for forest maps. Sprint, mountain bike, ski and indoor are in beta.</p>
+    <p>Everything runs on your device. The file is never uploaded.</p>
+    <!--HOME-LINKS-->
+  </footer>
 </div>
 <div id="abo" role="dialog" aria-modal="true" aria-label="About RouteLab"><header><b>About RouteLab</b><button class="chip" id="abX">Close</button></header><div class="ab" tabindex="-1"><div>
   <p>RouteLab is a free program for orienteering. Draw the map, set the courses and compare the route choices, on a phone or a computer. It opens and saves files from Condes, OCAD and OpenOrienteering Mapper.</p>
@@ -293,7 +298,7 @@ body:has(#mbar.on) #toast{bottom:auto;top:calc(10px + env(safe-area-inset-top));
     <li><b>Correct it in Map.</b> Choose a symbol and draw. Undo takes back the last step.</li>
     <li><b>Set courses in Courses.</b> Choose Edit &gt; New course, then tap the map: first the start, then the controls in order. Choose Finish and tap where it goes.</li>
     <li><b>Compare routes in Routes.</b> Press Legs to go leg by leg. RouteLab finds routes for you, or you draw your own with Route. Press play to see them run against each other.</li>
-    <li><b>Save and print.</b> File &gt; Save gives you a file to keep. The work is also kept in this browser, but it is lost if you clear the browser's data. File &gt; Print layouts sets paper and scale.</li>
+    <li><b>Save and print.</b> File &gt; Save gives you a file to keep. The work is also kept in this browser, but it is lost if you clear the browser's data. File &gt; Print layouts sets paper and scale. If you change the file in Condes, open it again here and your routes come along.</li>
   </ol>
   <p><small>On a computer: hold the right mouse button down on the map for tools, and press ? for all shortcuts. On a phone: hold a finger still on the map, and press Menu for the rest.</small></p>
   <h2>How far to trust it</h2>
@@ -406,7 +411,7 @@ const mTile=(id,t,key,tg)=>{const b=$(id);return [t,key,()=>b.click(),!!b&&!b.di
 // what the Tools menu has in both Courses and Routes
 const both=()=>[mTile('crsb','Choose courses…','C'),mTile('legc','Leg by leg','L',1),mTile('tglA','Analyse','A',1),mTile('msb','Measure','M',1),mKey('Find fastest routes','T','t',!!legView),0,mKey('Previous leg','←','ArrowLeft',!!legView),mKey('Next leg','→','ArrowRight',!!legView),mKey('First leg','Home','Home',!!legView),mKey('Last leg','End','End',!!legView),mKey('Previous course','↑','ArrowUp',!!legView),mKey('Next course','↓','ArrowDown',!!legView)];
 const MENUS={
-  File:()=>[['Open…','Ctrl+O',openPick],['Recent maps','',goHome],0,['Save…','Ctrl+S',()=>$('saveb').click()],['Rename…','',renameOpen,!!fileKey],['Versions and sharing…','',openFiles],...(fsWeb()?[['Keep maps in a folder (OneDrive)…','',()=>fsRoot&&fileKey?openFiles():fsAsk(),true,fsRoot?true:undefined]]:[]),['Routes file…','',openSaveLoad],0,
+  File:()=>[['Open…','Ctrl+O',openPick],['Recent maps','',goHome],0,['Save…','Ctrl+S',()=>$('saveb').click()],['Rename…','',renameOpen,!!fileKey],['Versions and sharing…','',openFiles],...(fsWeb()?[['Keep maps in a folder…','',()=>fsRoot&&fileKey?openFiles():fsAsk(),true,fsRoot?true:undefined]]:[]),['Routes file…','',openSaveLoad],0,
     ['Print layouts…','',()=>{setMode('c');openLayouts()},courses.some(c=>c.seq.length>1)],['Print courses…','',()=>{setMode('c');prDialog()}],['Print a field sheet…','',()=>{setMode('m');mtPanelOpen('p')},!!MD],0,['Add a background to draw from…','',()=>{if(mode!=='m')setMode('m');bgPick()},!!MD],['Open a newer map…','',()=>{setMode('m');mtNewer()},!!MD],['New map…','',()=>{bgWait=null;nwOpen()}],['Make a map from laser data…','',gnOpen]],
   Edit:()=>{const m=mode==='m',c=mode==='c',can=id=>!!$(id)&&!$(id).disabled;return [['Undo','Ctrl+Z',()=>undoAny(false),m?can('mUn'):c?!!(edHist.length||oDraft()):rtHist.length>0],['Redo','Ctrl+Y',()=>undoAny(true),m?can('mRe'):c?can('eRe'):rtFut.length>0],
     ['Delete','Del',()=>m?mtDelSel():edObj&&objOf(edObj)?objDelete():edMul.length?edMulDel():edDelete(edSel),m?mtSel.length>0:c&&!!(edSel||edMul.length||edObj&&objOf(edObj))],...(m?[]:[['Delete unused controls…','',edDelUnused,!!fileKey],['Renumber controls…','',edRenumber,!!fileKey]]),0,['New course…','',()=>{setMode('c');edNewCourse()}],['Classes…','',()=>openClasses(),courses.length>0],['Runners and load…','',()=>openLoad(),courses.length>0],['New relay…','',()=>{setMode('c');rlDialog(-1)},courses.length>0],...(m?[]:[['Write a note…','U',nNew,!!fileKey]]),0,['Settings for route times…','',openSettings]]},
@@ -420,7 +425,7 @@ const MENUS={
     :[...both(),0,mTile('aNew','New route','N'),mKey('Finish the route','Enter','Enter',curRoute>=0),0,mKey('Play or pause the dots','Space',' ',!!ghostState()),mKey('Dots 5 seconds back',',',',',!!ghostState()),mKey('Dots 5 seconds forward','.','.',!!ghostState()),mKey('Dots to the fastest finish','B','b',!!ghostState())],
   Help:()=>[['About RouteLab…','',abOpen],...(wide()?[['Keyboard shortcuts','?',openKeys]]:[]),['Where to find map data…','',openData],['Tools at the pointer','',()=>{$('mbox').innerHTML='<h3>Tools at the pointer</h3><p style="margin:0">Hold the right mouse button down on the map, move to a tool and let go. Or right click, and then click a tool. On a phone, hold a finger still on the map for half a second. The round menu has the tools for that place. It is different in Map, Courses and Routes.</p><div class="rb" style="margin-top:12px"><button class="btn" id="hp_ok" style="margin-left:auto;padding:10px 20px">Done</button></div>';$('modal').classList.add('on');$('hp_ok').onclick=()=>$('modal').classList.remove('on')}]]};
 // the icon of each item: a tool has that of its button
-const MIC={'About RouteLab…':'info','Delete unused controls…':'del','Renumber controls…':'num','Write a note…':'note','Show my notes':'note','Open…':'open','Recent maps':'clock','Save…':'save','Rename…':'edit','Versions and sharing…':'files','Keep maps in a folder (OneDrive)…':'files','Routes file…':'route','Print layouts…':'layout','Print courses…':'print','Print a field sheet…':'paper','Add a background to draw from…':'bg','Open a newer map…':'newer','New map…':'plus','Make a map from laser data…':'gen','Undo':'undo','Redo':'redo','Delete':'del','New course…':'plus','New relay…':'relay','Classes…':'people','Runners and load…':'load','Show runners at the controls':'load','Settings for route times…':'gear',
+const MIC={'About RouteLab…':'info','Delete unused controls…':'del','Renumber controls…':'num','Write a note…':'note','Show my notes':'note','Open…':'open','Recent maps':'clock','Save…':'save','Rename…':'edit','Versions and sharing…':'files','Keep maps in a folder…':'files','Routes file…':'route','Print layouts…':'layout','Print courses…':'print','Print a field sheet…':'paper','Add a background to draw from…':'bg','Open a newer map…':'newer','New map…':'plus','Make a map from laser data…':'gen','Undo':'undo','Redo':'redo','Delete':'del','New course…':'plus','New relay…':'relay','Classes…':'people','Runners and load…':'load','Show runners at the controls':'load','Settings for route times…':'gear',
   'Map':'map','Courses':'c','Routes':'route','Zoom in':'zi','Zoom out':'zo','Fit':'fit','Show routes':'route','Hide controls not on the course':'only','Show areas, symbols and comments':'eye','Dim the map':'dim','Overprint (map shows through the course)':'over','Overprint (colours mix as in print)':'over','Hatch areas':'hatch','Baseline view':'base','Hide backgrounds':'bg','Hide or show the original map':'eye','Panel on the right':'panel','Freehand':'free','Finish and close the drawing':'ok',
   'Previous leg':'prev','Next leg':'next','First leg':'first','Last leg':'last','Previous course':'up','Next course':'down','Find fastest routes':'fast','Finish the route':'ok','Play or pause the dots':'play','Dots 5 seconds back':'rew','Dots 5 seconds forward':'fwd','Dots to the fastest finish':'flag','Keyboard shortcuts':'keyb','Tools at the pointer':'help','Where to find map data…':'files','Draw with it':'draw','Select all of them':'sel','Hide':'eye','Protect':'lock','Edit symbol…':'edit','Back to the original symbol':'undo'};
 let menuOn='';
@@ -7669,7 +7674,7 @@ let fsHs=0;
 async function fsHome(){
   const box=$('fsbox');if(!box)return;const me=++fsHs;if(!fsWeb()){box.replaceChildren();return}
   const el=(t,c,s)=>{const e=document.createElement(t);if(c)e.className=c;if(s)e.textContent=s;return e},out=[],bad=e=>{console.error(e);$('err').textContent='Could not use the folder: '+(e&&e.message||e)};
-  if(!fsRoot){const b=el('button','btn sec','Keep maps in a folder (OneDrive)');b.id='fsset';b.onclick=()=>fsAsk().catch(bad);out.push(b)}
+  if(!fsRoot){const b=el('button','hl','Keep maps in a folder');b.id='fsset';b.onclick=()=>fsAsk().catch(bad);out.push(b)}
   else{
     let st='prompt';try{st=await DT.permissions.state()}catch(e){}
     const h=el('div','sub','Maps in “'+fsRoot.name+'”');h.style.padding='8px 0 0';out.push(h);
@@ -7695,7 +7700,7 @@ function fsAsk(){
   if(!fsWeb())return Promise.resolve();const m=$('mbox'),st=$('stage'),home=!st.classList.contains('on');
   return new Promise((res,rej)=>{
     const box=home?$('fsbox'):m,end=()=>{if(!home)$('modal').classList.remove('on');else fsHome();res()};
-    box.innerHTML='<h3 style="margin:0 0 8px">Keep your maps in a folder</h3><div class="note" style="padding:0 0 8px;font-size:13px">Choose a folder inside OneDrive (or Dropbox). RouteLab then saves every map you work on there by itself, and OneDrive copies it to your other computers. If the browser refuses the folder, make a new one inside OneDrive, for example “RouteLab”, and choose that.</div><div class="note" style="padding:0 0 8px;font-size:13px">RouteLab itself sends nothing. What is in the folder is stored by OneDrive, and people you share the folder with can see it, your own notes too.</div><div class="rb"><button class="btn" id="fa_ok" style="padding:10px 16px">Choose folder…</button><button class="btn sec" id="fa_x" style="margin-left:auto;padding:10px 20px">Cancel</button></div>';
+    box.innerHTML='<h3 style="margin:0 0 8px">Keep your maps in a folder</h3><div class="note" style="padding:0 0 8px;font-size:13px">Choose any folder on this computer. RouteLab then saves every map you work on there by itself. If the folder is inside OneDrive or Dropbox, the maps are also copied to your other computers. If the browser refuses the folder, make a new one, for example “RouteLab”, and choose that.</div><div class="note" style="padding:0 0 8px;font-size:13px">RouteLab itself sends nothing. In OneDrive or Dropbox, that service stores the folder, and people you share it with can see what is in it, your own notes too.</div><div class="rb"><button class="btn" id="fa_ok" style="padding:10px 16px">Choose folder…</button><button class="btn sec" id="fa_x" style="margin-left:auto;padding:10px 20px">Cancel</button></div>';
     if(!home)$('modal').classList.add('on');$('fa_ok').scrollIntoView({block:'nearest'});$('fa_x').onclick=end;
     $('fa_ok').onclick=()=>fsPick().then(ok=>{if(ok){end();toast('Your maps are now kept in “'+fsRoot.name+'”',4000)}},e=>{end();rej(e)})});
 }

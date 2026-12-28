@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url'
 const root = fileURLToPath(new URL('.', import.meta.url))
 // Where the website says its source code is. The licence (AGPL) asks for this link: a changed copy must point to its own source.
 const SOURCE = process.env.SOURCE_URL || 'https://github.com/runrah/routelab-orienteering'
+const SITE = 'https://routelab-orienteering.org/'
 
 const out = await build({
   absWorkingDir: root,
@@ -29,7 +30,14 @@ const once = (text, from, to) => {
   if (text.split(from).length !== 2) throw new Error('app.src.html must contain this exactly once: ' + from)
   return text.replace(from, () => to)
 }
-const app = once(once(src, '/*BUNDLE*/', bundle), "const AB_BUILT=''", `const AB_BUILT='${new Date().toISOString().slice(0, 10)}'`) // the day, for "How to cite"
+const base = once(once(src, '/*BUNDLE*/', bundle), "const AB_BUILT=''", `const AB_BUILT='${new Date().toISOString().slice(0, 10)}'`) // the day, for "How to cite"
+const attr = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
+// the links to the source and the licences, on the front page and on the About page. New tabs: a page inside another page may not go elsewhere itself
+const links = licences => {
+  const a = (to, t) => `<a href="${attr(to)}" target="_blank" rel="noopener" style="color:inherit">${t}</a>`
+  return once(once(base, '<!--HOME-LINKS-->', `<p>Free and ${a(SOURCE, 'open source')} · ${a(licences, 'licences')}</p>`), '<!--ABOUT-LINKS-->', ` ${a(SOURCE, 'Source code')} · ${a(licences, 'All licences')}`)
+}
+const app = links(SITE + 'licences.txt') // the single page has no licences.txt beside it
 mkdirSync(root + 'dist', { recursive: true })
 writeFileSync(root + 'dist/index.html', app)
 console.log('dist/index.html written')
@@ -45,16 +53,12 @@ cpSync(PDFJS + 'standard_fonts', root + 'dist/lib/fonts', { recursive: true })
 const utif = await build({ absWorkingDir: root, stdin: { contents: "import U from 'utif2'; export default U", resolveDir: root }, bundle: true, minify: true, format: 'esm', platform: 'browser', metafile: true, outfile: 'dist/lib/utif.mjs', logLevel: 'warning' })
 
 // ---- website ----
-const attr = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
-let page = once(app, '<title>RouteLab</title>', `<title>RouteLab</title>
+let page = once(links('licences.txt'), '<title>RouteLab</title>', `<title>RouteLab</title>
 <meta name="description" content="Free orienteering course setting and route choice analysis for Condes, OCAD and OpenOrienteering Mapper files. Runs in your browser.">
 <meta name="theme-color" content="#0f3d33">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">`)
 page = once(page, '<script type="application/json" id="claude-artifacts-manifest">{"permissions":["full-access"]}</script>\n', '')
-page = once(page, 'Everything runs on your device. The file is never uploaded.</p>', `Everything runs on your device. The file is never uploaded.</p>
-  <p style="font-size:12px">Free and <a href="${attr(SOURCE)}" style="color:inherit">open source</a> · <a href="licences.txt" style="color:inherit">licences</a></p>`)
-page = once(page, '<!--ABOUT-LINKS-->', ` <a href="${attr(SOURCE)}" target="_blank" rel="noopener">Source code</a> · <a href="licences.txt" target="_blank">All licences</a>`)
 rmSync(root + 'dist/site', { recursive: true, force: true })
 cpSync(root + 'site', root + 'dist/site', { recursive: true })
 cpSync(root + 'dist/lib', root + 'dist/site/lib', { recursive: true })

@@ -82,12 +82,16 @@ Keys keep the app's old name, `wcdviewer`, so that saved work still opens.
 - `nwOcd` writes such a map, or any `.omap` with an IOF set, as `.ocd`: an empty OCAD 12 file (`nwBlank`), then the usual `mtOcdOut` with the whole set (`iofAll`). It swaps the globals of the open map while it works and puts them back. Texts and courses are left out.
 - A picture can be laid on an empty map by a known distance (`mtLineUp`, sheet -1).
 
+## Front page
+
+- `#home` is kept short on purpose: one main button (Open files), one second button (New map), the folder as a link (`.hl`), recent maps, and a `footer` with About and three short lines. Longer explanations and news go on the About page; warnings about betas are shown on the maps they are about (`rkCard`). An error stands right under Open files.
+
 ## About page
 
 - `#abo`, block "ABOUT ROUTELAB": opened from the start screen, Help > About RouteLab and the address ending in `#about`. What RouteLab is, a film, a short guide, how far to trust it, how to cite, licence.
 - The film (`site/about/film.mp4`, picture `film.jpg`) is copied to `dist/about/` and `dist/site/about/`. It is fetched only when it is played. It starts by itself only when the browser reports a fast connection that is not mobile data, without data saving or reduced motion; other browsers wait for Play. If the page may not play its own file directly, the film is fetched and played from memory.
 - `tools/film/world.py` makes the invented landscape and `tools/film/record.mjs` films the app with it. Never film a real map or course.
-- `build.mjs` writes the day of the build into `AB_BUILT`, for the citation, and on the website the links to the source and the licences. Change the text when betas or fitted speeds change.
+- `build.mjs` writes the day of the build into `AB_BUILT`, for the citation. It also puts in the links to the public source and the licences, on the front page and on About (`links`). Change the text when betas or fitted speeds change.
 - Test: `node tests/map-tab/t54.js`.
 
 ## Maps from laser data
