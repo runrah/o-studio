@@ -8217,7 +8217,7 @@ function pinfo(){const a=[...ptrs.values()];if(a.length===1)return{x:a[0].x,y:a[
   return{x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2,d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)}}
 st.addEventListener('dragstart',e=>{if(!e.target.closest||!e.target.closest('#modal,#sheet,[draggable=true]'))e.preventDefault()}); // the browser must not start dragging text that happens to be selected
 st.addEventListener('pointerdown',e=>{
-  if(e.target.closest('#msg,#rail,#sheet,#zoom,#crow,.fly,#modal,#legbar,#ghost,#toast,#ebar,#mbar,#gnMini,#dock,#pshow,#mdrop,#icp'))return;
+  if(e.target.closest('#msg,#rail,#sheet,#zoom,#crow,.fly,#modal,#legbar,#ghost,#toast,#ebar,#heatL,#mbar,#gnMini,#dock,#pshow,#mdrop,#icp'))return;
   foldCourses(false);foldSyms(false);foldRail(false);
   st.setPointerCapture(e.pointerId);
   qmHold(e);const rt=qmRight(e);
@@ -8287,7 +8287,7 @@ function end(e){
   }
 }
 st.addEventListener('pointerup',end);st.addEventListener('pointercancel',end);
-st.addEventListener('wheel',e=>{if(e.target.closest('#sheet,#modal,#crow,.fly,#rail,#ebar,#mbar,#gnMini'))return;e.preventDefault();zoomAt(e.clientX,e.clientY,e.deltaY<0?.8:1.25)},{passive:false});
+st.addEventListener('wheel',e=>{if(e.target.closest('#sheet,#modal,#crow,.fly,#rail,#ebar,#heatL,#mbar,#gnMini'))return;e.preventDefault();zoomAt(e.clientX,e.clientY,e.deltaY<0?.8:1.25)},{passive:false});
 function clampW(w){return Math.max(mode==='m'?250:600,Math.min(base.w*3,w))}
 function zoomAt(cx,cy,f){
   const nw=clampW(view.w*f),k0=view.w/W,k1=nw/W;
