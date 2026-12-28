@@ -3128,8 +3128,23 @@ function inLinks(G){
   // the only staircase between two floors has no other to compare with: linked when nothing else fits either end, the two floors have no other link and they lie straight above or beside each other
   {const rest=C.filter(c=>!c.a.used&&!c.b.used),fits=c=>Math.min(Math.abs(c.dx),Math.abs(c.dy))<tol&&!L.some(l=>l.a.comp===c.a.comp&&l.b.comp===c.b.comp||l.a.comp===c.b.comp&&l.b.comp===c.a.comp);
     for(const c of rest)if(fits(c)&&!rest.some(d=>d!==c&&(d.a===c.a||d.b===c.b)))put(c.a,c.b,false)}
-  G.loose=S.filter(s=>!s.used)}
-const inIn=(G,s,x,y)=>{const B=s.s.bb;return Math.hypot(s.x-x,s.y-y)*G.k<.3||(B?x>=B[0]&&x<=B[2]&&y>=B[1]&&y<=B[3]&&inRings(x,y,s.s.P):Math.hypot(s.x-x,s.y-y)<=s.s.r)};
+  G.loose=S.filter(s=>!s.used);inHalves(G)}
+// Stairs that a tape or a wall divides lengthwise: each part leads to the part at the same place at the other end, so every pair of parts gets its own link. The first
+// one stays the link that the Stairs tool knows (ox, oy: where its end is for the tool), the others follow it (half). part: the cells of that part of the stairs
+function inHalves(G){
+  const parts=s=>{if(s.parts)return s.parts;const B=s.s.bb,W=new Map(),L=[];for(let j=Math.floor((B[1]-G.y0)/G.u);j<=Math.floor((B[3]-G.y0)/G.u);j++)for(let i=Math.floor((B[0]-G.x0)/G.u);i<=Math.floor((B[2]-G.x0)/G.u);i++){const q=j*G.nx+i;if(i<0||j<0||i>=G.nx||j>=G.ny||G.blk[q])continue;const [x,y]=G.at(q);if(inRings(x,y,s.s.P))W.set(q,-1)}
+    for(const o of W.keys()){if(W.get(o)>=0)continue;const C=[o];W.set(o,L.length);for(let h=0;h<C.length;h++)for(const v of [C[h]-1,C[h]+1,C[h]-G.nx,C[h]+G.nx])if(W.get(v)===-1){W.set(v,L.length);C.push(v)}L.push(C)}
+    return s.parts={W,L}};
+  const at=(s,q)=>{const [x,y]=G.at(q),B=s.s.bb;return [(x-B[0])/(B[2]-B[0]),(y-B[1])/(B[3]-B[1])]},cell=(s,[u,v])=>{const B=s.s.bb;return G.cell(B[0]+u*(B[2]-B[0]),B[1]+v*(B[3]-B[1]))},big=C=>C.length*G.cs*G.cs>=.6;
+  for(const l of G.links.slice()){const {a,b}=l;if(!a.s.P||!b.s.P)continue;const A=parts(a),B=parts(b);if(A.L.filter(big).length<2&&B.L.filter(big).length<2)continue;
+    const M=new Map();A.L.forEach((C,i)=>{if(big(C))for(const q of C){const v=cell(b,at(a,q)),j=B.W.get(v);if(j===undefined||!big(B.L[j]))continue;const k=i+' '+j,o=M.get(k)||{i,j,L:[]};o.L.push([q,v]);M.set(k,o)}});
+    const T=[...M.values()].filter(o=>{const seen=new Set(o.L.map(z=>z[1])).size;return o.L.length>=.3*A.L[o.i].length||seen>=.3*B.L[o.j].length}),i0=A.W.get(a.q),j0=B.W.get(b.q);if(!T.length)continue;
+    T.sort((p,q)=>(q.i===i0&&q.j===j0)-(p.i===i0&&p.j===j0)||(q.i===i0)-(p.i===i0)||q.L.length-p.L.length);
+    T.forEach((o,n)=>{let e,f;const pa=new Set(A.L[o.i]),pb=new Set(B.L[o.j]);
+      if(!n&&o.i===i0&&o.j===j0){e=a;f=b}else{let sx=0,sy=0;for(const [q] of o.L){sx+=q%G.nx;sy+=Math.floor(q/G.nx)}sx/=o.L.length;sy/=o.L.length;let m=o.L[0],bd=1e18;for(const z of o.L){const d=Math.hypot(z[0]%G.nx-sx,Math.floor(z[0]/G.nx)-sy);if(d<bd){bd=d;m=z}}
+        const end=(s,q)=>{const [x,y]=G.at(q);return {x,y,q,comp:G.comp[q],ox:s.ox??s.x,oy:s.oy??s.y}};e=end(a,m[0]);f=end(b,m[1]);if(n){e={...a,...e};f={...b,...f}}else{Object.assign(a,e);Object.assign(b,f);e=a;f=b}}
+      e.part=pa;f.part=pb;if(n)G.links.push({...l,a:e,b:f,half:true})})}}
+const inIn=(G,s,x,y)=>{const B=s.s.bb;if(s.part&&!s.part.has(G.cell(x,y)))return false;return Math.hypot(s.x-x,s.y-y)*G.k<.3||(B?x>=B[0]&&x<=B[2]&&y>=B[1]&&y<=B[3]&&inRings(x,y,s.s.P):Math.hypot(s.x-x,s.y-y)<=s.s.r)};
 // a piece of a route from one end of a staircase to the other end on the next floor: {l, up}, else null
 function inJump(G,p,q){for(const l of G.links){if(inIn(G,l.a,p[0],p[1])&&inIn(G,l.b,q[0],q[1]))return {l,up:true};if(inIn(G,l.b,p[0],p[1])&&inIn(G,l.a,q[0],q[1]))return {l,up:false}}return null}
 const inJumpOf=(p,q)=>AN&&AN.ind?inJump(AN.ind,p,q):null;
@@ -3230,16 +3245,16 @@ const inUse=new WeakMap();
 function inUsed(r){const L=AN.ind.links;let q=inUse.get(r.pts);if(!q||q.L!==L||q.n!==r.pts.length){q={L,n:r.pts.length,s:[]};for(let i=1;i<r.pts.length;i++){const j=inJumpOf(r.pts[i-1],r.pts[i]);if(j)q.s.push(j.l)}inUse.set(r.pts,q)}return q.s}
 function inDraw(g,px){const G=AN&&AN.ind;if(!G)return;const on=msOn&&stOn,sl=on&&stSel&&G.links.find(l=>stIs(l.a)||stIs(l.b));const pen=routes[curRoute]&&(!routes[curRoute].ok||isEditing(routes[curRoute])),R=on||pen?[]:routes.filter(r=>r.pts.length>1&&shown(r)),use=on||pen||!R.length&&!legView?null:new Set(R.flatMap(inUsed)); // only the stairs that a route shown here takes; all of them while one is drawn, and when there is none to see
   for(const l of G.links)if((!l.own||l.mine||on)&&(!use||use.has(l)))el('line',{x1:l.a.x,y1:flipSum-l.a.y,x2:l.b.x,y2:flipSum-l.b.y,class:'stl',stroke:l===sl?'#0067c0':on?'#b35c00':'#e08a2e','stroke-width':(l===sl?3.5:on?2.6:1.6)*px,'stroke-dasharray':7*px+' '+5*px,opacity:on?1:.75},g);
-  if(on){for(const l of G.links)for(const s of [l.a,l.b])el('circle',{cx:s.x,cy:flipSum-s.y,r:6*px,fill:l===sl?'#0067c0':l.mine?'#1b7f4b':'#e08a2e',stroke:'#fff','stroke-width':1.6*px,class:'ste'},g);for(const s of G.ends)if(s.cut)el('circle',{cx:s.x,cy:flipSum-s.y,r:6*px,fill:'#8a8f98',stroke:'#fff','stroke-width':1.6*px,class:'stc'},g);if(stSel)el('circle',{cx:stSel[0],cy:flipSum-stSel[1],r:12*px,fill:'none',stroke:'#0067c0','stroke-width':3.5*px,class:'sts'},g)}
+  if(on){for(const l of G.links)if(!l.half)for(const s of [l.a,l.b])el('circle',{cx:s.x,cy:flipSum-s.y,r:6*px,fill:l===sl?'#0067c0':l.mine?'#1b7f4b':'#e08a2e',stroke:'#fff','stroke-width':1.6*px,class:'ste'},g);for(const s of G.ends)if(s.cut)el('circle',{cx:s.x,cy:flipSum-s.y,r:6*px,fill:'#8a8f98',stroke:'#fff','stroke-width':1.6*px,class:'stc'},g);if(stSel)el('circle',{cx:stSel[0],cy:flipSum-stSel[1],r:12*px,fill:'none',stroke:'#0067c0','stroke-width':3.5*px,class:'sts'},g)}
   if(!use)for(const s of G.loose){el('circle',{cx:s.x,cy:flipSum-s.y,r:7*px,fill:'#fff',stroke:'#b3261e','stroke-width':1.6*px},g);const t=el('text',{x:s.x,y:flipSum-s.y+4*px,'text-anchor':'middle','font-size':11*px,'font-weight':'700',fill:'#b3261e','font-family':'Arial,sans-serif',...upr(s.x,flipSum-s.y+0)},g);t.textContent='?'}}
-function inCard(l){const G=AN&&AN.ind;if(!G)return;const n=G.links.length,own=G.links.filter(q=>q.own).length,u=G.loose.length,d=document.createElement('div');d.className='rc';d.id='inC';
+function inCard(l){const G=AN&&AN.ind;if(!G)return;const L=G.links.filter(q=>!q.half),n=L.length,own=L.filter(q=>q.own).length,u=G.loose.length,d=document.createElement('div');d.className='rc';d.id='inC';
   d.innerHTML='<div class="rh"><span>Stairs between floors</span><span class="bd'+(u?' bad':'')+'">'+plural(n,'staircase')+'</span></div><div class="note" style="padding:0">'+(n?(own?own+' linked by you. ':'')+(n-own?(n-own)+' linked by RouteLab from '+(G.letters.length?'their letters and place':'their place')+': check the dashed lines. ':''):'')
     +(u?'<b>'+plural(u,'staircase')+' without a partner</b> (marked ? on the map): routes do not use '+(u===1?'it':'them')+'. ':'')+'Is a link wrong or missing? You can change, add and remove links yourself.</div><div class="rb"><button class="chip" id="inE">Change links</button></div>';l.appendChild(d);d.querySelector('#inE').onclick=()=>stSet(true)}
 // ---- the Stairs tool: links between floors made, moved and removed by hand ----
 // stL: {a, b} is a link, {off} a staircase that RouteLab may not link by itself. An end is [x, y, 1 stairs up, 0 stairs down, -1 a place without a stairs symbol].
 // Kept with the routes of the map. The tool lies on the measuring tool (msOn): taps come here, and nothing else on the map is touched
 let stL=[],stOn=false,stSel=null;
-const stEnd=s=>[Math.round(s.x),Math.round(s.y),s.up===undefined?-1:s.up?1:0],stEq=(p,q)=>p[2]===q[2]&&Math.hypot(p[0]-q[0],p[1]-q[1])<.5/AN_k(),stIs=s=>!!stSel&&stEq(stEnd(s),stSel);
+const stEnd=s=>[Math.round(s.ox??s.x),Math.round(s.oy??s.y),s.up===undefined?-1:s.up?1:0],stEq=(p,q)=>p[2]===q[2]&&Math.hypot(p[0]-q[0],p[1]-q[1])<.5/AN_k(),stIs=s=>!!stSel&&stEq(stEnd(s),stSel);
 const stClean=L=>{const e=p=>Array.isArray(p)&&p.length===3&&p.every(v=>typeof v==='number'&&isFinite(v));return (Array.isArray(L)?L:[]).filter(l=>l&&(e(l.off)||e(l.a)&&e(l.b))).map(l=>l.off?{off:l.off}:{a:l.a,b:l.b})};
 const stBoxes=L=>L.flatMap(l=>l.off?[l.off]:[l.a,l.b]).map(p=>[p[0],p[1],p[0],p[1]]);
 const stLinkOf=p=>AN.ind.links.find(l=>stEq(stEnd(l.a),p)||stEq(stEnd(l.b),p));
@@ -3280,9 +3295,9 @@ function icFind(G){
   else{id=new Int32Array(N);const S=[];for(let s=0;s<N;s++){if(blk[s]||id[s])continue;id[s]=n;if(!way[s]){S.push(s);while(S.length)near(S.pop(),v=>{if(!blk[v]&&!id[v]&&!way[v]){id[v]=n;S.push(v)}})}n++}}
   const to=Array.from({length:n},()=>[]),from=Array.from({length:n},()=>[]),arc=(a,b)=>{to[a].push(b);from[b].push(a)};
   if(way)for(let q=0;q<N;q++)if(way[q]&&!blk[q])near(q,(v,dx,dy)=>{if(blk[v])return;if(!inWrong(G,v,dx,dy,1))arc(id[q],id[v]);if(!way[v]&&!inWrong(G,q,-dx,-dy,1))arc(id[v],id[q])});
-  // stairs that a tape divides lengthwise lead on side by side: every spot goes to the same spot at the other end, seen from the middle of the box around the stairs
-  for(const {a,b} of G.links){if(a.q>=0&&b.q>=0){arc(id[a.q],id[b.q]);arc(id[b.q],id[a.q])}const A=a.s.bb,B=b.s.bb;if(!A||!B)continue;const dx=(B[0]+B[2]-A[0]-A[2])/2,dy=(B[1]+B[3]-A[1]-A[3])/2,had=new Set();
-    for(let x=A[0]+G.u/2;x<A[2];x+=G.u)for(let y=A[1]+G.u/2;y<A[3];y+=G.u){if(!inRings(x,y,a.s.P)||!inRings(x+dx,y+dy,b.s.P))continue;const p=G.cell(x,y),q=G.cell(x+dx,y+dy);if(p<0||q<0||blk[p]||blk[q]||had.has(id[p]+' '+id[q]))continue;had.add(id[p]+' '+id[q]);arc(id[p],id[q]);arc(id[q],id[p])}}
+  for(const {a,b} of G.links)if(a.q>=0&&b.q>=0){arc(id[a.q],id[b.q]);arc(id[b.q],id[a.q])}
+  // arrows on the stairs: who stands anywhere on them can take them, not only at the one spot that the link is tied to
+  if(way)for(const l of G.links)for(const [s,t] of [[l.a,l.b],[l.b,l.a]]){const B=s.s.bb;if(!B||t.q<0)continue;for(let x=B[0]+G.u/2;x<B[2];x+=G.u)for(let y=B[1]+G.u/2;y<B[3];y+=G.u){const q=G.cell(x,y);if(q>=0&&way[q]&&!blk[q]&&inIn(G,s,x,y))arc(id[q],id[t.q])}}
   // room for a runner with something on all four sides: the ground outside the building does not count
   const see=new Uint8Array(N),size=new Float64Array(n),edge=new Uint8Array(n);
   for(let j=0;j<ny;j++){let w=0;for(let i=0,q=j*nx;i<nx;i++,q++)if(blk[q])w=1;else if(w)see[q]|=1;w=0;for(let i=nx-1,q=j*nx+i;i>=0;i--,q--)if(blk[q])w=1;else if(w)see[q]|=2}
@@ -4252,7 +4267,7 @@ function refindLoad(state){let B=[];refindOn=true;if(!state)try{B=JSON.parse(loc
 // Legs where an older version found no way at all are tried once more too.
 // Indoor maps: when the search itself has become better (IN_VER), all found routes and the legs without one are searched again, once per file. With Live off nothing
 // runs by itself: then what was not found is forgotten, so that offerRoutes asks.
-const IN_VER='4';
+const IN_VER='5';
 function badRoutes(){const k='wcdviewer.found.'+fileKey;let once=false,again=false,ind=false;try{const v=localStorage.getItem(k);ind=inOn()&&v!==null&&v!==IN_VER;if(!edLive){if(ind){localStorage.removeItem('wcdviewer.nofind.'+fileKey);localStorage.setItem(k,IN_VER)}return}
     once=!/^[23]$/.test(v)&&v!==IN_VER;again=v!=='3'&&v!==IN_VER;localStorage.setItem(k,inOn()?IN_VER:'3')}catch(e){}
   if(ind){const no=new Set(noFinds()),c=Object.values(controls)[0];if(no.size)for(const key of edLegs().keys()){const [x,y]=key.split('>'),a=controls[x],b=controls[y];if(a&&b&&no.has(noKey(a,b,key))&&!routes.some(r=>r.key===key)){edQueue.set(key,1);mapQ.add(key)}} // the empty legs first
