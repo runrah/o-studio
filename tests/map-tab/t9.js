@@ -6,7 +6,7 @@ await Promise.all([0,1].map(async phone=>{const p=await T.start({phone});p.on('f
   const n=await p.evaluate(()=>document.querySelectorAll('[data-u]').length);
   await p.selectOption('[data-u="1"]','new');let L=await lay();ok('new layout for row 2',L.L.list.length===2,L.L.use);
   await p.selectOption('select[data-k=scale]','10000');await p.selectOption('select[data-k=paper]','A3');
-  await p.selectOption('[data-u="2"]','new');await p.selectOption('select[data-k=scale]','7500');L=await lay();ok('three layouts',new Set(L.jobs.map(j=>j.lay)).size===3,L.jobs.map(j=>[j.co,j.cls,j.lay,j.pw,j.ph,+j.out.toFixed(1)]));
+  await p.tab('c');await p.selectOption('[data-u="2"]','new');await p.selectOption('select[data-k=scale]','7500');L=await lay();ok('three layouts',new Set(L.jobs.map(j=>j.lay)).size===3,L.jobs.map(j=>[j.co,j.cls,j.lay,j.pw,j.ph,+j.out.toFixed(1)]));
   await p.waitForTimeout(300);await p.screenshot({path:'shots/l2_'+tag+'.png'});
   await p.evaluate(()=>document.querySelector('[data-r="1"]').click());await p.waitForTimeout(200);
   const b=await p.locator('#ly_c').boundingBox(),cx=b.x+b.width/2,cy=b.y+b.height/2;await p.mouse.move(cx,cy);await p.mouse.down();await p.mouse.move(cx+30,cy+20,{steps:5});await p.mouse.up();await p.waitForTimeout(200);
@@ -15,7 +15,7 @@ await Promise.all([0,1].map(async phone=>{const p=await T.start({phone});p.on('f
   const L1=async()=>(await lay()).L.list[1],it=async k=>(await L1()).items.find(q=>q.k===k),place=()=>p.evaluate(()=>{const c=document.querySelector('#ly_c').getBoundingClientRect(),j=__wcdTest.lay().jobs[1],s=Math.min((c.width-16)/j.pw,(c.height-16)/j.ph);return {s,x:c.x+(c.width-j.pw*s)/2,y:c.y+(c.height-j.ph*s)/2,...j}}),
     drag=async(x,y,X,Y)=>{const g=await place(),q=(a,b)=>[g.x+a*g.s,g.y+b*g.s];await p.mouse.move(...q(x,y));await p.mouse.down();await p.mouse.move(...q((x+X)/2,(y+Y)/2),{steps:3});await p.mouse.move(...q(X,Y),{steps:3});await p.mouse.up();await p.waitForTimeout(150)};
   // texts: words, fields, typeface, size, colour
-  await p.click('[data-i="1"]');await p.fill('[data-e=text]','Test (ÆØÅ) – long');await p.press('[data-e=text]','Tab');await p.selectOption('[data-e=font]','t');await p.fill('[data-e=pt]','30');await p.press('[data-e=pt]','Tab');await p.fill('input[data-e=col]','#c00000');await p.waitForTimeout(150);
+  await p.tab('t');await p.click('[data-i="1"]');await p.fill('[data-e=text]','Test (ÆØÅ) – long');await p.press('[data-e=text]','Tab');await p.selectOption('[data-e=font]','t');await p.fill('[data-e=pt]','30');await p.press('[data-e=pt]','Tab');await p.fill('input[data-e=col]','#c00000');await p.waitForTimeout(150);
   let q=await it('title');ok('title: text, typeface, size, colour',q.text==='Test (ÆØÅ) – long'&&q.font==='t'&&q.pt===30&&q.col==='#c00000',q);
   await p.click('[data-add=text]');await p.fill('[data-e=text]','{class} {controls} controls\n{nothing} ');await p.press('[data-e=text]','Tab');await p.selectOption('select[data-k=font]','c');q=await it('text');ok('own text with fields',/controls/.test(q.text)&&(await L1()).font==='c',q);
   // a logo from a file, .png and .svg
@@ -26,7 +26,7 @@ await Promise.all([0,1].map(async phone=>{const p=await T.start({phone});p.on('f
   // the frame: its right edge, then the map lies still; numbers
   let g=await place();const a0=(await L1()).own['Course 1']||Object.values((await L1()).own)[0];await drag(g.l+g.mw,g.t+g.mh/2,g.l+g.mw-40,g.t+g.mh/2);let g2=await place();ok('frame smaller from the right',Math.abs(g2.mw-g.mw+40)<1.5&&g2.l===g.l,[g.mw,g2.mw,(await L1()).fr]);
   const map0=[g.x0,g.y0],map1=[g2.x0,g2.y0];ok('the map lies still',Math.hypot(map0[0]-map1[0],map0[1]-map1[1])*g.k<.3,[map0,map1]);
-  await p.fill('[data-m=b]','60');await p.press('[data-m=b]','Tab');g2=await place();ok('room below in mm',Math.abs(g2.ph-g2.t-g2.mh-60)<.01);
+  await p.tab('p');await p.fill('[data-m=b]','60');await p.press('[data-m=b]','Tab');g2=await place();ok('room below in mm',Math.abs(g2.ph-g2.t-g2.mh-60)<.01);
   // drag the logo into the free room, and make it larger by its corner
   const bx=async id=>p.evaluate(id=>__wcdTest.lyBox().find(b=>b[0]===id),'i'+id);let b1=await bx(im[1].id);await drag(b1[1]+b1[3]/2,b1[2]+b1[4]/2,g2.l+30,g2.ph-30);const b2=await bx(im[1].id);ok('logo moved',b2[2]>g2.ph-60,[b1,b2]);
   await drag(b2[1]+b2[3],b2[2]+b2[4],b2[1]+b2[3]+20,b2[2]+b2[4]+5);const b3=await bx(im[1].id);ok('logo larger',Math.abs(b3[3]-b2[3]-20)<1.5&&Math.abs(b3[1]-b2[1])<.3&&Math.abs(b3[2]-b2[2])<.6,b3);await p.screenshot({path:'shots/l5_'+tag+'.png'});
