@@ -92,6 +92,7 @@ Keys keep the app's old name, `wcdviewer`, so that saved work still opens.
 - The film (`site/about/film.mp4`, picture `film.jpg`) is copied to `dist/about/` and `dist/site/about/`. It is fetched only when it is played. It starts by itself only when the browser reports a fast connection that is not mobile data, without data saving or reduced motion; other browsers wait for Play. If the page may not play its own file directly, the film is fetched and played from memory.
 - `tools/film/world.py` makes the invented landscape and `tools/film/record.mjs` films the app with it. Never film a real map or course.
 - `build.mjs` writes the day of the build into `AB_BUILT`, for the citation. It also puts in the links to the public source and the licences, on the front page and on About (`links`). Change the text when betas or fitted speeds change.
+- `tools/licences_page.mjs` makes the short `licences.html` out of `licences.txt` (and the same in `gen/`): a line for each package, with its full licence folded under it. The texts must stay on the site: most of the licences ask for that. A new package gets a line by itself; add it to `APP` or `GEN` there to say what it does.
 - Test: `node tests/map-tab/t54.js`.
 
 ## Maps from laser data

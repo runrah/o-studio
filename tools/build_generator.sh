@@ -13,3 +13,4 @@ if [ ! -f "$cache/pyodide/pyodide-lock.json" ]; then
   tar -xjf "$cache/release.tar.bz2" -C "$cache"
 fi
 python3 "$root/tools/pack_generator.py" "$cache/pyodide" "$root/dist/site/gen" "$@"
+node "$root/tools/licences_page.mjs" "$root/dist/site/gen/licences.txt" generator

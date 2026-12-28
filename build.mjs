@@ -6,6 +6,7 @@
 import { build } from 'esbuild'
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import { licencesPage } from './tools/licences_page.mjs'
 
 const root = fileURLToPath(new URL('.', import.meta.url))
 // Where the website says its source code is. The licence (AGPL) asks for this link: a changed copy must point to its own source.
@@ -37,7 +38,7 @@ const links = licences => {
   const a = (to, t) => `<a href="${attr(to)}" target="_blank" rel="noopener" style="color:inherit">${t}</a>`
   return once(once(base, '<!--HOME-LINKS-->', `<p>Free and ${a(SOURCE, 'open source')} · ${a(licences, 'licences')}</p>`), '<!--ABOUT-LINKS-->', ` ${a(SOURCE, 'Source code')} · ${a(licences, 'All licences')}`)
 }
-const app = links(SITE + 'licences.txt') // the single page has no licences.txt beside it
+const app = links(SITE + 'licences.html') // the single page has no licences.html beside it
 mkdirSync(root + 'dist', { recursive: true })
 writeFileSync(root + 'dist/index.html', app)
 console.log('dist/index.html written')
@@ -53,7 +54,7 @@ cpSync(PDFJS + 'standard_fonts', root + 'dist/lib/fonts', { recursive: true })
 const utif = await build({ absWorkingDir: root, stdin: { contents: "import U from 'utif2'; export default U", resolveDir: root }, bundle: true, minify: true, format: 'esm', platform: 'browser', metafile: true, outfile: 'dist/lib/utif.mjs', logLevel: 'warning' })
 
 // ---- website ----
-let page = once(links('licences.txt'), '<title>RouteLab</title>', `<title>RouteLab</title>
+let page = once(links('licences.html'), '<title>RouteLab</title>', `<title>RouteLab</title>
 <meta name="description" content="Free orienteering course setting and route choice analysis for Condes, OCAD and OpenOrienteering Mapper files. Runs in your browser.">
 <meta name="theme-color" content="#0f3d33">
 <link rel="manifest" href="manifest.webmanifest">
@@ -99,5 +100,6 @@ for (const dir of [...pkgs].sort()) {
 }
 parts.push(readFileSync(root + 'LICENSE', 'utf8').trim())
 writeFileSync(root + 'dist/site/licences.txt', parts.join('\n\n' + '='.repeat(80) + '\n\n') + '\n')
+licencesPage(root + 'dist/site/licences.txt') // the short page people see
 if (!existsSync(root + 'dist/site/manifest.webmanifest')) throw new Error('site/manifest.webmanifest is missing')
-console.log(`dist/site written (${pkgs.size} packages in licences.txt)`)
+console.log(`dist/site written (${pkgs.size} packages in licences.txt and licences.html)`)
