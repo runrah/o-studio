@@ -3347,7 +3347,7 @@ $('icp').onclick=()=>mtPanelOpen('c');
 // Where the runners are likely to run, from the route choices of the courses shown. Nothing is measured: the runners of a leg are shared out between its
 // routes by time (heatW), and every one counts once in each place along the way. Runners come from "Runners and load"; without numbers each course has one.
 // Three views (heatV): 'all' found routes, only the fastest of each leg ('fast'), and the routes, one per leg, that run most over the same ground ('rep').
-let heatOn=false,heatIs=false,heatC=null,heatV='all';
+let heatOn=false,heatIs=false,heatC=null,heatT=null,heatV='all';
 const HT_M=1.1,HT_SAME=.8,HT_RAMP=[[0,255,214,64],[.35,255,140,0],[.7,220,30,20],[1,95,0,40]]; // metres to each side of the line, and within which it counts as the same ground; colours from few to most
 const heatW=(t,best)=>Math.pow(.5,(t-best)/Math.max(3,best*.1)); // a guess: 10 % (at least 3 s) slower, half as many take it
 const heatCol=t=>{const i=Math.max(1,HT_RAMP.findIndex(q=>q[0]>=t)),a=HT_RAMP[i-1],b=HT_RAMP[i],f=(t-a[0])/(b[0]-a[0]);return [1,2,3].map(n=>Math.round(a[n]+(b[n]-a[n])*f))};
@@ -3396,31 +3396,34 @@ function heatTell(co,o){ // in words, for one course
   const top=o.legs.map((m,i)=>[m,i]).filter(q=>q[0]>=5).sort((a,b)=>b[0]-a[0]).slice(0,3).sort((a,b)=>a[1]-b[1]);
   return '<b class="hp">'+heatPct(o)+' % of the running</b> ('+heatKm(o.m)+' of '+heatKm(o.all)+') is over ground already run'+(o.back>=5?', '+heatKm(o.back)+' of it the opposite way':'')+'.'+(o.stairs?' The same stairs again '+(o.stairs===1?'once':o.stairs+' times')+'.':'')+(top.length?' Most on '+top.map(q=>'<span style="white-space:nowrap">'+esc(ctlLabel(co,q[1]))+'–'+esc(ctlLabel(co,q[1]+1))+' ('+Math.round(q[0])+' m)</span>').join(', ')+'.':'')}
 function heatMake(){
-  const G=AN.ind,K=active.size?[...active].sort((a,b)=>a-b):[...courses.keys()],cnt=K.map(k=>ldOf(courses[k])),typed=cnt.some(n=>n>0),one=K.length===1&&heatV!=='all',legs=new Map(),any=new Set(),num=j=>one?1:typed?cnt[j]:1;
+  const G=AN.ind,K=active.size?[...active].sort((a,b)=>a-b):[...courses.keys()],cnt=K.map(k=>ldOf(courses[k])),typed=cnt.some(n=>n>0),one=K.length===1,legs=new Map(),any=new Set(),num=j=>one?1:typed?cnt[j]:1;
   K.forEach((k,j)=>{const q=courses[k].seq;for(let i=0;i+1<q.length;i++)if(q[i]!==q[i+1])legs.set(q[i]+'>'+q[i+1],(legs.get(q[i]+'>'+q[i+1])||0)+num(j))});
   const by=new Map();for(const r of routes)if(legs.has(r.key)&&heatOk(r)){if(!by.has(r.key))by.set(r.key,[]);by.get(r.key).push(r)}
   const sig=JSON.stringify([heatV,K,K.map(k=>courses[k].name),[...legs],[...by].map(([k,L])=>[k,L.map(r=>[r.pts.length,Math.round(r.st.time*10),Math.round(r.st.dist*10)])])]);if(heatC&&heatC.sig===sig&&heatC.L===G.links&&heatC.G===G)return;
-  const N=G.nx*G.ny,sum=new Float32Array(N),flow=new Map(),use=new Map(),put=(r,w)=>{if(r&&w)use.set(r,(use.get(r)||0)+w)};
-  if(heatV==='all')for(const [key,L] of by){const n=legs.get(key),best=Math.min(...L.map(r=>r.st.time)),W=L.map(r=>heatW(r.st.time,best)),all=W.reduce((a,b)=>a+b);L.forEach((r,x)=>put(r,n*W[x]/all))}
-  else K.forEach((k,j)=>{const C=heatPick(courses[k]);(heatV==='fast'?C.fast:C.rep).forEach(r=>put(r,num(j)))});
-  for(const [r,w] of use){const F=heatFoot(r);for(let q=0;q<F.c.length;q++)sum[F.c[q]]+=w*F.v[q];for(const l of F.links)flow.set(l,(flow.get(l)||0)+w)}
-  let top=0;for(const v of sum)if(v>top)top=v;for(const v of flow.values())top=Math.max(top,v);
+  const N=G.nx*G.ny,view=v=>{const sum=new Float32Array(N),flow=new Map(),use=new Map(),put=(r,w)=>{if(r&&w)use.set(r,(use.get(r)||0)+w)};
+    if(v==='all')for(const [key,L] of by){const n=legs.get(key),best=Math.min(...L.map(r=>r.st.time)),W=L.map(r=>heatW(r.st.time,best)),all=W.reduce((a,b)=>a+b);L.forEach((r,x)=>put(r,n*W[x]/all))}
+    else K.forEach((k,j)=>{const C=heatPick(courses[k]);(v==='fast'?C.fast:C.rep).forEach(r=>put(r,num(j)))});
+    for(const [r,w] of use){const F=heatFoot(r);for(let q=0;q<F.c.length;q++)sum[F.c[q]]+=w*F.v[q];for(const l of F.links)flow.set(l,(flow.get(l)||0)+w)}
+    let top=0;for(const v of sum)if(v>top)top=v;for(const v of flow.values())top=Math.max(top,v);return {sum,flow,top}};
+  // the three views share one scale, so that a colour means the same in all of them
+  const sc=JSON.stringify([K,[...legs],JSON.parse(sig)[4]]);if(!heatT||heatT.sc!==sc||heatT.L!==G.links||heatT.G!==G)heatT={sc,L:G.links,G,top:Math.max(...['all','fast','rep'].map(v=>view(v).top))};
+  const {sum,flow,top:most}=view(heatV),top=heatT.top;
   // one runner on one course: ground run once stays yellow, so that what is run again stands out
   const tone=one?v=>v<=1.05?0:top>1.05?.35+.65*(v-1)/(top-1):0:v=>Math.pow(v/top,.75);
   const cv=document.createElement('canvas');cv.width=G.nx;cv.height=G.ny;const x=cv.getContext('2d'),im=x.createImageData(G.nx,G.ny),lut=Array.from({length:256},(_,i)=>heatCol(i/255));
-  if(top)for(let e=0;e<N;e++){const t=sum[e]/top;if(t<.004)continue;const i=e%G.nx,o=((G.ny-1-(e-i)/G.nx)*G.nx+i)*4,c=lut[Math.min(255,Math.round(tone(sum[e])*255))];im.data[o]=c[0];im.data[o+1]=c[1];im.data[o+2]=c[2];im.data[o+3]=Math.round(255*Math.min(.95,one?sum[e]*.9:.25+t*4))}
-  x.putImageData(im,0,0);heatC={sig,L:G.links,url:cv.toDataURL(),top,flow,tone,G,none:legs.size-by.size};
-  const n=top<10?Math.round(top*10)/10:Math.round(top),b=$('heatL'),V={all:'All',fast:'Fastest',rep:'Most repeated'};
+  if(top)for(let e=0;e<N;e++){const t=sum[e]/top;if(t<.004)continue;const i=e%G.nx,o=((G.ny-1-(e-i)/G.nx)*G.nx+i)*4,c=lut[Math.min(255,Math.round(tone(sum[e])*255))];im.data[o]=c[0];im.data[o+1]=c[1];im.data[o+2]=c[2];im.data[o+3]=Math.round(255*Math.min(.95,one?.15+sum[e]*.8:.25+t*4))}
+  x.putImageData(im,0,0);heatC={sig,L:G.links,url:cv.toDataURL(),top,most,flow,tone,G,none:legs.size-by.size};
+  const rn=v=>v<10?Math.round(v*10)/10:Math.round(v),b=$('heatL'),say=n=>typed&&!one?n+' runners':K.length>1?n+(n===1?' pass':' passes'):n===1?'once':n+' times',V={all:'All',fast:'Fastest',rep:'Most repeated'};
   b.children[1].style.background='linear-gradient(90deg,'+[0,.2,.4,.6,.8,1].map(t=>'rgb('+heatCol(t)+')').join()+')';
   b.children[0].innerHTML=Object.keys(V).map(v=>'<button data-v="'+v+'" aria-pressed="'+(v===heatV)+'"'+(v===heatV?' class="on"':'')+'>'+V[v]+'</button>').join('');
   for(const q of b.children[0].children)q.onclick=()=>{heatV=q.dataset.v;drawOv()};
-  b.children[2].innerHTML='<i>'+(one?'Once':'Few')+'</i><i>Most: '+(typed&&!one?n+' runners pass':K.length>1?plural(n,'pass').replace('passs','passes'):one?(n===1?'once':n+' times'):'each runner passes '+(n===1?'once':n+' times'))+'</i>';
+  b.children[2].innerHTML='<i>'+(one?'Once':'Few')+'</i><i>'+say(rn(top))+'</i>';
   const miss=heatC.none?' '+plural(heatC.none,'leg')+' without a route '+(heatC.none===1?'is':'are')+' missing.':'';let h='';
   if(heatV==='all')h='Where runners are likely to be, estimated from all route choices, not measured.'+(!typed&&K.length>1?' One runner on each course.':'');
   else{h=heatV==='fast'?'The fastest route of each leg. ':'The route of each leg that together run most over the same ground. ';
     if(one){const C=heatPick(courses[K[0]]),o=heatV==='fast'?C.f:C.r,d=Math.round(C.r.t-C.f.t);h+=heatTell(courses[K[0]],o)+(heatV==='rep'&&d>0?' It takes about '+fmtT(d)+' longer than the fastest.':'')}
     else{const Q=K.map(k=>{const C=heatPick(courses[k]);return [courses[k].name,heatPct(heatV==='fast'?C.f:C.r)]}).sort((a,b)=>b[1]-a[1]);h+='Over ground already run: '+Q.slice(0,4).map(q=>'<b class="hp">'+esc(q[0])+' '+q[1]+' %</b>').join(', ')+(Q.length>4?' and '+(Q.length-4)+' more with less':'')+'. Choose one course to see its legs.'}}
-  b.children[3].innerHTML=h+miss}
+  b.children[3].innerHTML='<b class="hp">Most here: '+say(rn(most))+'.</b> '+h+miss}
 function heatDraw(g,px){const H=heatC,G=H.G;el('image',{x:G.x0,y:flipSum-G.y0-G.ny*G.u,width:G.nx*G.u,height:G.ny*G.u,preserveAspectRatio:'none',href:H.url,class:'heat'},g);
   for(const [l,v] of H.flow){const t=v/H.top;el('line',{x1:l.a.x,y1:flipSum-l.a.y,x2:l.b.x,y2:flipSum-l.b.y,stroke:'rgb('+heatCol(H.tone(v))+')','stroke-width':(1.5+5*t)*px,'stroke-dasharray':8*px+' '+5*px,class:'heatj'},g)}}
 // Check, indoor maps: how much of each course is run over the same ground
@@ -11075,7 +11078,7 @@ async function gnAdd(R,a){
     const B=[1e18,1e18,-1e18,-1e18];for(const q of L){const b=flatOf(q).bb;B[0]=Math.min(B[0],b[0]);B[1]=Math.min(B[1],b[1]);B[2]=Math.max(B[2],b[2]);B[3]=Math.max(B[3],b[3])}fitPts([[B[0],flipSum-B[3]],[B[2],flipSum-B[1]]],300)
   }catch(e){console.error(e);toast('The objects could not be added: '+e.message,6000)}}
 $('nwNew').onclick=nwOpen;
-window.__in={get closed(){return icC&&!icTm?{ms:icC.ms,links:icC.G.links,L:icC.L.map(q=>({ok:!!q.ok,k:q.k,m:+q.m.toFixed(1),st:q.st,x:q.x,y:q.y}))}:null},size:crSize,get heat(){return heatIs&&heatC?{top:heatC.top,none:heatC.none,flow:[...heatC.flow.values()],url:heatC.url.length,v:heatV}:null},rep:k=>{const C=heatPick(courses[k]),q=o=>({all:o.all,m:o.m,back:o.back,stairs:o.stairs,t:o.t,legs:o.legs});return {f:q(C.f),r:q(C.r),none:C.none}},again:badRoutes,coGo,get stL(){return stL},set stL(v){stL=stClean(v);AN=null},k:()=>[rp().pace,inF(),inTurn(),1000/rp().pace,settings.pace],get G(){return buildAN().ind},routes:inRoutes,look:p=>inAnalyse({pts:p}),jump:inJumpOf,via:inVia,len:(a,b)=>inLegLen(a,b),R:()=>routes};
+window.__in={get closed(){return icC&&!icTm?{ms:icC.ms,links:icC.G.links,L:icC.L.map(q=>({ok:!!q.ok,k:q.k,m:+q.m.toFixed(1),st:q.st,x:q.x,y:q.y}))}:null},size:crSize,get heat(){return heatIs&&heatC?{top:heatC.top,most:heatC.most,none:heatC.none,flow:[...heatC.flow.values()],url:heatC.url.length,v:heatV}:null},rep:k=>{const C=heatPick(courses[k]),q=o=>({all:o.all,m:o.m,back:o.back,stairs:o.stairs,t:o.t,legs:o.legs});return {f:q(C.f),r:q(C.r),none:C.none}},again:badRoutes,coGo,get stL(){return stL},set stL(v){stL=stClean(v);AN=null},k:()=>[rp().pace,inF(),inTurn(),1000/rp().pace,settings.pace],get G(){return buildAN().ind},routes:inRoutes,look:p=>inAnalyse({pts:p}),jump:inJumpOf,via:inVia,len:(a,b)=>inLegLen(a,b),R:()=>routes};
 window.__nw={open:nwOpen,scale:()=>mapScale,omap:nwOmap,ocd:nwOcd,utm:nwUtm,north:nwNorth,at:nwAt,zone:nwZone};
 window.__gen={get s(){return GN},get q(){return GQ},clip:gqClip,known:gqKnown,cover:gqCover,tiles:gqTiles,open:gnOpen,files:gnFiles,make:gnMake,add:()=>gnAdd(GN.res),ll:gnLL,osmQ:gnOsmQ};
 setMapTab(mtTab);
