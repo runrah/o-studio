@@ -177,6 +177,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1
 .dgw{color:#b3261e}@media (prefers-color-scheme:dark){#ebar .dgw,#list .dgw,#mbox .dgw{color:#ff9d92}}.dgp{display:flex;flex-direction:column;gap:5px;padding:0 0 10px}.dgp button,.dgb{display:flex;align-items:center;gap:8px;text-align:left}.dgp button{border:1px solid var(--line);border-radius:8px;background:#fff;color:#000;padding:6px 10px;min-height:40px;font:500 14px system-ui;cursor:pointer}.dgp button.on{border-color:#e65100;box-shadow:0 0 0 2px #e65100}.dgl{max-height:46vh;overflow:auto}.dgl>div{display:flex;align-items:center;gap:8px;padding:5px 0;border-top:1px solid var(--line)}.dgl input{width:22px;height:22px;flex:none}.dgl .dgs{flex:none;min-width:44px;background:#fff;color:#000;border-radius:5px;padding:2px 4px}.dgl select{flex:1;min-width:0;font:15px system-ui;padding:8px 4px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
 .dg{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:5px;max-height:36vh;overflow:auto}.dg.z{grid-template-columns:1fr}.dg button{border:1px solid var(--line);border-radius:8px;background:#fff;color:#000;padding:5px 2px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}.dg button.on{border-color:#e65100;box-shadow:0 0 0 2px #e65100}.dg small{font-size:10px;line-height:1.15;color:#444}
 .rlh{font-weight:700;margin:12px 0 4px;font-size:15px}.rlf{padding:7px 0;border-top:1px solid var(--line);font-size:13px;line-height:1.5}.rlf select{max-width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:14px system-ui;margin:3px 0}.rlf label{white-space:nowrap}.rlt{max-height:190px;overflow:auto}.rt td.l{text-align:left}#r_a{width:100%;box-sizing:border-box;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:15px system-ui;margin-bottom:6px}.rt{border-collapse:collapse;font-size:13px}.rt td,.rt th{border:1px solid var(--line);padding:3px 9px;text-align:center}
+#heatL{display:none;position:absolute;left:calc(var(--rail) + 8px);top:calc(8px + env(safe-area-inset-top));max-width:min(390px,calc(100% - var(--rail) - 76px));background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 2px 12px #0004;padding:8px 10px;font:600 12px/1.35 system-ui;z-index:1}#heatL.on{display:block}#heatL .hr{height:10px;border-radius:5px;margin-bottom:5px}#heatL .hv{display:flex;gap:4px;margin-bottom:8px}#heatL .hv button{flex:1 1 auto;min-height:34px;padding:4px 7px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);font:600 12px system-ui;cursor:pointer}#heatL .hv button.on{background:var(--sel);border-color:var(--acc)}#heatL i{font-style:normal}#heatL .hp{color:var(--ink)}#heatL span span{color:inherit}#heatL .hs{display:flex;justify-content:space-between;gap:10px}#heatL span{font-weight:400;color:var(--mut)}
 #ebar.on,#mbar.on{display:flex}#sheet.open ~ #ebar,#sheet.open ~ #mbar{display:none}#eInfo,#mInfo{font:600 13px system-ui}#ebtn,#mbtn{display:flex;flex-wrap:wrap;gap:6px}.mpal{display:flex;flex-wrap:wrap;gap:6px;flex:1 0 100%}.mpal button{appearance:none;width:32px;height:32px;padding:0;border:1px solid #0005;border-radius:8px;cursor:pointer}.mpal button.on{outline:3px solid var(--acc);outline-offset:1px}
 #qm{position:absolute;inset:0;z-index:4;touch-action:none}#qm>svg{position:absolute;overflow:visible;filter:drop-shadow(0 2px 5px #0006)}#qm path.s{fill:#f7f6f2;stroke:#cfcdc6;cursor:pointer}#qm g:hover>path.s,#qm g.hv:not(.off)>path.s,#qm g.on>path.s{fill:#ead9f0}#qm g.off>path.s{fill:#f7f6f2;cursor:default}#qm g.off .ic{opacity:.28}#qm g.off text{opacity:.45}#qm text{font:600 10.5px system-ui,sans-serif;fill:#222;stroke:none;text-anchor:middle;pointer-events:none}
 .ic{fill:none;stroke:#1f3f77;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}.ic.pu{stroke:#a626a8;stroke-linecap:butt}.ic .fi{fill:currentColor;stroke:none}.ic.pu .fi{fill:#a626a8}
@@ -336,13 +337,14 @@ body:has(#mbar.on) #toast{bottom:auto;top:calc(10px + env(safe-area-inset-top));
     <div id="top"><div id="trow"><svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="#0f3d33"/><g fill="none" stroke="#5fae8d" stroke-width="3.6"><path d="M36 -5C62 -6 72 14 68 34S50 66 28 62 -6 42 -1 22 16 -4 36 -5Z"/><path d="M36 8C51 7 59 18 56 32S42 51 28 49 7 38 11 23 23 9 36 8Z"/></g><g fill="none"><path d="M8 72C8 52 30 58 28 45 27 38 30 34 33 30 40 20 52 26 54 14 55 8 60 4 70 4" stroke="#0f3d33" stroke-width="13"/><path d="M8 72C8 52 30 58 28 45 27 38 30 34 33 30 40 20 52 26 54 14 55 8 60 4 70 4" stroke="#ff6a13" stroke-width="6.5"/></g><circle cx="33" cy="29" r="10" fill="#0f3d33" stroke="#fff" stroke-width="6"/></svg><div id="title"></div><button class="tb" id="saveb" data-ic="save" title="Save (Ctrl+S)" aria-label="Save"></button></div><button id="fsst" style="display:none"></button><button class="tb p1" id="menu" data-ic="menu" aria-expanded="false"><span>Menu</span></button><div id="menub" role="menubar"></div></div>
     <div id="mtabs" role="tablist"><button id="tbM" role="tab" style="display:none">Map</button><button id="tbC" role="tab">Courses</button><button id="tbR" role="tab">Routes</button></div>
     <div id="mtools"></div>
-    <div id="bar"><div class="tg" id="cogrp"><h5>Course</h5><div class="tgg"><button class="tb p1 w" id="crsb" data-ic="list"><span>Choose courses</span></button><button class="tb p1 w" id="eOnly" data-ic="only" aria-pressed="false" title="Hide the controls that are not on the course (O)" aria-label="Hide the controls that are not on the course"><span>Hide rest</span></button><button class="tb" id="dimb" data-ic="dim" aria-pressed="false" title="Dim the map (D)" aria-label="Dim the map"><span>Dim map</span></button><button class="tb p1" id="msb" data-ic="meas" aria-pressed="false" title="Measure length and area (M)" aria-label="Measure length and area"><span>Measure</span></button><button class="tb p1" id="stb" data-ic="stair" aria-pressed="false" style="display:none" title="Link stairs between floors" aria-label="Link stairs between floors"><span>Stairs</span></button><button class="tb p1" id="legc" data-ic="leg" title="Leg by leg (L)"><span>Legs</span></button><button class="tb p1 on" id="rtc" data-ic="route" title="Show routes (R)"><span>Routes</span></button><button class="tb p1" id="tglA" data-ic="chart" title="Analyse (A)"><span>Analyse</span></button><button class="tb" id="symb" data-ic="eye" aria-label="Show or hide symbols"><span>Show</span></button></div></div></div>
+    <div id="bar"><div class="tg" id="cogrp"><h5>Course</h5><div class="tgg"><button class="tb p1 w" id="crsb" data-ic="list"><span>Choose courses</span></button><button class="tb p1 w" id="eOnly" data-ic="only" aria-pressed="false" title="Hide the controls that are not on the course (O)" aria-label="Hide the controls that are not on the course"><span>Hide rest</span></button><button class="tb" id="dimb" data-ic="dim" aria-pressed="false" title="Dim the map (D)" aria-label="Dim the map"><span>Dim map</span></button><button class="tb p1" id="msb" data-ic="meas" aria-pressed="false" title="Measure length and area (M)" aria-label="Measure length and area"><span>Measure</span></button><button class="tb p1" id="stb" data-ic="stair" aria-pressed="false" style="display:none" title="Link stairs between floors" aria-label="Link stairs between floors"><span>Stairs</span></button><button class="tb p1" id="legc" data-ic="leg" title="Leg by leg (L)"><span>Legs</span></button><button class="tb p1 on" id="rtc" data-ic="route" title="Show routes (R)"><span>Routes</span></button><button class="tb p1" id="htb" data-ic="heat" aria-pressed="false" style="display:none" title="Heat map: where the runners are likely to run" aria-label="Heat map"><span>Heat map</span></button><button class="tb p1" id="tglA" data-ic="chart" title="Analyse (A)"><span>Analyse</span></button><button class="tb" id="symb" data-ic="eye" aria-label="Show or hide symbols"><span>Show</span></button></div></div></div>
     <div id="etools"><span id="eHint" class="hint"></span></div>
     <div id="atools"><div class="tg"><h5>Draw a route</h5><div class="tgg"><button class="tb p1" id="aNew" data-ic="plus"><span>Route</span></button><button class="tb p1" id="aUndo" data-ic="undo"><span>Undo</span></button><button class="tb p1" id="aDone" data-ic="ok"><span>Done</span></button><button class="tb" id="aSet" data-ic="gear"><span>Settings</span></button></div></div><span class="lbl hint" id="alabel"></span><button class="chip" id="aSave" style="display:none">Save / Load</button></div>
   </div>
   <div id="mdrop" role="menu"></div>
   <div id="dock"><button id="dpan"><b></b><i aria-hidden="true" style="font-style:normal">▴</i></button></div>
   <div id="ebar"><div id="eInfo"></div><div id="ebtn"></div></div>
+  <div id="heatL"><div class="hv" role="group" aria-label="Routes in the heat map"></div><div class="hr"></div><b class="hs"></b><span></span></div>
   <div id="mbar"><div id="mInfo"></div><div id="mbtn"></div></div>
   <div id="ecross"><svg width="90" height="90" viewBox="-45 -45 90 90"><g fill="none"><path d="M-44 0H-5M5 0H44M0-44V-5M0 5V44" stroke="#fff" stroke-width="5"/><circle r="22" stroke="#fff" stroke-width="5"/><path d="M-44 0H-5M5 0H44M0-44V-5M0 5V44" stroke="#e65100" stroke-width="2"/><circle r="22" stroke="#e65100" stroke-width="2"/></g><circle r="1.5" fill="#e65100"/></svg></div>
   <div id="modal"><div id="mbox"></div></div>
@@ -418,7 +420,7 @@ function openPick(){const i=document.createElement('input');i.type='file';i.mult
 // a tool that is also a button in the left column, and one that only has a key
 const mTile=(id,t,key,tg)=>{const b=$(id);return [t,key,()=>b.click(),!!b&&!b.disabled,tg?b.classList.contains('on'):undefined,b&&b.querySelector('svg')]},mKey=(t,key,k,can)=>[t,key,()=>document.body.dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true})),can];
 // what the Tools menu has in both Courses and Routes
-const both=()=>[mTile('crsb','Choose courses…','C'),mTile('legc','Leg by leg','L',1),mTile('tglA','Analyse','A',1),mTile('msb','Measure','M',1),...(inOn()&&!edOn?[mTile('stb','Link stairs between floors','',1)]:[]),mKey('Find fastest routes','T','t',!!legView),0,mKey('Previous leg','←','ArrowLeft',!!legView),mKey('Next leg','→','ArrowRight',!!legView),mKey('First leg','Home','Home',!!legView),mKey('Last leg','End','End',!!legView),mKey('Previous course','↑','ArrowUp',!!legView),mKey('Next course','↓','ArrowDown',!!legView)];
+const both=()=>[mTile('crsb','Choose courses…','C'),mTile('legc','Leg by leg','L',1),mTile('tglA','Analyse','A',1),mTile('msb','Measure','M',1),...(inOn()&&!edOn?[mTile('stb','Link stairs between floors','',1),mTile('htb','Heat map','',1)]:[]),mKey('Find fastest routes','T','t',!!legView),0,mKey('Previous leg','←','ArrowLeft',!!legView),mKey('Next leg','→','ArrowRight',!!legView),mKey('First leg','Home','Home',!!legView),mKey('Last leg','End','End',!!legView),mKey('Previous course','↑','ArrowUp',!!legView),mKey('Next course','↓','ArrowDown',!!legView)];
 const MENUS={
   File:()=>[['Open…','Ctrl+O',openPick],['Recent maps','',goHome],0,['Save…','Ctrl+S',()=>$('saveb').click()],['Rename…','',renameOpen,!!fileKey],['Versions and sharing…','',openFiles],...(fsWeb()?[['Keep maps in a folder…','',()=>fsRoot&&fileKey?openFiles():fsAsk(),true,fsRoot?true:undefined]]:[]),['Routes file…','',openSaveLoad],0,
     ['Print layouts…','',()=>{setMode('c');openLayouts()},courses.some(c=>c.seq.length>1)],['Print courses…','',()=>{setMode('c');prDialog()}],['Print a field sheet…','',()=>{setMode('m');mtPanelOpen('p')},!!MD],0,['Add a background to draw from…','',()=>{if(mode!=='m')setMode('m');bgPick()},!!MD],['Open a newer map…','',()=>{setMode('m');mtNewer()},!!MD],['New map…','',()=>{bgWait=null;nwOpen()}],['Make a map from laser data…','',gnOpen]],
@@ -828,7 +830,7 @@ async function load(file,state){
     if(!ocad&&lastErr&&/OCAD file version/.test(lastErr.message)&&/\.ocd$/i.test(file.name))throw new Error('this map is from OCAD '+((/\((\d+)\)/.exec(lastErr.message)||[])[1]||'9 or older')+'. RouteLab reads OCAD 10 and newer: save it as a newer version in OCAD first');
     if(!ocad)throw new Error('No map found inside this file'+(lastErr?' ('+lastErr.message+')':''));
     if(!omap)symOld=ocadIsOld(ocad);
-    refindOff();ocadFile=ocad;AN=null;DEM=null;anOn=false;routes=[];curRoute=-1;legView=null;rot=0;heights={};MOD=null;modOn=false;okMarks=[];stL=[];modSel=null;okShow=false;showR=true;rtReset();
+    refindOff();ocadFile=ocad;AN=null;DEM=null;anOn=false;routes=[];curRoute=-1;legView=null;rot=0;heights={};MOD=null;modOn=false;okMarks=[];stL=[];heatOn=false;heatV='all';modSel=null;okShow=false;showR=true;rtReset();
     fileName=file.name;fileKey=file.name+'|'+file.size;
     try{mapScale=Number(ocad.getCrs().scale)||10000}catch(e){mapScale=10000}
     await iofReady;const md=omap?mdOmap(ocad.md):mdOcad(ocad);mtOpen(md);const svg=ocad.svg||mdSvg(ocad,md);ocad.svg=null;
@@ -908,7 +910,7 @@ function initUi(){
 }
 // ---- a paler map, so that courses and routes stand out. Only on the screen, never in the Map tab, in print or in files. dimV: how much, 10 to 90 percent ----
 let dimOn=false,dimV=60;try{const d=JSON.parse(localStorage.getItem('wcdviewer.dim')||'null');if(d){dimOn=!!d.on;dimV=Math.max(10,Math.min(90,+d.v||60))}}catch(e){}
-function dimSync(){const m=mode==='m';$('mapwrap').style.opacity=dimOn&&!m?1-dimV/100:'';$('dimb').classList.toggle('on',dimOn);$('dimb').setAttribute('aria-pressed',dimOn);if(!dimOn||m)dimPanel(null)}
+function dimSync(){const m=mode==='m';$('mapwrap').style.opacity=dimOn&&!m?1-dimV/100:heatIs?.5:'';$('dimb').classList.toggle('on',dimOn);$('dimb').setAttribute('aria-pressed',dimOn);if(!dimOn||m)dimPanel(null)}
 function dimPanel(by){const p=$('dimp');p.classList.toggle('open',!!by);if(!by)return;const b=by.getBoundingClientRect(),s=$('stage').getBoundingClientRect();$('dimr').value=dimV;$('dimn').textContent=dimV+' %';p.style.top=Math.max(8,Math.min((b.height?b.top:s.top+60)-s.top,s.height-p.offsetHeight-70))+'px'}
 function dimSet(on,v){dimOn=on;if(v)dimV=v;try{localStorage.setItem('wcdviewer.dim',JSON.stringify({on:dimOn,v:dimV}))}catch(e){}dimSync()}
 function dimTgl(by){foldCourses(false);foldSyms(false);dimSet(!dimOn);if(dimOn&&by)dimPanel(by)}
@@ -931,8 +933,8 @@ function coShown(){if(!edOn&&curRoute>=0&&routes[curRoute]&&!shown(routes[curRou
 function eyeBtn(k){const b=document.createElement('button');b.className='eyb';b.dataset.v=k;b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">'+IC.eye[0]+'</svg>';b.onclick=e=>{e.stopPropagation();coEye(k)};eyeSet(b);return b}
 function eyeSet(b){const k=+b.dataset.v,on=active.has(k),t=(on?'Hide ':'Show ')+(courses[k]?courses[k].name:'');b.classList.toggle('on',on);b.title=t;b.setAttribute('aria-label',t);b.setAttribute('aria-pressed',on)}
 function coLab(){const c=curC(),n=active.size,w=wide(),nm=c>=0&&courses[c]?courses[c].name:'',t=nm?n>1?w?nm+' + '+(n-1):n+' courses':nm:n?plural(n,'course'):w?'All controls':'Courses';
-  lab('crsb',t);$('crsb').title=nm&&n>1?(edOn?'You are working on ':'')+nm+'. '+plural(n-1,'other course')+' shown':'Choose courses (C)';const o=$('eOnly');o.style.display=courses.length?'':'none';o.classList.toggle('on',edOnly);o.setAttribute('aria-pressed',edOnly);lab('eOnly',w?'Hide other controls':'Hide rest');$('legc').classList.toggle('on',!!legView)}
-$('rtc').onclick=()=>{showR=!showR;$('rtc').classList.toggle('on',showR);drawOv()};
+  lab('crsb',t);$('crsb').title=nm&&n>1?(edOn?'You are working on ':'')+nm+'. '+plural(n-1,'other course')+' shown':'Choose courses (C)';const o=$('eOnly');o.style.display=courses.length?'':'none';o.classList.toggle('on',edOnly);o.setAttribute('aria-pressed',edOnly);lab('eOnly',w?legView&&!edOn?'Hide other legs':'Hide other controls':'Hide rest');$('legc').classList.toggle('on',!!legView)}
+$('rtc').onclick=()=>{showR=!showR;$('rtc').classList.toggle('on',showR);if(legView&&inOn())fitLeg();drawOv()};
 function foldCourses(open){$('crow').classList.toggle('open',open);$('crsb').classList.toggle('on',open)}
 $('crsb').onclick=()=>{foldSyms(false);foldCourses(!$('crow').classList.contains('open'))};
 // Symbols menu: everything drawn from the Condes file except the courses, each kind on or off
@@ -993,7 +995,7 @@ function coHead(l,k,more){const co=courses[k],T=edTime(k),n=co.seq.filter(c=>con
 function coRow(l,k,i,cls,btns){const co=courses[k],c=co.seq[i],q=controls[c],p=co.seq[i-1],r=p&&chosenFor(p+'>'+c),m=p?legLen(p,c)*AN_k():0;
   const e=coDiv(l,'it'+(cls||''),'<span class="n" style="background:'+coCol(k)+'">'+ctlLabel(co,i)+'</span><span style="flex:1">'+esc(edWho(c))+(q.d?' &nbsp;'+dscStrip(q.d):'')+(w=>w?' <b class="dgw" title="'+esc(w.t)+'">⚠</b>':'')(edOn&&dgWarn(c))+nSign(nCtl(c))+(p?'<br><small style="color:var(--mut)">'+fmtD(m)+(r?' · '+fmtT(r.st.time)+(r.st.invalid?' · not passable':''):edQueue.has(p+'>'+c)?' · finding routes…':'')+'</small>'+nSign(nLeg(p,c)):'')+'</span>'+(btns||''));
   e.style.alignItems='center';return e}
-const coGo=(k,i)=>{const q=controls[courses[k].seq[i]];if(legView&&legView.k===k)gotoLeg(Math.min(i,courses[k].seq.length-2));else zoomTo(q.x,q.y,Math.min(view.w,9000))};
+const coGo=(k,i)=>{const q=controls[courses[k].seq[i]];if(legView&&legView.k===k)gotoLeg(i-1);else zoomTo(q.x,q.y,Math.min(view.w,9000))};
 function coList(l){courses.forEach((c,k)=>{const e=coDiv(l,'it','<span class="sw" style="background:'+coCol(k)+';margin-top:6px"></span><span style="flex:1">'+esc(c.name)+nSign(nCrs(k))+'<br><small style="color:var(--mut)">'+edSub(k)+'</small></span>');e.appendChild(eyeBtn(k));e.onclick=()=>coPick(k)})}
 function renderCo(l){rkCard(l);const k=curC();if(!courses[k]){coDiv(l,'hd','Courses');coList(l);return}coHead(l,k);courses[k].seq.forEach((c,i)=>{coRow(l,k,i).onclick=()=>coGo(k,i);flRow(l,k,i)})}
 function flRow(l,k,i){const co=courses[k];if(!flAt(co,i))return null;const p=coParts(co).find(p=>p.at===i);return coDiv(l,'flr','<span>'+flWord(flAt(co,i))+'</span><small>Part '+p.part+' of '+p.parts+' begins here</small>')}
@@ -1126,17 +1128,19 @@ function drawCourses(g,px){
   const work=!legView&&active.size>1?curC():-1; // the chosen course lies on top, the others are paler
   (legView?[legView.k]:[...active].sort((a,b)=>(a===work)-(b===work)||a-b)).forEach(k=>{
     const co=courses[k],col=coCol(k);
-    const LI=legView?legView.i:-1,dim=j=>LI>=0&&j!==LI&&j!==LI+1?0.3:1;
+    const LI=legView?legView.i:-1,only=LI>=0&&edOnly&&!edOn,dim=j=>LI>=0&&j!==LI&&j!==LI+1?0.3:1;
     const P=co.seq.map(c=>({x:controls[c].x,y:flipSum-controls[c].y,type:controls[c].type,code:c}));
     const rad=p=>R*(p.type===1?TRI:p.type===4?F1:1);
     const grp=el('g',work>=0&&k!==work?{opacity:.7}:{},g);
     for(let i=0;i+1<P.length;i++){
+      if(only&&i!==LI||heatIs)continue; // the heat map shows where the runners are, not the straight lines
       const a=P[i],b=P[i+1],W=legPath(a.code,b.code),L=W.L;if(L<1)continue;
       let ra=rad(a),rb=rad(b);if(L<=ra+rb)continue;const s=legSp(L,ra,rb,R);ra+=s;rb+=s;
       for(const [t,u] of legRuns(W,ra,L-rb,gpSel(G,a.code+'>'+b.code))){const Q=legCut(W,t,u),at={stroke:col,'stroke-width':lw,opacity:LI<0||i===LI?1:0.25};if(Q.length>2)el('polyline',{points:Q.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' '),fill:'none','stroke-linejoin':'round',...at,class:'bent'},grp);else el('line',{x1:Q[0][0],y1:Q[0][1],x2:Q[1][0],y2:Q[1][1],...at},grp)}
     }
     let num=0;
     P.forEach((p,i)=>{
+      if(only&&i!==LI&&i!==LI+1){if(p.type!==1&&p.type!==4)num++;return}
       const prev=P[i-1]&&legTo(P[i-1].code,p.code,true),next=P[i+1]&&legTo(p.code,P[i+1].code); // the way the lines come and go
       const gq=el('g',{opacity:dim(i)},grp);
       if(p.type===1){
@@ -1209,10 +1213,11 @@ function drawOv(){
   const g=document.createElementNS(NS,'g');ov.appendChild(g);
   for(const [k,v] of [['viewBox',ov.getAttribute('viewBox')],['preserveAspectRatio','xMinYMin meet']])oc.setAttribute(k,v);const gc=el('g',{},oc);
   if(rot)for(const q of [g,gc])q.setAttribute('transform',rotAttr());
+  heatSet();
   if(mode==='m'){if(mapTab.draw)mapTab.draw(g,px);return} // courses, their symbols, comments and routes belong to the other two tabs
   drawMarks(gc,px);
   drawCourses(gc,px);
-  if(msOn&&stOn)inDraw(g,px);else if(!sgOnMap()){if(mode==='r'&&inOn())inDraw(g,px);drawRoutes(g,px);drawGhost(g,px);drawProfMark(g,px);drawModlob(g,px)}
+  if(msOn&&stOn)inDraw(g,px);else if(heatIs)heatDraw(g,px);else if(!sgOnMap()){if(mode==='r'&&inOn())inDraw(g,px);drawRoutes(g,px);drawGhost(g,px);drawProfMark(g,px);drawModlob(g,px)}
   ldDraw(g,px);sgDraw(g,px);
   edDraw(g,px);ctDraw(g,px);nDraw(g,px);if(msOn)msPaint();
   if(show.text){
@@ -2581,6 +2586,7 @@ async function autoLegs(list,skipDrawn){
   }
   const stopped=autoBusy==='stop';autoBusy=false;
   $('msg').classList.remove('on');$('msg').textContent='Reading map…';
+  if(legView&&inOn())fitLeg();
   recompute();updateLabel();buildList();drawOv();
   toast(stopped?'Stopped. '+made+' routes found.':made?'Found '+made+' route choice'+(made>1?'s':'')+(legs>1?' on '+(legs-none)+' legs':'')+'.'+(none?' No passable route on '+(none>4?none+' legs':noneL.join(', '))+'.':'')+(skOn()?' Do not trust them: ski routes are a beta, and the times are guesses.':spOn()?' Sprint routes are a beta: check them before you trust them.':inOn()?' Do not trust them: indoor routes are a beta, and the times are guesses.':runKind()?' Do not trust them: '+RK[runKind()][0]+' routes are not made yet.':' Estimates from the map only: check them before you trust them.'):'No passable route found'+(none?' (barriers or forbidden areas in the way)':'')+'.',none&&made?9000:4200);
 }
@@ -2948,7 +2954,7 @@ const MB_NOTE='<div class="rkw" role="note"><b>⚠ MTBO routes (beta): do not tr
 const SK_NOTE='<div class="rkw" role="note"><b>⚠ Ski routes (beta): do not trust the routes and times</b>RouteLab follows the ski tracks, but how fast each kind of track is, and how slow the snow beside it is, are guesses. Nothing is measured on ski orienteering yet, so a route shown as fastest may not be the fastest. One-way arrows and tracks that you must stay on are not taken into account.</div>';
 const rkHtml=()=>{const q=RK[runKind()];return skOn()?SK_NOTE:q===RK.issprom?SP_NOTE:q&&q[3]?MB_NOTE:q===RK.isinom?'<div class="rkw" role="note"><b>⚠ Indoor (beta): do not trust the routes and times</b>Nothing here is measured. How much corners, narrow places and stairs slow a runner are guesses, so a route shown as fastest may not be the fastest. Check that every door and staircase can really be used.</div>':q?'<div class="rkw" role="note"><b>⚠ Do not trust the routes and times here</b>This is '+q[1]+'. RouteLab only knows running in the forest so far, not '+q[2]+', so both the routes and the times can be wrong. '+q[0]+' routes are not made yet.</div>':''};
 const rkCard=l=>{const h=rkHtml();if(h)l.insertAdjacentHTML('beforeend',h)};
-function rkPill(){$('stb').style.display=inOn()&&mode==='r'?'':'none';const q=RK[runKind()],e=$('rkp');e.textContent=q?'⚠ '+q[0]+(q===RK.issprom?' (beta): check the routes':q===RK.isinom?' (beta): routes and times may be wrong':' routes cannot be trusted yet'):'';e.style.background=q===RK.issprom?'#8a5200':'';e.classList.toggle('on',!!q&&mode==='r'&&courses.length+routes.length>0)}
+function rkPill(){$('htb').style.display=$('stb').style.display=inOn()&&mode==='r'?'':'none';const q=RK[runKind()],e=$('rkp');e.textContent=q?'⚠ '+q[0]+(q===RK.issprom?' (beta): check the routes':q===RK.isinom?' (beta): routes and times may be wrong':' routes cannot be trusted yet'):'';e.style.background=q===RK.issprom?'#8a5200':'';e.classList.toggle('on',!!q&&mode==='r'&&courses.length+routes.length>0)}
 function clsLabel(){if(skOn()){const q=skRun(settings.runCls,settings.level);return 'Speeds are for skiing in the elite classes only. '+(courses.some(clsRun)?'Times follow the class of each course: women\'s classes as '+clsName('D21')+', all others as '+clsName('H21')+'. Without a class: ':'Times are for ')+clsName(q.c)+', '+lvName(q.lv)+'. All speeds are guesses so far. The running speeds in Settings are not used on ski maps.'}if(mbOn()){const q=mbSet();return 'Speeds are for riding (MTBO, beta) and only for elite riders. '+(courses.some(clsRun)?'Courses with a class for women use W21, for men M21. Without one: ':'')+'Times are for '+clsName(q.cls)+', '+lvName(q.lv)+' (estimates; change in Settings).'}return (inOn()?'':spOn()?'Sprint (beta): speeds on each surface and the time for a corner come from the leg times of one sprint race. Stairs, water, obstacles and low walls are guesses. ':'Speeds and rules are for running in the forest. ')+(mapHard!==1&&!spOn()?'Forest hardness '+mapHard.toFixed(2)+' for this map. ':'')+(courses.some(clsRun)?'Times follow the class of each course (see Classes). Without one: ':'')+(settings.runCls&&settings.level!=='custom'?'Times are for '+clsName(settings.runCls)+', '+(settings.level==='top'?'top level':'middle of the field')+' (from GPS tracks of four'+(inOn()||spOn()?' forest':'')+' races in 2026; change in Settings).':'Times use your own pace ('+fmtT(settings.pace)+' /km on road).')}
 function fitRoute(r){
   if(r.pts.length<2)return;
@@ -3216,9 +3222,12 @@ function inLegLen(a,b){const G=AN?AN.ind:inOn()&&MD&&buildAN().ind,D=(p,q)=>Math
   for(;;){let i=-1;for(let j=0;j<E.length;j++)if(!sh.has(j)&&d[j]<Infinity&&(i<0||d[j]<d[i]))i=j;if(i<0)break;sh.add(i);if(E[i].comp===cb)best=Math.min(best,d[i]+D(E[i],b));for(let j=0;j<E.length;j++)d[j]=Math.min(d[j],j===(i^1)?d[i]:E[j].comp===E[i].comp?d[i]+D(E[i],E[j]):Infinity)}
   return best<Infinity?best:D(a,b)}
 // the dashed lines between the stairs that RouteLab put together by itself (those drawn by hand are on the map already)
-function inDraw(g,px){const G=AN&&AN.ind;if(!G)return;const on=msOn&&stOn,sl=on&&stSel&&G.links.find(l=>stIs(l.a)||stIs(l.b));for(const l of G.links)if(!l.own||l.mine||on)el('line',{x1:l.a.x,y1:flipSum-l.a.y,x2:l.b.x,y2:flipSum-l.b.y,class:'stl',stroke:l===sl?'#0067c0':on?'#b35c00':'#e08a2e','stroke-width':(l===sl?3.5:on?2.6:1.6)*px,'stroke-dasharray':7*px+' '+5*px,opacity:on?1:.75},g);
+const inUse=new WeakMap();
+function inUsed(r){const L=AN.ind.links;let q=inUse.get(r.pts);if(!q||q.L!==L||q.n!==r.pts.length){q={L,n:r.pts.length,s:[]};for(let i=1;i<r.pts.length;i++){const j=inJumpOf(r.pts[i-1],r.pts[i]);if(j)q.s.push(j.l)}inUse.set(r.pts,q)}return q.s}
+function inDraw(g,px){const G=AN&&AN.ind;if(!G)return;const on=msOn&&stOn,sl=on&&stSel&&G.links.find(l=>stIs(l.a)||stIs(l.b));const pen=routes[curRoute]&&(!routes[curRoute].ok||isEditing(routes[curRoute])),R=on||pen?[]:routes.filter(r=>r.pts.length>1&&shown(r)),use=on||pen||!R.length&&!legView?null:new Set(R.flatMap(inUsed)); // only the stairs that a route shown here takes; all of them while one is drawn, and when there is none to see
+  for(const l of G.links)if((!l.own||l.mine||on)&&(!use||use.has(l)))el('line',{x1:l.a.x,y1:flipSum-l.a.y,x2:l.b.x,y2:flipSum-l.b.y,class:'stl',stroke:l===sl?'#0067c0':on?'#b35c00':'#e08a2e','stroke-width':(l===sl?3.5:on?2.6:1.6)*px,'stroke-dasharray':7*px+' '+5*px,opacity:on?1:.75},g);
   if(on){for(const l of G.links)for(const s of [l.a,l.b])el('circle',{cx:s.x,cy:flipSum-s.y,r:6*px,fill:l===sl?'#0067c0':l.mine?'#1b7f4b':'#e08a2e',stroke:'#fff','stroke-width':1.6*px,class:'ste'},g);for(const s of G.ends)if(s.cut)el('circle',{cx:s.x,cy:flipSum-s.y,r:6*px,fill:'#8a8f98',stroke:'#fff','stroke-width':1.6*px,class:'stc'},g);if(stSel)el('circle',{cx:stSel[0],cy:flipSum-stSel[1],r:12*px,fill:'none',stroke:'#0067c0','stroke-width':3.5*px,class:'sts'},g)}
-  for(const s of G.loose){el('circle',{cx:s.x,cy:flipSum-s.y,r:7*px,fill:'#fff',stroke:'#b3261e','stroke-width':1.6*px},g);const t=el('text',{x:s.x,y:flipSum-s.y+4*px,'text-anchor':'middle','font-size':11*px,'font-weight':'700',fill:'#b3261e','font-family':'Arial,sans-serif',...upr(s.x,flipSum-s.y+0)},g);t.textContent='?'}}
+  if(!use)for(const s of G.loose){el('circle',{cx:s.x,cy:flipSum-s.y,r:7*px,fill:'#fff',stroke:'#b3261e','stroke-width':1.6*px},g);const t=el('text',{x:s.x,y:flipSum-s.y+4*px,'text-anchor':'middle','font-size':11*px,'font-weight':'700',fill:'#b3261e','font-family':'Arial,sans-serif',...upr(s.x,flipSum-s.y+0)},g);t.textContent='?'}}
 function inCard(l){const G=AN&&AN.ind;if(!G)return;const n=G.links.length,own=G.links.filter(q=>q.own).length,u=G.loose.length,d=document.createElement('div');d.className='rc';d.id='inC';
   d.innerHTML='<div class="rh"><span>Stairs between floors</span><span class="bd'+(u?' bad':'')+'">'+plural(n,'staircase')+'</span></div><div class="note" style="padding:0">'+(n?(own?own+' linked by you. ':'')+(n-own?(n-own)+' linked by RouteLab from '+(G.letters.length?'their letters and place':'their place')+': check the dashed lines. ':''):'')
     +(u?'<b>'+plural(u,'staircase')+' without a partner</b> (marked ? on the map): routes do not use '+(u===1?'it':'them')+'. ':'')+'Is a link wrong or missing? You can change, add and remove links yourself.</div><div class="rb"><button class="chip" id="inE">Change links</button></div>';l.appendChild(d);d.querySelector('#inE').onclick=()=>stSet(true)}
@@ -3251,6 +3260,101 @@ function stTap(e){const G=AN&&AN.ind;if(!G)return;const p=msAt(e),px=view.w/W,D=
     if((q[2]<0||stSel[2]<0)&&comp(q)===comp(stSel)){toast('Both places are on the same floor. '+(wide()?'Click':'Tap')+' one on another floor.',3500);return}stLink(stSel,q);return}
   msBar();drawOv()}
 $('stb').onclick=()=>msOn&&stOn?msSet(false):stSet(true);
+
+// ================= HEAT MAP (indoor, whole course) =================
+// Where the runners are likely to run, from the route choices of the courses shown. Nothing is measured: the runners of a leg are shared out between its
+// routes by time (heatW), and every one counts once in each place along the way. Runners come from "Runners and load"; without numbers each course has one.
+// Three views (heatV): 'all' found routes, only the fastest of each leg ('fast'), and the routes, one per leg, that run most over the same ground ('rep').
+let heatOn=false,heatIs=false,heatC=null,heatV='all';
+const HT_M=1.1,HT_SAME=.8,HT_RAMP=[[0,255,214,64],[.35,255,140,0],[.7,220,30,20],[1,95,0,40]]; // metres to each side of the line, and within which it counts as the same ground; colours from few to most
+const heatW=(t,best)=>Math.pow(.5,(t-best)/Math.max(3,best*.1)); // a guess: 10 % (at least 3 s) slower, half as many take it
+const heatCol=t=>{const i=Math.max(1,HT_RAMP.findIndex(q=>q[0]>=t)),a=HT_RAMP[i-1],b=HT_RAMP[i],f=(t-a[0])/(b[0]-a[0]);return [1,2,3].map(n=>Math.round(a[n]+(b[n]-a[n])*f))};
+function heatSet(){const on=heatOn&&mode==='r'&&inOn()&&!legView&&curRoute<0&&!(msOn&&stOn)&&!!(AN&&AN.ind);if(on)heatMake();$('htb').classList.toggle('on',heatOn);$('htb').setAttribute('aria-pressed',heatOn);if(on===heatIs)return;heatIs=on;dimSync();$('heatL').classList.toggle('on',on)}
+const heatOk=r=>r.ok&&r.st&&!r.st.invalid&&r.pts.length>1;
+// The ground of one route: cells beside its line (v = 1 on the line, less to the sides, never through walls) with the way it runs there (d, one of 8), its line in steps, its stairs
+let footG=null,footM=new WeakMap();
+function heatFoot(r){
+  const G=AN.ind;if(footG!==G){footG=G;footM=new WeakMap()}
+  const old=footM.get(r.pts);if(old&&old.n===r.pts.length&&old.L===G.links&&old.dist===r.st.dist)return old;
+  const rad=Math.ceil(HT_M/G.cs),disc=[],at=new Map(),line=[],links=[],P=r.pts;let last=-1;
+  for(let i=-rad;i<=rad;i++)for(let j=-rad;j<=rad;j++){const d=Math.hypot(i,j)*G.cs;if(d<=HT_M)disc.push([i,j,d<.35?1:1-(d-.35)/(HT_M-.35)*.92])}
+  const free=(i,j,a,b)=>{const n=Math.max(Math.abs(a),Math.abs(b));for(let q=1;q<=n;q++)if(G.blk[(j+Math.round(b*q/n))*G.nx+i+Math.round(a*q/n)])return false;return true};
+  for(let s=1;s<P.length;s++){const J=inJump(G,P[s-1],P[s]);if(J){links.push(J.l);continue}
+    const dx=P[s][0]-P[s-1][0],dy=P[s][1]-P[s-1][1],D=Math.hypot(dx,dy)*G.k,m=Math.max(1,Math.ceil(D/G.cs)),way=(Math.round(Math.atan2(dy,dx)/Math.PI*4)+8)%8;
+    for(let q=0;q<=m;q++){const c=G.cell(P[s-1][0]+dx*q/m,P[s-1][1]+dy*q/m);if(c<0)continue;if(q)line.push([c,D/m,way]);if(c===last)continue;last=c;const i=c%G.nx,j=(c-i)/G.nx;
+      for(const [a,b,v] of disc){const I=i+a,Z=j+b;if(I<0||Z<0||I>=G.nx||Z>=G.ny)continue;const e=Z*G.nx+I,o=at.get(e);if(o&&o[0]>=v||G.blk[e]||!free(i,j,a,b))continue;at.set(e,[v,way])}}}
+  const c=new Int32Array(at.size),v=new Float32Array(at.size),d=new Uint8Array(at.size);let n=0;for(const [e,o] of at){c[n]=e;v[n]=o[0];d[n++]=o[1]}
+  const lim=1-(HT_SAME-.35)/(HT_M-.35)*.92,near=[];for(let q=0;q<n;q++)if(v[q]>=lim)near.push(q);
+  const F={n:P.length,L:G.links,dist:r.st.dist,c,v,d,line,links,nc:Int32Array.from(near,q=>c[q]),nd:Uint8Array.from(near,q=>d[q])};footM.set(r.pts,F);return F}
+// How much of a run is on ground the runner has been on before, on an earlier leg. R: a route (or null) for each leg. Stairs taken again are counted, not measured
+let rmG=null,rmA,rmD,rmN=0;
+function heatAgain(R){
+  const G=AN.ind;if(rmG!==G||rmN>2e9){rmG=G;rmA=new Int32Array(G.nx*G.ny);rmD=new Uint8Array(G.nx*G.ny);rmN=0}
+  const g=++rmN,st=new Set(),o={all:0,m:0,back:0,stairs:0,legs:[],t:0};
+  R.forEach((r,i)=>{if(!r){o.legs.push(0);return}const F=heatFoot(r);let a=0;
+    for(const [c,m,w] of F.line){o.all+=m;if(rmA[c]!==g)continue;a+=m;const q=Math.abs(rmD[c]-w);if(q>2&&q<6)o.back+=m}
+    for(const l of F.links){if(st.has(l))o.stairs++;st.add(l)}
+    for(let q=0;q<F.nc.length;q++){rmA[F.nc[q]]=g;rmD[F.nc[q]]=F.nd[q]}
+    o.m+=a;o.t+=r.st.time;o.legs.push(a)});
+  return o}
+// The routes that repeat the most: one leg at a time is changed to its best choice until nothing gets better, from three starts. Close to the most there is, not proven to be it
+const footSig=co=>co.seq.join('>');
+let repC=new Map();
+function heatPick(co){
+  const L=[];for(let i=0;i+1<co.seq.length;i++){const key=co.seq[i]+'>'+co.seq[i+1];L.push(routes.filter(r=>r.key===key&&heatOk(r)).sort((a,b)=>a.st.time-b.st.time))}
+  const sig=JSON.stringify(L.map(Q=>Q.map(r=>[r.pts.length,Math.round(r.st.time*10),Math.round(r.st.dist*10)]))),k=footSig(co),old=repC.get(k);if(old&&old.sig===sig&&old.links===AN.ind.links&&old.G===AN.ind)return old;
+  const fast=L.map(Q=>Q[0]||null),val=o=>o.m+8*o.stairs;let best=null; // the same stairs again count as 8 m
+  if(L.some(Q=>Q.length>1))for(const start of [fast,L.map(Q=>Q[Q.length-1]||null),L.map(Q=>Q[Math.min(1,Q.length-1)]||null)]){let R=start.slice(),v=val(heatAgain(R));
+    for(let n=0,go=true;go&&n<6;n++){go=false;L.forEach((Q,i)=>{for(const r of Q)if(r!==R[i]){const o=R[i];R[i]=r;const w=val(heatAgain(R));if(w>v+.5){v=w;go=true}else R[i]=o}})}
+    if(!best||v>best.v+.5)best={v,R}}
+  const rep=best?best.R:fast,C={sig,links:AN.ind.links,G:AN.ind,fast,rep,none:L.filter(Q=>!Q.length).length,f:heatAgain(fast),r:heatAgain(rep)};
+  if(repC.size>60)repC.clear();repC.set(k,C);return C}
+const heatPct=o=>o.all?Math.round(100*o.m/o.all):0,heatKm=m=>m<950?Math.round(m/10)*10+' m':(m/1000).toFixed(1)+' km';
+function heatTell(co,o){ // in words, for one course
+  const top=o.legs.map((m,i)=>[m,i]).filter(q=>q[0]>=5).sort((a,b)=>b[0]-a[0]).slice(0,3).sort((a,b)=>a[1]-b[1]);
+  return '<b class="hp">'+heatPct(o)+' % of the running</b> ('+heatKm(o.m)+' of '+heatKm(o.all)+') is over ground already run'+(o.back>=5?', '+heatKm(o.back)+' of it the opposite way':'')+'.'+(o.stairs?' The same stairs again '+(o.stairs===1?'once':o.stairs+' times')+'.':'')+(top.length?' Most on '+top.map(q=>'<span style="white-space:nowrap">'+esc(ctlLabel(co,q[1]))+'–'+esc(ctlLabel(co,q[1]+1))+' ('+Math.round(q[0])+' m)</span>').join(', ')+'.':'')}
+function heatMake(){
+  const G=AN.ind,K=active.size?[...active].sort((a,b)=>a-b):[...courses.keys()],cnt=K.map(k=>ldOf(courses[k])),typed=cnt.some(n=>n>0),one=K.length===1&&heatV!=='all',legs=new Map(),any=new Set(),num=j=>one?1:typed?cnt[j]:1;
+  K.forEach((k,j)=>{const q=courses[k].seq;for(let i=0;i+1<q.length;i++)if(q[i]!==q[i+1])legs.set(q[i]+'>'+q[i+1],(legs.get(q[i]+'>'+q[i+1])||0)+num(j))});
+  const by=new Map();for(const r of routes)if(legs.has(r.key)&&heatOk(r)){if(!by.has(r.key))by.set(r.key,[]);by.get(r.key).push(r)}
+  const sig=JSON.stringify([heatV,K,K.map(k=>courses[k].name),[...legs],[...by].map(([k,L])=>[k,L.map(r=>[r.pts.length,Math.round(r.st.time*10),Math.round(r.st.dist*10)])])]);if(heatC&&heatC.sig===sig&&heatC.L===G.links&&heatC.G===G)return;
+  const N=G.nx*G.ny,sum=new Float32Array(N),flow=new Map(),use=new Map(),put=(r,w)=>{if(r&&w)use.set(r,(use.get(r)||0)+w)};
+  if(heatV==='all')for(const [key,L] of by){const n=legs.get(key),best=Math.min(...L.map(r=>r.st.time)),W=L.map(r=>heatW(r.st.time,best)),all=W.reduce((a,b)=>a+b);L.forEach((r,x)=>put(r,n*W[x]/all))}
+  else K.forEach((k,j)=>{const C=heatPick(courses[k]);(heatV==='fast'?C.fast:C.rep).forEach(r=>put(r,num(j)))});
+  for(const [r,w] of use){const F=heatFoot(r);for(let q=0;q<F.c.length;q++)sum[F.c[q]]+=w*F.v[q];for(const l of F.links)flow.set(l,(flow.get(l)||0)+w)}
+  let top=0;for(const v of sum)if(v>top)top=v;for(const v of flow.values())top=Math.max(top,v);
+  // one runner on one course: ground run once stays yellow, so that what is run again stands out
+  const tone=one?v=>v<=1.05?0:top>1.05?.35+.65*(v-1)/(top-1):0:v=>Math.pow(v/top,.75);
+  const cv=document.createElement('canvas');cv.width=G.nx;cv.height=G.ny;const x=cv.getContext('2d'),im=x.createImageData(G.nx,G.ny),lut=Array.from({length:256},(_,i)=>heatCol(i/255));
+  if(top)for(let e=0;e<N;e++){const t=sum[e]/top;if(t<.004)continue;const i=e%G.nx,o=((G.ny-1-(e-i)/G.nx)*G.nx+i)*4,c=lut[Math.min(255,Math.round(tone(sum[e])*255))];im.data[o]=c[0];im.data[o+1]=c[1];im.data[o+2]=c[2];im.data[o+3]=Math.round(255*Math.min(.95,one?sum[e]*.9:.25+t*4))}
+  x.putImageData(im,0,0);heatC={sig,L:G.links,url:cv.toDataURL(),top,flow,tone,G,none:legs.size-by.size};
+  const n=top<10?Math.round(top*10)/10:Math.round(top),b=$('heatL'),V={all:'All',fast:'Fastest',rep:'Most repeated'};
+  b.children[1].style.background='linear-gradient(90deg,'+[0,.2,.4,.6,.8,1].map(t=>'rgb('+heatCol(t)+')').join()+')';
+  b.children[0].innerHTML=Object.keys(V).map(v=>'<button data-v="'+v+'" aria-pressed="'+(v===heatV)+'"'+(v===heatV?' class="on"':'')+'>'+V[v]+'</button>').join('');
+  for(const q of b.children[0].children)q.onclick=()=>{heatV=q.dataset.v;drawOv()};
+  b.children[2].innerHTML='<i>'+(one?'Once':'Few')+'</i><i>Most: '+(typed&&!one?n+' runners pass':K.length>1?plural(n,'pass').replace('passs','passes'):one?(n===1?'once':n+' times'):'each runner passes '+(n===1?'once':n+' times'))+'</i>';
+  const miss=heatC.none?' '+plural(heatC.none,'leg')+' without a route '+(heatC.none===1?'is':'are')+' missing.':'';let h='';
+  if(heatV==='all')h='Where runners are likely to be, estimated from all route choices, not measured.'+(!typed&&K.length>1?' One runner on each course.':'');
+  else{h=heatV==='fast'?'The fastest route of each leg. ':'The route of each leg that together run most over the same ground. ';
+    if(one){const C=heatPick(courses[K[0]]),o=heatV==='fast'?C.f:C.r,d=Math.round(C.r.t-C.f.t);h+=heatTell(courses[K[0]],o)+(heatV==='rep'&&d>0?' It takes about '+fmtT(d)+' longer than the fastest.':'')}
+    else{const Q=K.map(k=>{const C=heatPick(courses[k]);return [courses[k].name,heatPct(heatV==='fast'?C.f:C.r)]}).sort((a,b)=>b[1]-a[1]);h+='Over ground already run: '+Q.slice(0,4).map(q=>'<b class="hp">'+esc(q[0])+' '+q[1]+' %</b>').join(', ')+(Q.length>4?' and '+(Q.length-4)+' more with less':'')+'. Choose one course to see its legs.'}}
+  b.children[3].innerHTML=h+miss}
+function heatDraw(g,px){const H=heatC,G=H.G;el('image',{x:G.x0,y:flipSum-G.y0-G.ny*G.u,width:G.nx*G.u,height:G.ny*G.u,preserveAspectRatio:'none',href:H.url,class:'heat'},g);
+  for(const [l,v] of H.flow){const t=v/H.top;el('line',{x1:l.a.x,y1:flipSum-l.a.y,x2:l.b.x,y2:flipSum-l.b.y,stroke:'rgb('+heatCol(H.tone(v))+')','stroke-width':(1.5+5*t)*px,'stroke-dasharray':8*px+' '+5*px,class:'heatj'},g)}}
+// Check, indoor maps: how much of each course is run over the same ground
+function heatCheck(l){
+  const add=(c,h)=>{const d=document.createElement('div');d.className=c;d.innerHTML=h;l.appendChild(d);return d};
+  if(!AN||!AN.ind){if(!AN)setTimeout(()=>{try{buildAN()}catch(e){console.error(e)}if(tab==='x'&&AN)buildList()},40);add('note','Preparing the check…');return}
+  const K=active.size?[...active].sort((a,b)=>a-b):[...courses.keys()];
+  add('note','<b>Running over the same ground.</b> A course where the runner keeps coming back the same way can be run from memory. Same ground means within '+HT_SAME+' m of an earlier leg, on the routes RouteLab has found.');
+  for(const k of K){const co=courses[k];if(co.seq.length<3)continue;const C=heatPick(co);if(C.none===co.seq.length-1){add('card','<b>'+esc(co.name)+'</b><div class="note">No routes yet. Open Routes to find them.</div>');continue}
+    const d=Math.round(C.r.t-C.f.t),c=add('card','<b>'+esc(co.name)+'</b><div class="note"><b>Fastest routes:</b> '+heatTell(co,C.f)+'</div><div class="note"><b>Most repeated routes'+(d>0?', about '+fmtT(d)+' slower':'')+':</b> '+heatTell(co,C.r)+'</div>'+(C.none?'<div class="note">'+plural(C.none,'leg')+' without a route '+(C.none===1?'is':'are')+' missing.</div>':'')+'<div class="rb"><button class="chip" data-v="fast">Show fastest</button><button class="chip" data-v="rep">Show most repeated</button></div>');
+    c.classList.add('hck');for(const b of c.querySelectorAll('[data-v]'))b.onclick=()=>{active=new Set([k]);heatV=b.dataset.v;setMode('r');heatOn=false;$('htb').click()}}
+  add('note','The other checks do not know buildings yet: their distances between controls are for the forest.')}
+$('htb').onclick=()=>{
+  if(heatOn){heatOn=false;drawOv();return}
+  const go=()=>{if(!routes.some(r=>r.ok&&r.st&&!r.st.invalid)){toast('Find routes first: the heat map is made from the route choices.',4000);return}if(legView)exitLeg(true);if(curRoute>=0){curRoute=-1;editR=null;updateLabel()}heatOn=true;if(!wide()&&$('sheet').classList.contains('open'))tgl();buildList();drawOv()};
+  if(!anOn)setAnalysis(true,go);else go()};
 
 // ================= SPRINT ROUTES (beta) =================
 // Maps drawn with ISSprOM (or the older ISSOM). A raster of the whole map (SP_CS) says where one can run and on what; the search is the one for
@@ -3391,7 +3495,7 @@ $('gRange').oninput=e=>{if(ghostPlay){clearInterval(ghostPlay);ghostPlay=null;$(
 $('gPlay').onclick=()=>{
   if(ghostPlay){clearInterval(ghostPlay);ghostPlay=null;$('gPlay').textContent='▶';return}
   const S=ghostState();if(!S)return;if(ghostT>=S.max-0.5)ghostT=0;
-  const dur=Math.min(12000,Math.max(5000,S.max*40)),step=S.max/(dur/50);$('gPlay').textContent='❚❚';
+  const dur=inOn()?Math.min(40000,Math.max(6000,S.max*250)):Math.min(12000,Math.max(5000,S.max*40)),step=S.max/(dur/50);$('gPlay').textContent='❚❚';
   ghostPlay=setInterval(()=>{const S2=ghostState();if(!S2){clearInterval(ghostPlay);ghostPlay=null;return}
     ghostT=Math.min(S2.max,ghostT+step);drawOv();if(ghostT>=S2.max){clearInterval(ghostPlay);ghostPlay=null;$('gPlay').textContent='▶'}},50)};
 $('gBest').onclick=()=>{const S=ghostState();if(S){if(ghostPlay){clearInterval(ghostPlay);ghostPlay=null;$('gPlay').textContent='▶'}ghostSet(S.best)}};
@@ -3761,6 +3865,10 @@ function fitLeg(){
   k=Math.max(k,2000/(W-left));
   {const ux=(b.x-a.x)/(L||1),uy=(b.y-a.y)/(L||1),mx=(a.x+b.x)/2,my=(a.y+b.y)/2;for(const [x,y] of bendPts(co.seq[legView.i]+'>'+co.seq[legView.i+1])){const u=Math.abs((x-mx)*ux+(y-my)*uy),v=Math.abs((x-mx)*uy-(y-my)*ux);k=Math.max(k,(2*u+800)/avail,(2*v+800)/(W-left))}} // a line that is bent far out
   const w=k*W,cy=top+avail/2;
+  if(inOn()&&showR){ // indoors the ways go over other floors, far outside the leg: all of them are in the picture
+    const Q=routes.filter(r=>r.key===legKey()&&r.pts.length>1&&shown(r)).flatMap(r=>r.pts);
+    if(Q.length){let x0=1e18,y0=1e18,x1=-1e18,y1=-1e18;for(const [x,y] of Q.concat([[a.x,a.y],[b.x,b.y]])){const [X,Y]=toS(x,flipSum-y);x0=Math.min(x0,X);x1=Math.max(x1,X);y0=Math.min(y0,Y);y1=Math.max(y1,Y)}
+      const p=wide()?70:34,m=Math.max((x1-x0)/(W-left-2*p),(y1-y0)/Math.max(80,avail-2*p),2000/(W-left));setView({x:(x0+x1)/2-(left+W)/2*m,y:(y0+y1)/2-cy*m,w:m*W},true);return}}
   setView({x:piv.x-(left+W)/2*k,y:piv.y-cy*k,w},true);
 }
 function exitLeg(refit){
@@ -4112,7 +4220,7 @@ async function edWork(){
         const rad=Math.max(25,Math.min(120,0.12*Math.hypot(A.x-B.x,A.y-B.y)*AN_k()))/AN_k(),like=routes.find(r=>r.key===key&&r.auto&&autoDistinct(r.pts,[mine.pts],rad)<0.15);if(like)like.use=true;else routes.push(mine)}
       curRoute=cur?routes.indexOf(cur):-1;if(cur&&curRoute<0)editR=null;
       if(map){mapQ.delete(key);mapDone[0]++;const P=L=>L.map(r=>JSON.stringify(r.pts.map(p=>[p[0],p[1]]))).sort().join();if(P(old)!==P(routes.filter(r=>r.key===key&&r.auto)))mapDone[1]++}
-      if(!dragC)recompute(map?key:undefined);rtSwap(key);if(mode==='r')updateLabel();
+      if(!dragC)recompute(map?key:undefined);rtSwap(key);if(mode==='r')updateLabel();if(!old.length&&res.length&&legView&&inOn()&&legKey()===key){fitLeg();drawOv()}
     }
     if(edLive&&!mapQ.size&&refind.length){refind=[];refindKeep()}
     if(mapDone[0]){const [n,c]=mapDone;mapDone=[0,0];flushSave();if(mode==='r')buildList();toast('Fastest routes searched again on '+plural(n,'leg')+'. '+(c?plural(c,'leg')+' got other routes.':'They are still the same.'),5000)}
@@ -4567,7 +4675,7 @@ function gpDrop(e){const d=dragC;if(e.type!=='pointerup'){gpStop();return}dragC=
 const gpText=g=>{const s=gpSpan(g);return 'Gap, '+Math.round((s?s.b-s.a:2*g.r)*AN_k())+' m '+(s?'long':'wide')};
 let gpR=0; // the size that was last used
 // ---- icons of our own, 24 x 24: [drawing, purple] ----
-const IC={stair:['<path d="M3.5 20.5H8V15.500H12.500V10.500H17V5.500H20.500"/>'],mirror:['<path stroke-dasharray="2.500 2.500" d="M12 3V21"/><path d="M9 6V18L2.500 18ZM15 6V18L21.500 18Z"/>'],big:['<path d="M9.500 9.500L3.500 3.500M3.500 8V3.500H8M14.500 14.500L20.500 20.500M20.500 16V20.500H16M14.500 9.500L20.500 3.500M16 3.500H20.500V8M9.500 14.500L3.500 20.500M3.500 16V20.500H8"/>'],small:['<path d="M3.500 3.500L9.500 9.500M9.500 5V9.500H5M20.500 20.500L14.500 14.500M14.500 19V14.500H19M20.500 3.500L14.500 9.500M14.500 5V9.500H19M3.500 20.500L9.500 14.500M5 14.500H9.500V19"/>'],relay:['<path d="M2.500 12H21.500M6 12C10 12 9.500 5 14 5H21.500M6 12C10 12 9.500 19 14 19H21.500"/>'],bend:['<path d="M3.500 19L11 6L20.500 14"/><rect x="8.700" y="3.700" width="4.600" height="4.600" fill="#fff"/>',1],dim:['<path d="M3 5L9 3V19L3 21Z"/><path opacity=".55" d="M9 3L15 5V21L9 19"/><path opacity=".3" d="M15 5L21 3V19L15 21"/>'],num:['<path d="M9 3L6.500 21M17.500 3L15 21M4 8.500H20.500M3.500 15.500H20"/>'],only:['<circle cx="8.500" cy="14.500" r="6"/><path stroke-width="1.5" stroke-dasharray="2 2.200" d="M12 6.200A5 5 0 1 1 17.500 12.900"/><path d="M12.500 2.500L22 12"/>',1],note:['<path d="M4 4H20V14L14 20H4Z"/><path d="M20 14H14V20M8 9H16M8 13H11"/>'],bg:['<path d="M3 4H21V20H3ZM3 9.500H10V4M10 13V20M14 9.500H21M10 13H15"/>'],trace:['<path stroke-dasharray="2 3" d="M3 19C6 9 10 20 13 11S19 6 21 4"/><path d="M13 21L14 17.500L19.500 12L22 14.500L16.500 20Z"/>'],sel:['<path d="M7 3V19L11 15L14 21L16.5 19.8L13.6 14H19Z"/>'],pan:['<path d="M12 2.500V21.500M2.500 12H21.500M9 5.500L12 2.500L15 5.500M9 18.500L12 21.500L15 18.500M5.500 9L2.500 12L5.500 15M18.500 9L21.500 12L18.500 15"/>'],cut:['<path d="M8.6 15.6L16.4 3M15.4 15.6L7.6 3"/><circle cx="7" cy="18.4" r="3"/><circle cx="17" cy="18.4" r="3"/>'],join:['<path d="M2 12H9M15 12H22M9 8V16M15 8V16"/><path d="M11.4 12H12.6"/>'],
+const IC={heat:['<path d="M12 21C7.500 21 5 18 5 14.500 5 10.500 9 9 9.500 3 13 5 15 8 14.500 11 15.800 10.500 16.300 9.500 16.500 8.500 18.300 10.500 19 12.500 19 14.500 19 18 16.500 21 12 21Z"/>'],stair:['<path d="M3.5 20.5H8V15.500H12.500V10.500H17V5.500H20.500"/>'],mirror:['<path stroke-dasharray="2.500 2.500" d="M12 3V21"/><path d="M9 6V18L2.500 18ZM15 6V18L21.500 18Z"/>'],big:['<path d="M9.500 9.500L3.500 3.500M3.500 8V3.500H8M14.500 14.500L20.500 20.500M20.500 16V20.500H16M14.500 9.500L20.500 3.500M16 3.500H20.500V8M9.500 14.500L3.500 20.500M3.500 16V20.500H8"/>'],small:['<path d="M3.500 3.500L9.500 9.500M9.500 5V9.500H5M20.500 20.500L14.500 14.500M14.500 19V14.500H19M20.500 3.500L14.500 9.500M14.500 5V9.500H19M3.500 20.500L9.500 14.500M5 14.500H9.500V19"/>'],relay:['<path d="M2.500 12H21.500M6 12C10 12 9.500 5 14 5H21.500M6 12C10 12 9.500 19 14 19H21.500"/>'],bend:['<path d="M3.500 19L11 6L20.500 14"/><rect x="8.700" y="3.700" width="4.600" height="4.600" fill="#fff"/>',1],dim:['<path d="M3 5L9 3V19L3 21Z"/><path opacity=".55" d="M9 3L15 5V21L9 19"/><path opacity=".3" d="M15 5L21 3V19L15 21"/>'],num:['<path d="M9 3L6.500 21M17.500 3L15 21M4 8.500H20.500M3.500 15.500H20"/>'],only:['<circle cx="8.500" cy="14.500" r="6"/><path stroke-width="1.5" stroke-dasharray="2 2.200" d="M12 6.200A5 5 0 1 1 17.500 12.900"/><path d="M12.500 2.500L22 12"/>',1],note:['<path d="M4 4H20V14L14 20H4Z"/><path d="M20 14H14V20M8 9H16M8 13H11"/>'],bg:['<path d="M3 4H21V20H3ZM3 9.500H10V4M10 13V20M14 9.500H21M10 13H15"/>'],trace:['<path stroke-dasharray="2 3" d="M3 19C6 9 10 20 13 11S19 6 21 4"/><path d="M13 21L14 17.500L19.500 12L22 14.500L16.500 20Z"/>'],sel:['<path d="M7 3V19L11 15L14 21L16.5 19.8L13.6 14H19Z"/>'],pan:['<path d="M12 2.500V21.500M2.500 12H21.500M9 5.500L12 2.500L15 5.500M9 18.500L12 21.500L15 18.500M5.500 9L2.500 12L5.500 15M18.500 9L21.500 12L18.500 15"/>'],cut:['<path d="M8.6 15.6L16.4 3M15.4 15.6L7.6 3"/><circle cx="7" cy="18.4" r="3"/><circle cx="17" cy="18.4" r="3"/>'],join:['<path d="M2 12H9M15 12H22M9 8V16M15 8V16"/><path d="M11.4 12H12.6"/>'],
   del:['<path d="M4 6H20M9 6V3.5H15V6M6 6L7 21H17L18 6M10 10V17M14 10V17"/>'],undo:['<path d="M4 9H14A5.5 5.5 0 0 1 14 20H8M8 4.5L3.5 9L8 13.5"/>'],copy:['<path d="M8 8H20V21H8ZM16 8V3H4V16H8"/>'],back:['<path d="M20 12H5M11 5.5L4.5 12L11 18.5"/>'],ok:['<path d="M4 13L10 19L20 5"/>'],
   draw:['<path d="M4 20L5.5 15L16 4.5L19.5 8L9 18.5ZM14 6.5L17.5 10"/>'],same:['<path d="M3 19C6 11 9 21 12 14"/><path d="M12 13L18 5L21 7.5L15 15.5L11.5 16.5Z"/>'],syms:['<circle cx="7" cy="7" r="3.5"/><path d="M14 10L17.5 3.5L21 10ZM3.5 14H10.5V20.5H3.5ZM14 14L21 21M21 14L14 21"/>'],hole:['<path d="M3 5L20 3L21 19L5 21Z"/><circle cx="12" cy="12" r="4"/>'],
   route:['<circle cx="5" cy="19" r="2.6"/><circle cx="19" cy="5" r="2.6"/><path d="M7 17C15 17 6 9 17 6.5"/>'],fast:['<path d="M13.5 2.5L5 14H11L9.5 21.5L19 9.5H12.5Z"/>'],leg:['<circle cx="12" cy="4.5" r="2.6"/><circle cx="12" cy="19.5" r="2.6"/><path d="M12 7.5V16.5"/><path d="M4 9L4 4L8 4M20 15V20H16"/>'],
@@ -5272,7 +5380,7 @@ function sgOpen(m){ // from the counterflow card: solutions for this place
   setPanel(true);if(!$('sheet').classList.contains('open')&&!wide())tgl();buildList();sgPick(p,true);
 }
 function sgRender(l){
-  if(inOn()){l.innerHTML='<div class="note">The course check does not know buildings yet: its distances between controls are for the forest.</div>';return}
+  if(inOn()){heatCheck(l);return}
   if(!AN){l.innerHTML='<div class="note">Preparing the check…</div>';setTimeout(()=>{try{buildAN()}catch(e){console.error(e)}if(tab==='x')buildList()},40);return}
   rkCard(l);
   let C;try{C=sgCheck()}catch(e){console.error(e);l.textContent='The check failed: '+e.message;return}
@@ -10883,7 +10991,7 @@ async function gnAdd(R,a){
     const B=[1e18,1e18,-1e18,-1e18];for(const q of L){const b=flatOf(q).bb;B[0]=Math.min(B[0],b[0]);B[1]=Math.min(B[1],b[1]);B[2]=Math.max(B[2],b[2]);B[3]=Math.max(B[3],b[3])}fitPts([[B[0],flipSum-B[3]],[B[2],flipSum-B[1]]],300)
   }catch(e){console.error(e);toast('The objects could not be added: '+e.message,6000)}}
 $('nwNew').onclick=nwOpen;
-window.__in={size:crSize,again:badRoutes,get stL(){return stL},k:()=>[rp().pace,inF(),inTurn(),1000/rp().pace,settings.pace],get G(){return buildAN().ind},routes:inRoutes,look:p=>inAnalyse({pts:p}),jump:inJumpOf,via:inVia,len:(a,b)=>inLegLen(a,b),R:()=>routes};
+window.__in={size:crSize,get heat(){return heatIs&&heatC?{top:heatC.top,none:heatC.none,flow:[...heatC.flow.values()],url:heatC.url.length,v:heatV}:null},rep:k=>{const C=heatPick(courses[k]),q=o=>({all:o.all,m:o.m,back:o.back,stairs:o.stairs,t:o.t,legs:o.legs});return {f:q(C.f),r:q(C.r),none:C.none}},again:badRoutes,coGo,get stL(){return stL},k:()=>[rp().pace,inF(),inTurn(),1000/rp().pace,settings.pace],get G(){return buildAN().ind},routes:inRoutes,look:p=>inAnalyse({pts:p}),jump:inJumpOf,via:inVia,len:(a,b)=>inLegLen(a,b),R:()=>routes};
 window.__nw={open:nwOpen,scale:()=>mapScale,omap:nwOmap,ocd:nwOcd,utm:nwUtm,north:nwNorth,at:nwAt,zone:nwZone};
 window.__gen={get s(){return GN},get q(){return GQ},clip:gqClip,known:gqKnown,cover:gqCover,tiles:gqTiles,open:gnOpen,files:gnFiles,make:gnMake,add:()=>gnAdd(GN.res),ll:gnLL,osmQ:gnOsmQ};
 setMapTab(mtTab);
