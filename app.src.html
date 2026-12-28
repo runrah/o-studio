@@ -2332,8 +2332,8 @@ function costRaster(x0,y0,x1,y1,cs){
   return {x0,y0,nx,ny,cs,cpm,onPath:pspd};
 }
 const autoMargin=(a,b,k)=>inOn()?1e9:Math.max((mbOn()?600:skOn()?300:150)/k,(mbOn()?0.8:skOn()?0.75:0.5)*Math.hypot(a.x-b.x,a.y-b.y)); // how far around a leg is searched, in map units
-function autoCtx(a,b,free){
-  const A=buildAN(),k=A.k,L=Math.hypot(a.x-b.x,a.y-b.y)*k,mg=autoMargin(a,b,k),E=mapExt();
+function autoCtx(a,b,free,wide=1){
+  const A=buildAN(),k=A.k,L=Math.hypot(a.x-b.x,a.y-b.y)*k,mg=autoMargin(a,b,k)*wide,E=mapExt();
   let x0=Math.max(E.x0,Math.min(a.x,b.x)-mg),x1=Math.min(E.x1,Math.max(a.x,b.x)+mg),y0=Math.max(E.y0,Math.min(a.y,b.y)-mg),y1=Math.min(E.y1,Math.max(a.y,b.y)+mg);
   x0=Math.min(x0,a.x,b.x);x1=Math.max(x1,a.x,b.x);y0=Math.min(y0,a.y,b.y);y1=Math.max(y1,a.y,b.y);
   const areaM=(x1-x0)*(y1-y0)*k*k,gm=Math.max(5,Math.sqrt(areaM/150000)),gs=gm/k,cs=Math.min(mbOn()||skOn()?5:1e9,Math.max(2.5,gm/2))/k; // a track must be wider than a cell when the ground beside it is closed
@@ -2423,6 +2423,15 @@ async function autoSearch(R,g,tick){
   if(!(dist[T]<Infinity))return [];
   const out=[];for(let n=T;n>=0;n=prev[n])out.push(n);return out.reverse();
 }
+// can one get from node s as far as the edge of the part that is searched? When not, that end is shut in, and a wider search is no use
+async function autoOut(R,g,s,tick){
+  const {G,gx,gy,ex,gex,pos,NN,ec}=g,gs=R.gs,seen=new Uint8Array(NN),Q=[s];seen[s]=1;let it=0;const go=(v,c)=>{if(c<Infinity&&!seen[v]){seen[v]=1;Q.push(v)}};
+  while(Q.length){const u=Q.pop(),[x,y]=pos(u);if(++it%3000===0&&await tick())return null;
+    if(x<R.x0+1.5*gs||y<R.y0+1.5*gs||x>R.x0+R.nx*R.cs-2.5*gs||y>R.y0+R.ny*R.cs-2.5*gs)return true;
+    const l=u<G?gex.get(u):ex[u-G];if(l)for(let q=0;q<l.length;q+=2)go(l[q],l[q+1]);
+    if(u<G){const i=u%gx,j=(u-i)/gx;for(let d=0;d<16;d++){const ii=i+ADIRS[d][0],jj=j+ADIRS[d][1];if(ii<0||jj<0||ii>=gx||jj>=gy)continue;const v=jj*gx+ii;if(seen[v])continue;
+      let c=ec[u*16+d];if(c<0){c=segCost(R,x,y,x+ADIRS[d][0]*gs,y+ADIRS[d][1]*gs);ec[u*16+d]=c}go(v,c)}}}
+  return false}
 // straighten a grid route: replace runs of points by a straight line when that is not slower
 function autoSmooth(R,P){
   const n=P.length;if(n<3)return P;
@@ -2482,14 +2491,22 @@ async function autoForSets(a,b,S,progress){ // S: the speeds of the classes that
 }
 // First only the last CTL_NEAR metres to a control may touch something impassable. If that gives no route at all, the control stands closer to it: CTL_FREE.
 // A route that crosses something impassable is never handed out: better none.
-async function autoSearchLeg(a,b,progress){if(inOn())return inRoutes(a,b,progress);if(spOn()&&buildAN().sp)return spRoutes(a,b,progress);const L=await autoSearchFree(a,b,progress,CTL_NEAR);return L&&!L.length?autoSearchFree(a,b,progress,CTL_FREE):L}
-async function autoSearchFree(a,b,progress,free){
+async function autoSearchLeg(a,b,progress){if(inOn())return inRoutes(a,b,progress);if(spOn()&&buildAN().sp)return spRoutes(a,b,progress);
+  const E=mapExt(),k=AN_k(),mg=autoMargin(a,b,k),all=Math.max(Math.min(a.x,b.x)-E.x0,E.x1-Math.max(a.x,b.x),Math.min(a.y,b.y)-E.y0,E.y1-Math.max(a.y,b.y)),D=Math.hypot(a.x-b.x,a.y-b.y);
+  const len=P=>P.reduce((l,p,i)=>i?l+Math.hypot(p[0]-P[i-1][0],p[1]-P[i-1][1]):0,0);let best=[];
+  // The way round a lake can lie outside the part of the map that is searched: with no route, a part twice as wide is searched, as far as the whole map.
+  // The same once more when the best route is so long that a way outside the part (at least 2 x hypot(D/2,margin)) could well be shorter.
+  for(let w=1;;w*=2){
+    let L=await autoSearchFree(a,b,progress,CTL_NEAR,w);if(L&&!L.length&&!best.length)L=await autoSearchFree(a,b,progress,CTL_FREE,w);if(!L)return L;if(L.shut)return best;
+    const had=best.length;if(L.length&&(!had||L[0].time<best[0].time*.98))best=L;
+    if(mg*w>=all||had||best.length&&len(best[0].pts)<1.3*2*Math.hypot(D/2,mg*w))return best}}
+async function autoSearchFree(a,b,progress,free,wide){
   const t0=performance.now();let last=t0,stop=false;
   const tick=async()=>{const t=performance.now();if(t-last>40){last=t;const q=RP;RP=null;await new Promise(r=>setTimeout(r,0));RP=q;if(progress&&progress()===false)stop=true}return stop};
-  const R=autoCtx(a,b,free);await tick();const g=autoGraph(R,a,b);if(await tick())return null;
+  const R=autoCtx(a,b,free,wide);await tick();const g=autoGraph(R,a,b);if(await tick())return null;
   const rad=Math.max(25,Math.min(120,0.12*R.L))/R.k,slack=(settings.autoSlack||20)/100,found=[],tried=[];
   for(let round=0;round<7&&found.length<3;round++){
-    const path=await autoSearch(R,g,tick);if(path===null)return null;if(!path.length)break;
+    const path=await autoSearch(R,g,tick);if(path===null)return null;if(!path.length){if(!round)for(const n of [g.T,g.S]){const o=await autoOut(R,g,n,tick);if(o===null)return null;if(!o){found.shut=true;break}}break}
     const raw=path.map(n=>g.pos(n));let P=autoSmooth(R,raw),st=analyse({pts:P,net:0,free});
     if(st&&st.invalid){const s2=analyse({pts:raw,net:0,free});if(s2&&!s2.invalid){P=raw;st=s2}}
     if(!found.length){if(st&&!st.invalid)found.push({pts:P,time:st.time})}
@@ -3970,8 +3987,9 @@ function staleLegs(B){ // queues the legs whose search area meets one of the box
   if(!B.length)return 0;const k=AN_k(),no=new Set(noFinds()),n0=mapQ.size;
   for(const key of edLegs().keys()){const [x,y]=key.split('>'),a=controls[x],b=controls[y];if(!a||!b||x===y)continue;
     const R=routes.filter(r=>r.key===key),m=autoMargin(a,b,k);if(!R.some(r=>r.auto)&&(R.length||!no.has(noKey(a,b,key))))continue;
-    const x0=Math.min(a.x,b.x)-m,x1=Math.max(a.x,b.x)+m,y0=Math.min(a.y,b.y)-m,y1=Math.max(a.y,b.y)+m;
-    if(B.some(q=>q[0]<=x1&&q[2]>=x0&&q[1]<=y1&&q[3]>=y0)){edQueue.set(key,1);mapQ.add(key)}}
+    let x0=Math.min(a.x,b.x)-m,x1=Math.max(a.x,b.x)+m,y0=Math.min(a.y,b.y)-m,y1=Math.max(a.y,b.y)+m;
+    for(const r of R)if(r.auto)for(const [x,y] of r.pts){x0=Math.min(x0,x-m/2);x1=Math.max(x1,x+m/2);y0=Math.min(y0,y-m/2);y1=Math.max(y1,y+m/2)} // a long way round
+    if(!R.length||B.some(q=>q[0]<=x1&&q[2]>=x0&&q[1]<=y1&&q[3]>=y0)){edQueue.set(key,1);mapQ.add(key)}}
   return mapQ.size-n0}
 function mapStale(B,obj){ // the map changed inside these boxes. Returns the number of legs to search again. obj: a course symbol did, which Undo brings back itself
   mapGen++;if(!obj)mapCh=mapCh.concat(B);if(!edLive)return 0;refind=refind.concat(B);staleLegs(B);refindKeep();edWork();return mapQ.size}
@@ -3979,10 +3997,13 @@ function refindOff(){refindOn=false;mapCh=[];mapQ.clear();edQueue.clear();mapDon
 function refindLoad(state){let B=[];refindOn=true;if(!state)try{B=JSON.parse(localStorage.getItem('wcdviewer.refind.'+fileKey)||'[]')}catch(e){}
   B=Array.isArray(B)?B.filter(q=>Array.isArray(q)&&q.length===4&&q.every(isFinite)):[];if(B.length)mapStale(B);else refindKeep();badRoutes()}
 // Automatic routes that cross something impassable (found by an older version, or on another version of the map) are searched again.
-// Those that only do so close to a control are searched once per file: the control may stand right at the cliff
-function badRoutes(){if(!edLive)return;const k='wcdviewer.found.'+fileKey;let once=false;try{once=localStorage.getItem(k)!=='2';localStorage.setItem(k,'2')}catch(e){}
-  const L=edLegs();for(const r of routes)if(r.auto&&r.st&&(r.st.invalid||once&&r.st.tight)&&L.has(r.key)){edQueue.set(r.key,1);mapQ.add(r.key)}
-  if(mapQ.size){toast('Some found routes cross something impassable or follow a forbidden route. Finding new ones on '+plural(mapQ.size,'leg')+'…',6000);edWork()}}
+// Those that only do so close to a control are searched once per file: the control may stand right at the cliff.
+// Legs where an older version found no way at all are tried once more too.
+function badRoutes(){if(!edLive)return;const k='wcdviewer.found.'+fileKey;let once=false,again=false;try{const v=localStorage.getItem(k);once=v!=='2'&&v!=='3';again=v!=='3';localStorage.setItem(k,'3')}catch(e){}
+  const L=edLegs(),n=mapQ.size;if(again){const no=new Set(noFinds());if(no.size)for(const key of L.keys()){const [x,y]=key.split('>'),a=controls[x],b=controls[y];if(a&&b&&no.has(noKey(a,b,key))&&!routes.some(r=>r.key===key)){edQueue.set(key,1);mapQ.add(key)}}}
+  const none=mapQ.size-n;for(const r of routes)if(r.auto&&r.st&&(r.st.invalid||once&&r.st.tight)&&L.has(r.key)){edQueue.set(r.key,1);mapQ.add(r.key)}
+  if(mapQ.size&&mapQ.size===none){toast('Looking again for routes on '+plural(none,'leg')+' that had none…',6000);edWork()}
+  else if(mapQ.size){toast('Some found routes cross something impassable or follow a forbidden route. Finding new ones on '+plural(mapQ.size,'leg')+'…',6000);edWork()}}
 // ---- live routes: legs changed by an edit are searched again in the background ----
 async function edWork(){
   if(!edLive){edQueue.clear();mapQ.clear();refind=[];refindKeep();edRefresh();return}

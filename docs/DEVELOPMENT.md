@@ -327,6 +327,7 @@ The block "BACKGROUNDS TO DRAW FROM" in `app.src.html` (functions `bg…`) lays 
 - A path opens a barrier only where the path itself goes over it (`passes`, within `PASS_R`). A path beside a fence opens nothing. Forbidden areas and buildings stay closed on paths too. Crossing points from the course open 12 m, never buildings.
 - Barriers drawn in pieces with a slit under `BAR_GAP` are closed (`closeBars`).
 - A control may stand at a cliff or building: the search first allows only the last 2 m (`CTL_NEAR`), and 8 m (`CTL_FREE`) when that gives no route. A route that crosses something is never offered; a leg may have none.
+- Only a part of the map around the leg is searched (`autoMargin`). When that gives no route, the part is made twice as wide, up to the whole map (`autoSearchLeg`), because the way round a lake can be long. The same once when the best route is so long that a way outside the part could be shorter. When one end is shut in (`autoOut`), it stops at once.
 - `badRoutes` searches automatic routes again that cross something when a file is opened. Drawn routes are only marked "Not passable".
 - Boundary lines (708) block only with the setting for it.
 - Out-of-bounds routes (711, a line with crosses; block "OUT-OF-BOUNDS ROUTES", `shutBuild`) may be crossed straight over but not followed, as ISOM 2017-2 says. The crosses are single points, so the closed stretch is worked out: from each cross along its path to the next cross, also straight on over a junction (`SHUT_LINK`), and behind the last cross to the next junction, at most 100 m (`SHUT_END`, a choice, not in the specification). Crosses on no path are joined by straight lines up to 100 m; one alone there closes nothing. A line object 711 in the map counts as it is drawn.
@@ -399,6 +400,7 @@ CHROME=/path/to/chrome node t2.js /path/to/map.wcd name
 - `t45.js map [phone]` counterflow with a slower route choice from the start to control 1: the limit, the less likely ones, OK marks and Check. It needs a map with courses and makes its own routes.
 - `t46.js pc|phone` Measure in Map, Courses and Routes: the same length, area and buttons, undo, Done, and nothing moved.
 - `t47.js pc|phone` lines with crosses (711): found routes cross them but do not follow them; drawn, moved, undone, on every course, from an old file, in the map itself, sprint and mountain bike. Makes its own maps.
+- `t66.js pc|phone` a long way round a lake is found; a control that is shut in gets no route. Makes its own map.
 - `t49.js pc|phone [map.wcd]` bends: made, moved, removed, length, gaps, a control put in, moved controls, undo, `.omap`, and in a `.wcd` that is saved and opened again.
 - `t50.js map` short counterflow is left out, and suggestions are really used: the place must be gone and the count must be the promised one. It needs a map with courses.
 - `t60.js map pc|phone` the back of the map: names, descriptions, map flips, relays, which way up, and the print window (needs `pdftotext` and `pdfinfo`).
