@@ -10969,11 +10969,12 @@ async function gnMake(q){ // q = {name, scale}: for an area marked on the map
   const files=GN.extra.map(f=>{const n=f.name,l=n.toLowerCase();if(/\.json$/.test(l))return new File([f],'osm_'+n.replace(/^osm_/i,''));if((GN_IMG.test(l)||GN_WLD.test(l))&&!/ortho|orto|chm/.test(l))return new File([f],'ortho_'+n);return f});
   GN.busy='make';GN.f=0;GN.what='';GN.log=[];GN.err='';GN.stopped=false;gnSide();gnDraw();let lock=null;try{lock=await navigator.wakeLock.request('screen')}catch(e){}
   const say=t=>{GN.log.push(t);const e=$('gnLog');if(e){e.textContent=GN.log.join('\n');e.scrollTop=1e9}
+    if(/^Neural network \.\.\./.test(t.trim())){GN.what='Loading the neural network';gnProg()}
     if(/^Land cover|^Terrain \.\.\.|contours:|point symbols|water channels|^Wrote/.test(t.trim())){const w=/^Land/.test(t)?['Vegetation',.66]:/^Terrain/.test(t)?['Contours',.76]:/contours:/.test(t)?['Knolls and depressions',.88]:/point sym/.test(t)?['Paths and ditches',.94]:['Finishing',.97];GN.what=w[0];GN.f=Math.max(GN.f,w[1]);gnProg()}};
   try{
     const t0=Date.now(),r=await GN.g.make({name:nm,bounds:b,scale:q&&q.scale||+o.scale,interval:+o.interval,form_lines:o.form,index_contours:o.index,models:o.models&&!GN.noModels,net:o.net&&!GN.noModels,osm:has?'local':o.osm&&!gnInClaude()&&(!z||z===32)?'auto':'off',set:Object.entries(o.set).map(([k,v])=>k+'='+v)},files,GN.sym,
       {log:say,step:(k,f)=>{const s=GN_STEP[k];GN.what=s[0]+' '+Math.round(f*100)+' %';GN.f=Math.max(GN.f,s[1]+s[2]*f);gnProg()},osm:gnOsm});
-    const F=new File([r],nm+'_RouteLab.zip'),A=await mtAutoZip(F);GN.res={file:F,A,bytes:new Uint8Array(await F.arrayBuffer()),n:A.auto.objects.length,sec:Math.round((Date.now()-t0)/1000),box:b,osm:GN.log.some(x=>/^OpenStreetMap: \d/.test(x)),noOsm:GN.log.some(x=>/^OpenStreetMap: no data/.test(x))};
+    const F=new File([r],nm+'_RouteLab.zip'),A=await mtAutoZip(F);GN.res={file:F,A,bytes:new Uint8Array(await F.arrayBuffer()),n:A.auto.objects.length,sec:Math.round((Date.now()-t0)/1000),box:b,osm:GN.log.some(x=>/^OpenStreetMap: \d/.test(x)),noOsm:GN.log.some(x=>/^OpenStreetMap: no data/.test(x)),noNet:GN.log.some(x=>/neural network could not be started/.test(x))};
     if(!q&&!$('gen').classList.contains('on'))toast('The map is ready')
   }catch(e){if(!GN.stopped){console.error(e);GN.err='The map could not be made: '+e.message+(/memory|allocat/i.test(e.message)?' Choose a smaller area.':'')}GN.g.stop()}
   if(lock)lock.release().catch(()=>{});GN.busy='';gnSide();gnDraw()}
@@ -10982,6 +10983,7 @@ function gnDone(l){
   mtDiv(l,'').innerHTML='<h4>The map is ready</h4>';mtDiv(l,'note',plural(R.n,'object')+', made in '+(R.sec<90?R.sec+' seconds':Math.round(R.sec/60)+' minutes')+'. It is a draft to correct in the forest. Check in the Map tab lists the places it is least sure about.');
   if(R.osm)mtDiv(l,'note','Write "Map data © OpenStreetMap contributors" on the map when you share it.');
   if(R.noOsm)mtDiv(l,'note','OpenStreetMap could not be reached, so its roads and buildings are not on the map.');
+  if(R.noNet)mtDiv(l,'note','The neural network could not be used this time, so vegetation and paths are less exact. Try again on a better connection.');
   const add=(t,sub,fn,main)=>{const b=document.createElement('button');b.className=main?'btn':'btn sec';b.style.cssText='width:100%;margin-top:10px';b.textContent=t;b.onclick=fn;l.appendChild(b);if(sub)mtDiv(l,'note',sub)};
   add('Open the map',over&&(C=>C.n+C.c+C.d+C.se)(mtCnt())?'Your fieldwork from the open map comes along.':'',async()=>{$('gen').classList.remove('on');if(over&&mtDirty()){mtFlush();mtCarry={fw:mtOut()||FW,geo:mtGeo(),old:mtIsOld()}}if($('stage').classList.contains('on')){flushSave();exitLeg(false)}await mtOpenAuto(R.A);GN.map=null},true);
   if(M&&MD)add('Add to the open map','The new objects are put on top of '+mapName(fileName)+'. Undo takes them away again.',()=>gnAdd(R));

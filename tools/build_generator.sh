@@ -1,6 +1,6 @@
 #!/bin/sh
 # Builds dist/site/gen, the part of the website that makes maps from laser data. Run after `npm run build`.
-#   sh tools/build_generator.sh [--models]      --models takes AutOmap's trained models along
+# AutOmap's trained models are included.
 # AutOmap comes from its own repository, always in the version below, so that changes there cannot change RouteLab.
 # To move to a newer one: put its full commit id here, build, and run the tests in tests/generator.
 # To try AutOmap from a folder on this computer: AUTOMAP_DIR=../automap npm run generator
@@ -17,5 +17,5 @@ if [ -z "${AUTOMAP_DIR-}" ] && [ ! -f "$dir/.complete" ]; then
   git -C "$dir" checkout -q --detach FETCH_HEAD
   touch "$dir/.complete"
 fi
-PYODIDE_CACHE="$cache" sh "$dir/browser/build.sh" "$root/dist/site/gen" "$@"
+PYODIDE_CACHE="$cache" sh "$dir/browser/build.sh" "$root/dist/site/gen" --models
 node "$root/tools/licences_page.mjs" "$root/dist/site/gen/licences.txt" generator

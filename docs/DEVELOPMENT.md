@@ -99,7 +99,7 @@ Keys keep the app's old name, `wcdviewer`, so that saved work still opens.
 ## Maps from laser data
 
 - The code behind it is AutOmap, in [its own repository](https://github.com/runrah/automap): the Python program in `automap/`, and `run.mjs`, `laz.mjs`, `las.mjs`, `make.mjs` and `net.mjs` in `browser/`. RouteLab uses one fixed commit of it, named in `tools/build_generator.sh`. Change AutOmap there first, then put the new commit in that file, build, and run `tests/generator`. `AUTOMAP_DIR=<folder> npm run generator` tries a change before it is committed.
-- `npm run generator -- --models` takes the trained models along. The public website is built without them.
+- AutOmap's trained models are included, also on the public website. They are loaded when the first map is made: about 45 MB in all, 19 MB of it for the models. If the neural network cannot be loaded or run, the trained trees do its work, and the window says so when the map is ready. Test: `node tests/generator/net.mjs <file.laz>`.
 - The window is the block "MAPS FROM LASER DATA". It loads `gen/run.mjs` when it opens, so `index.html` alone, without `gen/` beside it, cannot make maps.
 - `laz.mjs` and `las.mjs` read the `.laz` pieces in several workers with laz-perf. `make.mjs` runs AutOmap in Python (Pyodide) in a worker. `net.mjs` runs the neural network with ONNX Runtime, on the graphics card if its answer matches the processor's on a test square.
 - `automap.pipeline.steps()` is a generator that asks for what differs: the point cloud layers, the network and OpenStreetMap. `generate()` answers on a computer, `automap/web.py` in the browser. The rest is the same code, so change maps there, not in the page.
