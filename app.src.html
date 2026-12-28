@@ -4075,9 +4075,17 @@ function refindLoad(state){let B=[];refindOn=true;if(!state)try{B=JSON.parse(loc
 // Automatic routes that cross something impassable (found by an older version, or on another version of the map) are searched again.
 // Those that only do so close to a control are searched once per file: the control may stand right at the cliff.
 // Legs where an older version found no way at all are tried once more too.
-function badRoutes(){if(!edLive)return;const k='wcdviewer.found.'+fileKey;let once=false,again=false;try{const v=localStorage.getItem(k);once=v!=='2'&&v!=='3';again=v!=='3';localStorage.setItem(k,'3')}catch(e){}
+// Indoor maps: when the search itself has become better (IN_VER), all found routes and the legs without one are searched again, once per file. With Live off nothing
+// runs by itself: then what was not found is forgotten, so that offerRoutes asks.
+const IN_VER='4';
+function badRoutes(){const k='wcdviewer.found.'+fileKey;let once=false,again=false,ind=false;try{const v=localStorage.getItem(k);ind=inOn()&&v!==null&&v!==IN_VER;if(!edLive){if(ind){localStorage.removeItem('wcdviewer.nofind.'+fileKey);localStorage.setItem(k,IN_VER)}return}
+    once=!/^[23]$/.test(v)&&v!==IN_VER;again=v!=='3'&&v!==IN_VER;localStorage.setItem(k,inOn()?IN_VER:'3')}catch(e){}
+  if(ind){const no=new Set(noFinds()),c=Object.values(controls)[0];if(no.size)for(const key of edLegs().keys()){const [x,y]=key.split('>'),a=controls[x],b=controls[y];if(a&&b&&no.has(noKey(a,b,key))&&!routes.some(r=>r.key===key)){edQueue.set(key,1);mapQ.add(key)}} // the empty legs first
+    const N=c?mapStale([[c.x,c.y,c.x,c.y]]):0; // indoors every leg meets any box, and the box is kept until all legs are done, also when the page is closed on the way
+    if(N){toast('RouteLab has become better at indoor routes. Finding them again on '+plural(N,'leg')+'…',7000);return}}
   const L=edLegs(),n=mapQ.size;if(again){const no=new Set(noFinds());if(no.size)for(const key of L.keys()){const [x,y]=key.split('>'),a=controls[x],b=controls[y];if(a&&b&&no.has(noKey(a,b,key))&&!routes.some(r=>r.key===key)){edQueue.set(key,1);mapQ.add(key)}}}
   const none=mapQ.size-n;for(const r of routes)if(r.auto&&r.st&&(r.st.invalid||once&&r.st.tight)&&L.has(r.key)){edQueue.set(r.key,1);mapQ.add(r.key)}
+  if(mapQ.size===n)return; // nothing new here: legs already waiting have their own reason
   if(mapQ.size&&mapQ.size===none){toast('Looking again for routes on '+plural(none,'leg')+' that had none…',6000);edWork()}
   else if(mapQ.size){toast('Some found routes cross something impassable or follow a forbidden route. Finding new ones on '+plural(mapQ.size,'leg')+'…',6000);edWork()}}
 // ---- live routes: legs changed by an edit are searched again in the background ----
@@ -10875,7 +10883,7 @@ async function gnAdd(R,a){
     const B=[1e18,1e18,-1e18,-1e18];for(const q of L){const b=flatOf(q).bb;B[0]=Math.min(B[0],b[0]);B[1]=Math.min(B[1],b[1]);B[2]=Math.max(B[2],b[2]);B[3]=Math.max(B[3],b[3])}fitPts([[B[0],flipSum-B[3]],[B[2],flipSum-B[1]]],300)
   }catch(e){console.error(e);toast('The objects could not be added: '+e.message,6000)}}
 $('nwNew').onclick=nwOpen;
-window.__in={size:crSize,get stL(){return stL},k:()=>[rp().pace,inF(),inTurn(),1000/rp().pace,settings.pace],get G(){return buildAN().ind},routes:inRoutes,look:p=>inAnalyse({pts:p}),jump:inJumpOf,via:inVia,len:(a,b)=>inLegLen(a,b),R:()=>routes};
+window.__in={size:crSize,again:badRoutes,get stL(){return stL},k:()=>[rp().pace,inF(),inTurn(),1000/rp().pace,settings.pace],get G(){return buildAN().ind},routes:inRoutes,look:p=>inAnalyse({pts:p}),jump:inJumpOf,via:inVia,len:(a,b)=>inLegLen(a,b),R:()=>routes};
 window.__nw={open:nwOpen,scale:()=>mapScale,omap:nwOmap,ocd:nwOcd,utm:nwUtm,north:nwNorth,at:nwAt,zone:nwZone};
 window.__gen={get s(){return GN},get q(){return GQ},clip:gqClip,known:gqKnown,cover:gqCover,tiles:gqTiles,open:gnOpen,files:gnFiles,make:gnMake,add:()=>gnAdd(GN.res),ll:gnLL,osmQ:gnOsmQ};
 setMapTab(mtTab);

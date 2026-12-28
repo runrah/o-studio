@@ -41,4 +41,8 @@ await p.keyboard.press('Escape');ok('Esc closes',!await info());
 if(!await p.evaluate(()=>!!document.querySelector('#inE')))await p.evaluate(()=>{const b=document.querySelector('#tglA');if(!b.classList.contains('on'))b.click();else [...document.querySelectorAll('#tabs button')].find(b=>b.textContent==='Analysis').click()});await p.waitForTimeout(400);
 await p.evaluate(()=>document.querySelector('#inE').click());await p.waitForTimeout(300);ok('the button in Analysis opens it',!!await info()&&(!phone||await p.evaluate(()=>getComputedStyle(document.querySelector('#mbar')).display!=='none')));
 await p.evaluate(()=>__mt.setMode('c'));await p.waitForTimeout(300);ok('closed in another tab',!await info());
+// saved by a RouteLab whose search was not as good yet: a leg noted as impossible is searched again by itself, once
+const old=()=>p.evaluate(()=>{const k=Object.keys(localStorage).find(k=>k.startsWith('wcdviewer.found.'))||'wcdviewer.found.'+Object.keys(localStorage).find(k=>k.startsWith('wcdviewer.routes.')).slice(17),f=k.slice(16),c=__wcdTest.ctls(),q=__wcdTest.seqs()[0][1],a=c[q[0]],b=c[q[1]];
+  localStorage.setItem(k,'3');localStorage.setItem('wcdviewer.nofind.'+f,JSON.stringify([[q[0]+'>'+q[1],a.x,a.y,b.x,b.y].join()]));const R=__in.R();R.splice(0,R.length);__in.again();return k});
+const fk=await old();await p.waitForTimeout(300);await idle();await p.waitForTimeout(300);const up=await p.evaluate(k=>[localStorage.getItem(k),__in.R().filter(r=>r.auto).length,localStorage.getItem(k.replace('found','nofind'))],fk);ok('a leg that an older version gave up is found by itself',up[0]==='4'&&up[1]>0&&!/>/.test(up[2]||''),up);
 ok('no errors',!p.errs.length,p.errs);await p.done();process.exit(bad?1:0)})()
