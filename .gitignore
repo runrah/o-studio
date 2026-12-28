@@ -45,13 +45,7 @@ shots/
 !site/icon-512.png
 # the still picture of the film on the About page: an invented place, see tools/film/
 !site/about/film.jpg
-# AutOmap: its symbols (no map), its icon, its requirements, and the generator's list of compiled parts
-!automap/automap/data/isom2017-2_1?000.ocd
-!automap/automap/data/logo.png
-!automap/requirements.txt
-!tools/native.txt
-# AutOmap's trained models stay out until it is decided whether they may be public
-automap/automap/data/models/
+# AutOmap and its trained models are in their own repository
 *.joblib
 *.onnx
 *.pt

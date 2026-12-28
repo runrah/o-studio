@@ -33,7 +33,7 @@ This writes `dist/index.html`, the whole app in one file, which opens in a brows
 npm run generator
 ```
 
-adds `dist/site/gen/`, the part that makes maps from laser data. It needs Python 3 and downloads Pyodide (about 300 MB unpacked) the first time. Without it RouteLab works, but cannot make maps.
+adds `dist/site/gen/`, the part that makes maps from laser data. It needs Git and Python 3, and downloads AutOmap from [its own repository](https://github.com/runrah/automap) and Pyodide (about 300 MB unpacked) the first time. Without it RouteLab works, but cannot make maps.
 
 ## What is where
 
@@ -45,9 +45,7 @@ adds `dist/site/gen/`, the part that makes maps from laser data. It needs Python
 | `icon.svg` | The logo |
 | `site/` | Files only the website needs: icons and the web app manifest |
 | `.github/workflows/website.yml` | Puts the website online |
-| `automap/` | AutOmap: makes a draft map from laser data, also as a program of its own on a computer |
-| `generator/` | Runs AutOmap in the browser |
-| `tools/pack_generator.py`, `tools/build_generator.sh` | Put AutOmap, Python and the libraries together for the website |
+| `tools/build_generator.sh` | Fetches a fixed version of [AutOmap](https://github.com/runrah/automap), which makes draft maps from laser data, and builds it for the website |
 | `site/about/`, `tools/film/` | The film on the About page, and the scripts that make it. The place in it is invented |
 | `docs/WEBSITE.md` | How the website goes online, also for your own copy |
 | `docs/DEVELOPMENT.md` | How the app works inside, and the file formats |
@@ -66,6 +64,6 @@ GNU Affero General Public License, version 3 or later: see [LICENSE](LICENSE). Y
 
 This licence follows from `ocad2geojson`, which reads the OCAD maps and is under the AGPL itself.
 
-The website lists all packages in RouteLab and their licences in `licences.html`, and those of the map generator in `gen/licences.html`, with the complete texts in `licences.txt` beside each (see also [third-party/generator.md](third-party/generator.md)). Control descriptions follow the [International Specification for Control Descriptions 2024](https://orienteering.sport/iof/rules/control-descriptions/), © International Orienteering Federation, licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The names are partly shortened. The drawings of the symbols come from [Purple Pen](https://purplepen.golde.org/), © Peter Golde, under the BSD licence in [third-party/purple-pen.md](third-party/purple-pen.md), through the npm package `svg-control-descriptions`.
+The website lists all packages in RouteLab and their licences in `licences.html`, and those of the map generator in `gen/licences.html`, with the complete texts in `licences.txt` beside each. Control descriptions follow the [International Specification for Control Descriptions 2024](https://orienteering.sport/iof/rules/control-descriptions/), © International Orienteering Federation, licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The names are partly shortened. The drawings of the symbols come from [Purple Pen](https://purplepen.golde.org/), © Peter Golde, under the BSD licence in [third-party/purple-pen.md](third-party/purple-pen.md), through the npm package `svg-control-descriptions`.
 
 The IOF map symbol sets (ISOM 2017-2, ISSprOM 2019-2, ISMTBOM 2022, ISSkiOM 2019) are made from the symbol sets of [OpenOrienteering Mapper](https://www.openorienteering.org/apps/mapper/), under the GNU General Public License, version 3 or later, with changes: see [third-party/mapper-symbols.md](third-party/mapper-symbols.md).

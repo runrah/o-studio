@@ -78,7 +78,7 @@ Keys keep the app's old name, `wcdviewer`, so that saved work still opens.
 
 - "New map" on the front page and in File opens the window `#nw` (`nwOpen`, block "A NEW, EMPTY MAP"). `nwOmap` writes an `.omap` text with a whole IOF set and no objects, and `openAny` opens it like any other file.
 - A map without objects has no extent, so its size stands in the notes of the file ("RouteLab map area: 3000 x 2000 m", `NW_NOTE`). `readOmap` reads it into `MD.area`; the Map tab draws it as a dashed frame. Such a map opens in the Map tab as long as it has no controls.
-- With coordinates the map gets UTM and magnetic north up: `nwUtm`, `nwDecl` (World Magnetic Model 2025, the same numbers as `automap/automap/north.py`; replace both in 2030). `nwZone` keeps Denmark and south-west Norway in zone 32.
+- With coordinates the map gets UTM and magnetic north up: `nwUtm`, `nwDecl` (World Magnetic Model 2025, the same numbers as `automap/north.py` in AutOmap; replace both in 2030). `nwZone` keeps Denmark and south-west Norway in zone 32.
 - `nwName` gives every new map a name of its own, because fieldwork, scans and versions are found by name.
 - `nwOcd` writes such a map, or any `.omap` with an IOF set, as `.ocd`: an empty OCAD 12 file (`nwBlank`), then the usual `mtOcdOut` with the whole set (`iofAll`). It swaps the globals of the open map while it works and puts them back. Texts and courses are left out.
 - A picture can be laid on an empty map by a known distance (`mtLineUp`, sheet -1).
@@ -98,15 +98,17 @@ Keys keep the app's old name, `wcdviewer`, so that saved work still opens.
 
 ## Maps from laser data
 
-- The window is the block "MAPS FROM LASER DATA". It loads `gen/run.mjs` (from `generator/`) when it opens, so `index.html` alone, without `gen/` beside it, cannot make maps.
+- The code behind it is AutOmap, in [its own repository](https://github.com/runrah/automap): the Python program in `automap/`, and `run.mjs`, `laz.mjs`, `las.mjs`, `make.mjs` and `net.mjs` in `browser/`. RouteLab uses one fixed commit of it, named in `tools/build_generator.sh`. Change AutOmap there first, then put the new commit in that file, build, and run `tests/generator`. `AUTOMAP_DIR=<folder> npm run generator` tries a change before it is committed.
+- `npm run generator -- --models` takes the trained models along. The public website is built without them.
+- The window is the block "MAPS FROM LASER DATA". It loads `gen/run.mjs` when it opens, so `index.html` alone, without `gen/` beside it, cannot make maps.
 - `laz.mjs` and `las.mjs` read the `.laz` pieces in several workers with laz-perf. `make.mjs` runs AutOmap in Python (Pyodide) in a worker. `net.mjs` runs the neural network with ONNX Runtime, on the graphics card if its answer matches the processor's on a test square.
 - `automap.pipeline.steps()` is a generator that asks for what differs: the point cloud layers, the network and OpenStreetMap. `generate()` answers on a computer, `automap/web.py` in the browser. The rest is the same code, so change maps there, not in the page.
 - Results may differ a little from the computer because the network's weights are stored at half size. Checked on one tile: the same objects.
-- Everything in `gen/` is a plain file, because some hosts do not serve packed ones. `tools/native.txt` lists the compiled parts of the libraries that are taken. If AutOmap starts to use another part, add it there.
+- Everything in `gen/` is a plain file, because some hosts do not serve packed ones. `browser/native.txt` in AutOmap lists the compiled parts of the libraries that are taken. If AutOmap starts to use another part, add it there.
 - At most 1.5 km² at a time (`GN_MAX`), because of memory. The area is rounded out to whole metres.
 - A marked area on the open map: the Map tool `gen` (functions `gq…`, state `GQ`). The box is in map units, so it follows the turned map. AutOmap makes 40 m more on each side, and at least 200 x 200 m, because it needs the ground around a place. The result is cut to the box (`gqClip`), objects the map already shows are left out (`gqKnown`: same symbol, three quarters of it in the same place), and the rest is added in one step of Undo. It runs while the map is edited, and belongs to the map that was open when it started.
 - A selection box drawn just before Generate is pressed is used as the area.
-- Symbols: generated maps use RouteLab's own ISOM 2017-2 set. `node tools/make_automap_symbols.mjs` writes it to `automap/automap/data/` in two sizes (1:15 000, and 150 % for 1:10 000 and larger). Run it again when the set in `iofdata` changes. The numbers AutOmap draws with are in `fot.py`, `terrain.py` and `vegetation.py`; for another symbol set (`--symbols`), `export.FALLBACKS` has the alternatives, and the type of symbol must fit.
+- Symbols: generated maps use RouteLab's own ISOM 2017-2 set. `node tools/make_automap_symbols.mjs <folder of the AutOmap repository>` writes it there, to `automap/data/`, in two sizes (1:15 000, and 150 % for 1:10 000 and larger). Run it again when the set in `iofdata` changes. The numbers AutOmap draws with are in `fot.py`, `terrain.py` and `vegetation.py`; for another symbol set (`--symbols`), `export.FALLBACKS` has the alternatives, and the type of symbol must fit.
 - Maps generated before 27 December 2026 have another set, where some numbers mean something else. Fieldwork that moves from such a map to a new one gets the new numbers (`MT_OLD`, `mtReNo`).
 - Colours of RouteLab's own sets are shown with the same CMYK formula as those of an .ocd (`ink` in `readOmap`). Other .omap files keep Mapper's screen colours.
 - `node tests/generator/symbols.mjs <file.laz> [older generated map]` compares a generated map with a new one.

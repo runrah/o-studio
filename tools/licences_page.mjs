@@ -71,11 +71,11 @@ export function licencesPage(txt, generator) {
   let html
   if (generator) {
     const at = parts[0].indexOf('\n\nPyodide:\n\n')
-    if (at < 0) throw new Error('third-party/generator.md no longer has a part "Pyodide:"')
+    if (at < 0) throw new Error('browser/licences.md of AutOmap no longer has a part "Pyodide:"')
     const groups = new Map(), version = {}
     const add = (k, name, text) => groups.set(k, [...(groups.get(k) || []), [name, text]])
     for (const p of [parts[0].slice(at + 2), ...parts.slice(1)]) {
-      if (p.endsWith('Full text in third-party/generator.md.')) continue // it is here already, under its own heading
+      if (p.endsWith('Full text in browser/licences.md.')) continue // it is here already, under its own heading
       const cut = p.indexOf('\n'), head = p.slice(0, cut), text = p.slice(cut).trim(), m = /^(\S+) (\S+) \((?:licenses\/)?(.*)\)$/.exec(head)
       if (m) add(m[1], m[3], text), version[m[1]] = 'version ' + m[2]
       else add(head.replace(/:$/, ''), 'Licence', text)
@@ -84,7 +84,7 @@ export function licencesPage(txt, generator) {
       const [what, by, lic] = GEN[k] || ['', '', 'see the text']
       return row(k.replace('_', '-'), what, [by, lic, version[k]].filter(Boolean).join(' · '), t.length > 1 ? t.map(([n, x]) => inner(n, x)).join('') : pre(t[0][1]))
     })
-    html = page('Licences of the map generator', `<p>This part of RouteLab makes maps from laser data. It contains AutOmap, which is part of RouteLab, and the free software below.</p>\n<p><a href="../licences.html">Licences of the rest of RouteLab</a></p>\n${whole}`,
+    html = page('Licences of the map generator', `<p>This part of RouteLab makes maps from laser data. It contains <a href="https://github.com/runrah/automap" target="_blank" rel="noopener">AutOmap</a>, under the same licence as RouteLab, and the free software below.</p>\n<p><a href="../licences.html">Licences of the rest of RouteLab</a></p>\n${whole}`,
       rows.join('') + row('Versions and source code', '', 'Where each part comes from', pre(parts[0].slice(0, at))))
   } else {
     const [own, ...rest] = parts, agpl = rest.pop()
