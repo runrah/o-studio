@@ -336,7 +336,7 @@ body:has(#mbar.on) #toast{bottom:auto;top:calc(10px + env(safe-area-inset-top));
     <div id="top"><div id="trow"><svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="#0f3d33"/><g fill="none" stroke="#5fae8d" stroke-width="3.6"><path d="M36 -5C62 -6 72 14 68 34S50 66 28 62 -6 42 -1 22 16 -4 36 -5Z"/><path d="M36 8C51 7 59 18 56 32S42 51 28 49 7 38 11 23 23 9 36 8Z"/></g><g fill="none"><path d="M8 72C8 52 30 58 28 45 27 38 30 34 33 30 40 20 52 26 54 14 55 8 60 4 70 4" stroke="#0f3d33" stroke-width="13"/><path d="M8 72C8 52 30 58 28 45 27 38 30 34 33 30 40 20 52 26 54 14 55 8 60 4 70 4" stroke="#ff6a13" stroke-width="6.5"/></g><circle cx="33" cy="29" r="10" fill="#0f3d33" stroke="#fff" stroke-width="6"/></svg><div id="title"></div><button class="tb" id="saveb" data-ic="save" title="Save (Ctrl+S)" aria-label="Save"></button></div><button id="fsst" style="display:none"></button><button class="tb p1" id="menu" data-ic="menu" aria-expanded="false"><span>Menu</span></button><div id="menub" role="menubar"></div></div>
     <div id="mtabs" role="tablist"><button id="tbM" role="tab" style="display:none">Map</button><button id="tbC" role="tab">Courses</button><button id="tbR" role="tab">Routes</button></div>
     <div id="mtools"></div>
-    <div id="bar"><div class="tg" id="cogrp"><h5>Course</h5><div class="tgg"><button class="tb p1 w" id="crsb" data-ic="list"><span>Choose courses</span></button><button class="tb p1 w" id="eOnly" data-ic="only" aria-pressed="false" title="Hide the controls that are not on the course (O)" aria-label="Hide the controls that are not on the course"><span>Hide rest</span></button><button class="tb" id="dimb" data-ic="dim" aria-pressed="false" title="Dim the map (D)" aria-label="Dim the map"><span>Dim map</span></button><button class="tb p1" id="msb" data-ic="meas" aria-pressed="false" title="Measure length and area (M)" aria-label="Measure length and area"><span>Measure</span></button><button class="tb p1" id="legc" data-ic="leg" title="Leg by leg (L)"><span>Legs</span></button><button class="tb p1 on" id="rtc" data-ic="route" title="Show routes (R)"><span>Routes</span></button><button class="tb p1" id="tglA" data-ic="chart" title="Analyse (A)"><span>Analyse</span></button><button class="tb" id="symb" data-ic="eye" aria-label="Show or hide symbols"><span>Show</span></button></div></div></div>
+    <div id="bar"><div class="tg" id="cogrp"><h5>Course</h5><div class="tgg"><button class="tb p1 w" id="crsb" data-ic="list"><span>Choose courses</span></button><button class="tb p1 w" id="eOnly" data-ic="only" aria-pressed="false" title="Hide the controls that are not on the course (O)" aria-label="Hide the controls that are not on the course"><span>Hide rest</span></button><button class="tb" id="dimb" data-ic="dim" aria-pressed="false" title="Dim the map (D)" aria-label="Dim the map"><span>Dim map</span></button><button class="tb p1" id="msb" data-ic="meas" aria-pressed="false" title="Measure length and area (M)" aria-label="Measure length and area"><span>Measure</span></button><button class="tb p1" id="stb" data-ic="stair" aria-pressed="false" style="display:none" title="Link stairs between floors" aria-label="Link stairs between floors"><span>Stairs</span></button><button class="tb p1" id="legc" data-ic="leg" title="Leg by leg (L)"><span>Legs</span></button><button class="tb p1 on" id="rtc" data-ic="route" title="Show routes (R)"><span>Routes</span></button><button class="tb p1" id="tglA" data-ic="chart" title="Analyse (A)"><span>Analyse</span></button><button class="tb" id="symb" data-ic="eye" aria-label="Show or hide symbols"><span>Show</span></button></div></div></div>
     <div id="etools"><span id="eHint" class="hint"></span></div>
     <div id="atools"><div class="tg"><h5>Draw a route</h5><div class="tgg"><button class="tb p1" id="aNew" data-ic="plus"><span>Route</span></button><button class="tb p1" id="aUndo" data-ic="undo"><span>Undo</span></button><button class="tb p1" id="aDone" data-ic="ok"><span>Done</span></button><button class="tb" id="aSet" data-ic="gear"><span>Settings</span></button></div></div><span class="lbl hint" id="alabel"></span><button class="chip" id="aSave" style="display:none">Save / Load</button></div>
   </div>
@@ -418,7 +418,7 @@ function openPick(){const i=document.createElement('input');i.type='file';i.mult
 // a tool that is also a button in the left column, and one that only has a key
 const mTile=(id,t,key,tg)=>{const b=$(id);return [t,key,()=>b.click(),!!b&&!b.disabled,tg?b.classList.contains('on'):undefined,b&&b.querySelector('svg')]},mKey=(t,key,k,can)=>[t,key,()=>document.body.dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true})),can];
 // what the Tools menu has in both Courses and Routes
-const both=()=>[mTile('crsb','Choose courses…','C'),mTile('legc','Leg by leg','L',1),mTile('tglA','Analyse','A',1),mTile('msb','Measure','M',1),mKey('Find fastest routes','T','t',!!legView),0,mKey('Previous leg','←','ArrowLeft',!!legView),mKey('Next leg','→','ArrowRight',!!legView),mKey('First leg','Home','Home',!!legView),mKey('Last leg','End','End',!!legView),mKey('Previous course','↑','ArrowUp',!!legView),mKey('Next course','↓','ArrowDown',!!legView)];
+const both=()=>[mTile('crsb','Choose courses…','C'),mTile('legc','Leg by leg','L',1),mTile('tglA','Analyse','A',1),mTile('msb','Measure','M',1),...(inOn()&&!edOn?[mTile('stb','Link stairs between floors','',1)]:[]),mKey('Find fastest routes','T','t',!!legView),0,mKey('Previous leg','←','ArrowLeft',!!legView),mKey('Next leg','→','ArrowRight',!!legView),mKey('First leg','Home','Home',!!legView),mKey('Last leg','End','End',!!legView),mKey('Previous course','↑','ArrowUp',!!legView),mKey('Next course','↓','ArrowDown',!!legView)];
 const MENUS={
   File:()=>[['Open…','Ctrl+O',openPick],['Recent maps','',goHome],0,['Save…','Ctrl+S',()=>$('saveb').click()],['Rename…','',renameOpen,!!fileKey],['Versions and sharing…','',openFiles],...(fsWeb()?[['Keep maps in a folder…','',()=>fsRoot&&fileKey?openFiles():fsAsk(),true,fsRoot?true:undefined]]:[]),['Routes file…','',openSaveLoad],0,
     ['Print layouts…','',()=>{setMode('c');openLayouts()},courses.some(c=>c.seq.length>1)],['Print courses…','',()=>{setMode('c');prDialog()}],['Print a field sheet…','',()=>{setMode('m');mtPanelOpen('p')},!!MD],0,['Add a background to draw from…','',()=>{if(mode!=='m')setMode('m');bgPick()},!!MD],['Open a newer map…','',()=>{setMode('m');mtNewer()},!!MD],['New map…','',()=>{bgWait=null;nwOpen()}],['Make a map from laser data…','',gnOpen]],
@@ -828,7 +828,7 @@ async function load(file,state){
     if(!ocad&&lastErr&&/OCAD file version/.test(lastErr.message)&&/\.ocd$/i.test(file.name))throw new Error('this map is from OCAD '+((/\((\d+)\)/.exec(lastErr.message)||[])[1]||'9 or older')+'. RouteLab reads OCAD 10 and newer: save it as a newer version in OCAD first');
     if(!ocad)throw new Error('No map found inside this file'+(lastErr?' ('+lastErr.message+')':''));
     if(!omap)symOld=ocadIsOld(ocad);
-    refindOff();ocadFile=ocad;AN=null;DEM=null;anOn=false;routes=[];curRoute=-1;legView=null;rot=0;heights={};MOD=null;modOn=false;okMarks=[];modSel=null;okShow=false;showR=true;rtReset();
+    refindOff();ocadFile=ocad;AN=null;DEM=null;anOn=false;routes=[];curRoute=-1;legView=null;rot=0;heights={};MOD=null;modOn=false;okMarks=[];stL=[];modSel=null;okShow=false;showR=true;rtReset();
     fileName=file.name;fileKey=file.name+'|'+file.size;
     try{mapScale=Number(ocad.getCrs().scale)||10000}catch(e){mapScale=10000}
     await iofReady;const md=omap?mdOmap(ocad.md):mdOcad(ocad);mtOpen(md);const svg=ocad.svg||mdSvg(ocad,md);ocad.svg=null;
@@ -1212,7 +1212,7 @@ function drawOv(){
   if(mode==='m'){if(mapTab.draw)mapTab.draw(g,px);return} // courses, their symbols, comments and routes belong to the other two tabs
   drawMarks(gc,px);
   drawCourses(gc,px);
-  if(!sgOnMap()){if(mode==='r'&&inOn())inDraw(g,px);drawRoutes(g,px);drawGhost(g,px);drawProfMark(g,px);drawModlob(g,px)}
+  if(msOn&&stOn)inDraw(g,px);else if(!sgOnMap()){if(mode==='r'&&inOn())inDraw(g,px);drawRoutes(g,px);drawGhost(g,px);drawProfMark(g,px);drawModlob(g,px)}
   ldDraw(g,px);sgDraw(g,px);
   edDraw(g,px);ctDraw(g,px);nDraw(g,px);if(msOn)msPaint();
   if(show.text){
@@ -2617,7 +2617,7 @@ let rtHist=[],rtFut=[],rtLast=null,rtMode='r',rtCo='',rtDue=false;
 function rtSnap(){
   const cur=routes[curRoute],pool=new Map(rtLast?rtLast.r.map(q=>[q,q]):[]),R=routes.filter(r=>r.pts.length>1||r===cur);
   return {r:R.map(r=>{const q=JSON.stringify([r.pts.map(p=>p[2]?[p[0],p[1],1]:[p[0],p[1]]),Number(r.net)||0,r.from||'',r.to||'',!!r.use]);return pool.get(q)||q}),m:R.map(r=>[!!r.auto,r.chk||'']),
-    cur:R.indexOf(cur),ed:!!cur&&editR===cur,stub:cur&&cur.pts.length<=(cur.from?1:0)?R.indexOf(cur):-1,x:JSON.stringify([heights,classes,okMarks])}}
+    cur:R.indexOf(cur),ed:!!cur&&editR===cur,stub:cur&&cur.pts.length<=(cur.from?1:0)?R.indexOf(cur):-1,x:JSON.stringify([heights,classes,okMarks,stL])}}
 const rtSame=(a,b)=>{const f=q=>q.r.filter((_,i)=>i!==q.stub),A=f(a),B=f(b);return a.x===b.x&&A.length===B.length&&A.every((q,i)=>q===B[i])};
 function rtNote(){if(!rtDue){rtDue=true;queueMicrotask(()=>{rtDue=false;rtTake()})}}
 function rtTake(){
@@ -2633,10 +2633,10 @@ function rtSwap(key){
     q.cur=keep.indexOf(q.cur);q.stub=keep.indexOf(q.stub);if(q.cur<0)q.ed=false;q.r=keep.map(i=>q.r[i]).concat(N.map(i=>now.r[i]));q.m=keep.map(i=>q.m[i]).concat(N.map(i=>now.m[i]))}}
 function rtUndo(re){
   if(dragV||autoBusy)return false;rtTake();const from=re?rtFut:rtHist,to=re?rtHist:rtFut,d=from.pop();if(!d)return false;to.push(rtLast);
-  const old=new Map(),[h,c,o]=JSON.parse(d.x),cls=JSON.stringify(c)!==JSON.stringify(classes);L=routes.filter(r=>r.pts.length>1||r===routes[curRoute]);rtLast.r.forEach((q,i)=>old.set(q,L[i]));
+  const old=new Map(),[h,c,o,l]=JSON.parse(d.x),cls=JSON.stringify(c)!==JSON.stringify(classes);L=routes.filter(r=>r.pts.length>1||r===routes[curRoute]);rtLast.r.forEach((q,i)=>old.set(q,L[i]));
   routes=d.r.map((q,i)=>{let r=old.get(q);old.delete(q);if(!r){const [pts,net,a,b,use]=JSON.parse(q);r={pts,net,from:a,to:b,use,st:null}}[r.auto,r.chk]=d.m[i];return r});
   heights=h;classes=c;okMarks=o;curRoute=d.cur;editR=d.ed?routes[d.cur]:null;rtLast=d;
-  regroup();if(cls)recompute();else recomputeSoon();if(MOD)findModlob();updateLabel();buildList();drawOv();return true}
+  regroup();if(JSON.stringify(l)!==JSON.stringify(stL)){const B=stBoxes(l.concat(stL));stL=l;stSel=null;stFresh(B)}if(cls)recompute();else recomputeSoon();if(MOD)findModlob();updateLabel();buildList();drawOv();return true}
 // Undo (or redo) the last change in the open tab
 function undoAny(re){
   if(dragC)return;
@@ -2948,7 +2948,7 @@ const MB_NOTE='<div class="rkw" role="note"><b>⚠ MTBO routes (beta): do not tr
 const SK_NOTE='<div class="rkw" role="note"><b>⚠ Ski routes (beta): do not trust the routes and times</b>RouteLab follows the ski tracks, but how fast each kind of track is, and how slow the snow beside it is, are guesses. Nothing is measured on ski orienteering yet, so a route shown as fastest may not be the fastest. One-way arrows and tracks that you must stay on are not taken into account.</div>';
 const rkHtml=()=>{const q=RK[runKind()];return skOn()?SK_NOTE:q===RK.issprom?SP_NOTE:q&&q[3]?MB_NOTE:q===RK.isinom?'<div class="rkw" role="note"><b>⚠ Indoor (beta): do not trust the routes and times</b>Nothing here is measured. How much corners, narrow places and stairs slow a runner are guesses, so a route shown as fastest may not be the fastest. Check that every door and staircase can really be used.</div>':q?'<div class="rkw" role="note"><b>⚠ Do not trust the routes and times here</b>This is '+q[1]+'. RouteLab only knows running in the forest so far, not '+q[2]+', so both the routes and the times can be wrong. '+q[0]+' routes are not made yet.</div>':''};
 const rkCard=l=>{const h=rkHtml();if(h)l.insertAdjacentHTML('beforeend',h)};
-function rkPill(){const q=RK[runKind()],e=$('rkp');e.textContent=q?'⚠ '+q[0]+(q===RK.issprom?' (beta): check the routes':q===RK.isinom?' (beta): routes and times may be wrong':' routes cannot be trusted yet'):'';e.style.background=q===RK.issprom?'#8a5200':'';e.classList.toggle('on',!!q&&mode==='r'&&courses.length+routes.length>0)}
+function rkPill(){$('stb').style.display=inOn()&&mode==='r'?'':'none';const q=RK[runKind()],e=$('rkp');e.textContent=q?'⚠ '+q[0]+(q===RK.issprom?' (beta): check the routes':q===RK.isinom?' (beta): routes and times may be wrong':' routes cannot be trusted yet'):'';e.style.background=q===RK.issprom?'#8a5200':'';e.classList.toggle('on',!!q&&mode==='r'&&courses.length+routes.length>0)}
 function clsLabel(){if(skOn()){const q=skRun(settings.runCls,settings.level);return 'Speeds are for skiing in the elite classes only. '+(courses.some(clsRun)?'Times follow the class of each course: women\'s classes as '+clsName('D21')+', all others as '+clsName('H21')+'. Without a class: ':'Times are for ')+clsName(q.c)+', '+lvName(q.lv)+'. All speeds are guesses so far. The running speeds in Settings are not used on ski maps.'}if(mbOn()){const q=mbSet();return 'Speeds are for riding (MTBO, beta) and only for elite riders. '+(courses.some(clsRun)?'Courses with a class for women use W21, for men M21. Without one: ':'')+'Times are for '+clsName(q.cls)+', '+lvName(q.lv)+' (estimates; change in Settings).'}return (inOn()?'':spOn()?'Sprint (beta): speeds on each surface and the time for a corner come from the leg times of one sprint race. Stairs, water, obstacles and low walls are guesses. ':'Speeds and rules are for running in the forest. ')+(mapHard!==1&&!spOn()?'Forest hardness '+mapHard.toFixed(2)+' for this map. ':'')+(courses.some(clsRun)?'Times follow the class of each course (see Classes). Without one: ':'')+(settings.runCls&&settings.level!=='custom'?'Times are for '+clsName(settings.runCls)+', '+(settings.level==='top'?'top level':'middle of the field')+' (from GPS tracks of four'+(inOn()||spOn()?' forest':'')+' races in 2026; change in Settings).':'Times use your own pace ('+fmtT(settings.pace)+' /km on road).')}
 function fitRoute(r){
   if(r.pts.length<2)return;
@@ -3093,10 +3093,10 @@ function inBuild(A){
   inLinks(G);return G}
 const inFree=(G,x,y,r,cp)=>{ // the free cell nearest to (x,y), within r metres
   const I=Math.floor((x-G.x0)/G.u),J=Math.floor((y-G.y0)/G.u),s=Math.ceil(r/G.cs);let b=-1,bd=1e9;for(let i=I-s;i<=I+s;i++)for(let j=J-s;j<=J+s;j++){if(i<0||j<0||i>=G.nx||j>=G.ny)continue;const q=j*G.nx+i;if(G.blk[q]||cp&&G.comp[q]!==cp)continue;const d=Math.hypot(i-I,j-J);if(d<bd&&d<=s){bd=d;b=q}}return b};
-// Which stairs belong together. First the lines drawn by hand (1299). Then by the letter beside them (1221) and by their place: floors are drawn alike,
+// Which stairs belong together. First what was linked by hand with the Stairs tool (stL), then the lines drawn on the map (1299). Then by the letter beside them (1221) and by their place: floors are drawn alike,
 // so the way from a staircase to itself one floor up is the same for every staircase of the two floors.
 function inLinks(G){
-  const S=[];
+  const S=G.ends=[];G.links=[];G.badLinks=0;
   for(const s of G.stairs){let x=s.x,y=s.y;if(s.P){x=(s.bb[0]+s.bb[2])/2;y=(s.bb[1]+s.bb[3])/2;
       let q=G.cell(x,y);if(q<0||G.blk[q]||!inRings(x,y,s.P)){let bd=1e18;q=-1;const u=G.u;for(let a=s.bb[0]+u/2;a<s.bb[2];a+=u)for(let b=s.bb[1]+u/2;b<s.bb[3];b+=u){const c=G.cell(a,b);if(c<0||G.blk[c]||!inRings(a,b,s.P))continue;const d=Math.hypot(a-x,b-y);if(d<bd){bd=d;q=c}}if(q>=0)[x,y]=G.at(q)}}
     let q=G.cell(x,y);if(q<0||G.blk[q])q=inFree(G,x,y,1.5);const t={s,x,y,q,comp:q>=0?G.comp[q]:0,area:s.P?(s.bb[2]-s.bb[0])*(s.bb[3]-s.bb[1])*G.k*G.k:0,t:'',b:s.b};
@@ -3105,22 +3105,35 @@ function inLinks(G){
   const L=G.links,put=(a,b,own)=>{a.used=b.used=true;L.push({a,b,own,f:Math.max(a.f,b.f)})}; // a: on the lower floor
   const near=(p,want)=>{let b=null,bd=2.5/G.k;for(const s of S){if(s.used||want!==undefined&&s.up!==want)continue;const B=s.s.bb,d=B?Math.hypot(Math.max(B[0]-p[0],0,p[0]-B[2]),Math.max(B[1]-p[1],0,p[1]-B[3])):Math.hypot(s.x-p[0],s.y-p[1]);if(d<bd-(b?1e-6:0)){bd=d;b=s}}return b};
   const raw=p=>{const q=inFree(G,p[0],p[1],1.5);return q<0?null:{x:p[0],y:p[1],q,comp:G.comp[q],f:1,b:0,s:{r:1/G.k}}};
-  for(const [p,q] of G.drawn){let a=near(p,true),b=a&&near(q,false);if(!a||!b){const c=near(q,true),d=c&&near(p,false);if(c&&d){a=c;b=d}else{a=near(p)||raw(p);b=near(q)||raw(q);if(a&&b&&(a.up===false||b.up===true))[a,b]=[b,a]}}if(a&&b&&a!==b)put(a,b,true);else G.badLinks=(G.badLinks||0)+1}
+  const mine=p=>{if(p[2]<0)return raw(p);let b=null,bd=2.5/G.k;for(const s of S){if(s.used||s.up!==!!p[2])continue;const d=Math.hypot(s.x-p[0],s.y-p[1]);if(d<bd){bd=d;b=s}}return b};
+  for(const l of stL){if(l.off){const s=mine(l.off);if(s&&S.includes(s))s.used=s.cut=true;continue}let a=mine(l.a),b=mine(l.b);if(!a||!b||a===b){G.badLinks++;continue}if(a.up!==b.up&&(a.up===false||b.up===true))[a,b]=[b,a];put(a,b,true);L[L.length-1].mine=true}
+  for(const s of S)if(s.used)s.kept=true;const had=p=>S.some(s=>s.kept&&inIn(G,s,p[0],p[1]));
+  for(const [p,q] of G.drawn){if(had(p)||had(q))continue;let a=near(p,true),b=a&&near(q,false);if(!a||!b){const c=near(q,true),d=c&&near(p,false);if(c&&d){a=c;b=d}else{a=near(p)||raw(p);b=near(q)||raw(q);if(a&&b&&(a.up===false||b.up===true))[a,b]=[b,a]}}if(a&&b&&a!==b)put(a,b,true);else G.badLinks=(G.badLinks||0)+1}
   const free=S.filter(s=>!s.used&&s.comp),C=[],tol=1.5/G.k;
   for(const a of free)if(a.up)for(const b of free)if(!b.up&&a.comp!==b.comp&&!(a.t&&b.t&&a.t!==b.t)&&(!a.area||!b.area||a.area/b.area<3&&b.area/a.area<3))C.push({a,b,dx:b.x-a.x,dy:b.y-a.y,l:!!a.t&&a.t===b.t});
   for(const c of C)c.n=C.filter(d=>d!==c&&d.a!==c.a&&d.b!==c.b&&Math.hypot(d.dx-c.dx,d.dy-c.dy)<tol).length+L.filter(l=>Math.hypot(l.b.x-l.a.x-c.dx,l.b.y-l.a.y-c.dy)<tol).length; // the lines drawn by hand tell the way between two floors too
   const one=C.length===1;for(let live=C.filter(c=>c.l||c.n||one);live.length;live=live.filter(c=>!c.a.used&&!c.b.used)){
     const cnt=new Map();for(const c of live)for(const e of [c.a,c.b])cnt.set(e,(cnt.get(e)||0)+1);const sc=c=>(cnt.get(c.a)===1||cnt.get(c.b)===1?1e4:0)+(c.l?50:0)+c.n*10-Math.hypot(c.dx,c.dy)*G.k*.01;
     const b=live.reduce((p,c)=>sc(c)>sc(p)?c:p);put(b.a,b.b,false)}
+  // the only staircase between two floors has no other to compare with: linked when nothing else fits either end, the two floors have no other link and they lie straight above or beside each other
+  {const rest=C.filter(c=>!c.a.used&&!c.b.used),fits=c=>Math.min(Math.abs(c.dx),Math.abs(c.dy))<tol&&!L.some(l=>l.a.comp===c.a.comp&&l.b.comp===c.b.comp||l.a.comp===c.b.comp&&l.b.comp===c.a.comp);
+    for(const c of rest)if(fits(c)&&!rest.some(d=>d!==c&&(d.a===c.a||d.b===c.b)))put(c.a,c.b,false)}
   G.loose=S.filter(s=>!s.used)}
 const inIn=(G,s,x,y)=>{const B=s.s.bb;return Math.hypot(s.x-x,s.y-y)*G.k<.3||(B?x>=B[0]&&x<=B[2]&&y>=B[1]&&y<=B[3]&&inRings(x,y,s.s.P):Math.hypot(s.x-x,s.y-y)<=s.s.r)};
 // a piece of a route from one end of a staircase to the other end on the next floor: {l, up}, else null
 function inJump(G,p,q){for(const l of G.links){if(inIn(G,l.a,p[0],p[1])&&inIn(G,l.b,q[0],q[1]))return {l,up:true};if(inIn(G,l.b,p[0],p[1])&&inIn(G,l.a,q[0],q[1]))return {l,up:false}}return null}
 const inJumpOf=(p,q)=>AN&&AN.ind?inJump(AN.ind,p,q):null;
 const inWrong=(G,q,dx,dy,l)=>{const w=G.way&&G.way[q];return w?Math.cos((w-1)*Math.PI/4)*dx+Math.sin((w-1)*Math.PI/4)*dy<-.3*l:false};
+// What is in the way at (x,y) for someone who runs in direction dx, dy: a number of IN_WHY, 0 = nothing. A line that only touches the rim of a closed cell (IN_RIM of
+// its width) with a free cell beside it, is not stopped: so a step past the corner of a wall is no wall. Walls are cells that share a side, and the rims together
+// leave more of a cell than there is between two samples of inAnalyse, so a line through a wall is still seen.
+const IN_RIM=.18;
+function inBar(G,x,y,dx,dy,l){
+  const at=(x,y)=>{const c=G.cell(x,y);return c<0?4:G.blk[c]||(inWrong(G,c,dx,dy,l)?5:0)},w=at(x,y),e=IN_RIM*G.u;if(!w||G.pull)return w;
+  return at(x-e,y)&&at(x+e,y)&&at(x,y-e)&&at(x,y+e)?w:0}
 // seconds to run straight from a to b without the turns, Infinity when something is in the way
 function inSeg(G,v0,a,b,hug){
-  const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy);if(!l)return 0;if(G.pull&&spHit(G,a,b))return Infinity;const n=Math.max(1,Math.ceil(l/G.u*2)),S=hug?G.hug:G.slow;let t=0;
+  const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy);if(!l)return 0;if(G.pull&&spHit(G,a,b))return Infinity;const n=Math.max(1,Math.ceil(l/G.u*(G.pull?2:3))),S=hug?G.hug:G.slow;let t=0;
   for(let i=0;i<n;i++){const q=G.cell(a[0]+dx*(i+.5)/n,a[1]+dy*(i+.5)/n);if(q<0||G.blk[q]||inWrong(G,q,dx,dy,l))return Infinity;t+=S[q]}
   t*=l*G.k/n/v0;G.cg.each(Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[0],b[0]),Math.max(a[1],b[1]),(id,x1,y1,x2,y2,s)=>{if(segInt(a[0],a[1],b[0],b[1],x1,y1,x2,y2)!==null)t+=s/10});return t}
 // the corners of a line, small wobbles left out: [[place in P, degrees]...]
@@ -3141,11 +3154,12 @@ function inAnalyse(R){
     const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy);if(!l)continue;const n=Math.max(1,Math.ceil(l*k/.25)),len=l*k/n,cr=[];
     G.cg.each(Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[0],b[0]),Math.max(a[1],b[1]),(id,x1,y1,x2,y2,s)=>{const t=segInt(a[0],a[1],b[0],b[1],x1,y1,x2,y2);if(t!==null)cr.push([t,s/10])});cr.sort((p,q)=>p[0]-q[0]);
     for(let q=0;q<n;q++){let cl='iopen',sl=1,bad=0,bx=0,by=0;
-      for(const f of [.25,.75]){const x=a[0]+dx*(q+f)/n,y=a[1]+dy*(q+f)/n,c=G.cell(x,y),w=c<0?4:G.blk[c]||(inWrong(G,c,dx,dy,l)?5:0);if(w){bad=w;bx=x;by=y}else if(G.slow[c]>=sl){sl=G.slow[c];const t=G.ter[c]&&IN_T[G.ter[c]];cl=t&&t[0]<=IN_W[G.wid[c]][1]?t[1]:IN_W[G.wid[c]][2]}}
+      for(const f of [.25,.75]){const x=a[0]+dx*(q+f)/n,y=a[1]+dy*(q+f)/n,c=G.cell(x,y),w=inBar(G,x,y,dx,dy,l);if(w){bad=w;bx=x;by=y}else if(!G.blk[c]&&G.slow[c]>=sl){sl=G.slow[c];const t=G.ter[c]&&IN_T[G.ter[c]];cl=t&&t[0]<=IN_W[G.wid[c]][1]?t[1]:IN_W[G.wid[c]][2]}}
       if(bad){bar(bx,by,bad);if(bad<5)cl='blocked'}
       const s=len*sl/v0;samples.push({len,cls:cl,pos:cum,x:a[0]+dx*(q+.5)/n,y:a[1]+dy*(q+.5)/n,dx:dx/n,dy:dy/n});cum+=len;T+=s;tFlat+=s;while(cr.length&&cr[0][0]<=(q+1)/n){const c=cr.shift()[1];T+=c;tDoor+=c;doors++}step()}}
   const by={};for(const s of samples)by[s.cls]=(by[s.cls]||0)+s.len;
   return {ind:true,prof,dem:null,dirOK:true,up:0,down:0,tSide:0,tClimb:0,dist:cum,by,samples,ticks:[],bars,nC:0,nF:0,V:0,climb:0,desc:0,time:T,tFlat,streams:0,streamPen:0,effort:cum,invalid:bars.length>0,tight:false,stairs,turns,tTurn,tDoor,doors,tStair}}
+const inSlack=()=>settings.inSlack||50; // % slower than the fastest a route may be: legs are a few seconds long, so the other way round is often much slower
 const IN_DIR=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]];
 function inHeap(){const F=[],V=[];return {get n(){return V.length},push(v,f){let i=V.length;F.push(f);V.push(v);while(i){const p=(i-1)>>1;if(F[p]<=f)break;F[i]=F[p];V[i]=V[p];i=p}F[i]=f;V[i]=v},
   pop(){const r=V[0],f=F.pop(),v=V.pop(),n=V.length;if(n){let i=0;for(;;){let c=2*i+1;if(c>=n)break;if(c+1<n&&F[c+1]<F[c])c++;if(F[c]>=f)break;F[i]=F[c];V[i]=V[c];i=c}F[i]=f;V[i]=v}return r}}}
@@ -3165,7 +3179,7 @@ async function inFind(G,a,b,m,tick){
   const pen=new Float32Array(N).fill(1);
   // seconds for one step in direction d, or -1
   const cost=(n,d)=>{const i=n%gx,j=(n-i)/gx,[ex,ey]=IN_DIR[d],I=i+ex,J=j+ey;if(I<0||J<0||I>=gx||J>=gy)return -1;const l=ex&&ey?Math.SQRT2:1;let c=cell(n),s=hug[c]/2,x=0;const st=ey*nx+ex;
-    for(let q=1;q<=m;q++){c+=st;if(blk[c]||G.way&&G.way[c]&&inWrong(G,c,ex,ey,l))return -1;s+=q===m?hug[c]/2:hug[c];x+=pass[c]}return s/m*l*m*G.cs/v0+x};
+    for(let q=1;q<=m;q++){if(l>1&&!G.pull&&blk[c+ex]&&blk[c+ey*nx])return -1;c+=st;if(blk[c]||G.way&&G.way[c]&&inWrong(G,c,ex,ey,l))return -1;s+=q===m?hug[c]/2:hug[c];x+=pass[c]}return s/m*l*m*G.cs/v0+x};
   // time left to b from everywhere, turns not counted: never too long, so the search with headings can lean on it
   const h=new Float32Array(N).fill(Infinity),Q=inHeap();h[t0]=0;Q.push(t0,0);let it=0;const done=new Uint8Array(N);
   while(Q.n){const n=Q.pop();if(done[n])continue;done[n]=1;if(++it%20000===0&&await tick())return null;
@@ -3183,11 +3197,11 @@ async function inFind(G,a,b,m,tick){
   const line=L=>{const S=[[[a.x,a.y]]];L.forEach((n,i)=>{const o=i&&(jump.get(L[i-1])||[]).find(o=>o.n===n),far=i&&Math.max(Math.abs(n%gx-L[i-1]%gx),Math.abs(Math.floor(n/gx)-Math.floor(L[i-1]/gx)))>1;
       if(o&&far){const up=o.n===node(o.l.b.x,o.l.b.y,o.l.b.comp,2),p=up?o.l.a:o.l.b,q=up?o.l.b:o.l.a;S[S.length-1].push([p.x,p.y]);S.push([[q.x,q.y]]);o.l.seen=true}else if(!(i===0&&Math.hypot(pos(n)[0]-a.x,pos(n)[1]-a.y)*G.k<.3))S[S.length-1].push(pos(n))});
     S[S.length-1].push([b.x,b.y]);return S.flatMap(tidy)};
-  let dry=0;const found=[],slackT=1+(settings.autoSlack||20)/100,rad=(G.rad||2)/G.k;
-  for(let r=0;r<8&&found.length<3;r++){for(const l of G.links)l.seen=false;const L=await search();if(L===null)return null;if(!L.length)break;let P=line(L);if(G.pull){const m=P.reduce((d,q,i)=>i?d+Math.hypot(q[0]-P[i-1][0],q[1]-P[i-1][1])*G.k:0,0),b=Math.min(...found.map(f=>f.time*v0));if(m<=b*slackT+5)for(let n=0;n<4;n++)P=tidy(spDense(P,Math.max(1,m/120)/G.k).reverse())} // from both ends in turn
+  let dry=0,inc=.35;const found=[],ind=!G.pull,slackT=1+(ind?inSlack():settings.autoSlack||20)/100,rad=(G.rad||2)/G.k,far=t=>ind&&t>Math.min(...found.map(f=>f.time))*1.2+1?.3:.2; // far: a slow way must differ more
+  for(let r=0;r<(ind?14:8)&&found.length<3;r++){for(const l of G.links)l.seen=false;const L=await search();if(L===null)return null;if(!L.length)break;let P=line(L);if(G.pull){const m=P.reduce((d,q,i)=>i?d+Math.hypot(q[0]-P[i-1][0],q[1]-P[i-1][1])*G.k:0,0),b=Math.min(...found.map(f=>f.time*v0));if(m<=b*slackT+5)for(let n=0;n<4;n++)P=tidy(spDense(P,Math.max(1,m/120)/G.k).reverse())} // from both ends in turn
     const st=(G.an||inAnalyse)({pts:P});
-    if(st&&!st.invalid&&(!found.length||st.time<=Math.min(...found.map(f=>f.time))*slackT+1&&inApart(G,P,found.map(f=>f.pts),rad)>=.2&&!(G.same&&found.some(f=>G.same(P,f.pts))))){found.push({pts:P,time:st.time});dry=0}else if(found.length&&++dry>=(G.dry||99))break;
-    for(const l of G.links)if(l.seen)l.pen*=1.5;const s=Math.ceil((G.rad?G.rad*.8:1.5)/G.cs/m),hit=new Set();for(const n of L){const i=n%gx,j=(n-i)/gx;for(let x=Math.max(0,i-s);x<=Math.min(gx-1,i+s);x++)for(let y=Math.max(0,j-s);y<=Math.min(gy-1,j+s);y++)hit.add(y*gx+x)}for(const n of hit)pen[n]+=.35}
+    if(st&&!st.invalid&&(!found.length||st.time<=Math.min(...found.map(f=>f.time))*slackT+1&&inApart(G,P,found.map(f=>f.pts),rad)>=far(st.time)&&!(G.same&&found.some(f=>G.same(P,f.pts))))){found.push({pts:P,time:st.time});dry=0;inc=.35}else{if(found.length&&++dry>=(G.dry||99))break;if(ind)inc=Math.min(1.5,inc*1.5)} // the same way again: push harder
+    for(const l of G.links)if(l.seen)l.pen*=ind?1+inc*1.5:1.5;const s=Math.ceil((G.rad?G.rad*.8:1.5)/G.cs/m),hit=new Set();for(const n of L){const i=n%gx,j=(n-i)/gx;for(let x=Math.max(0,i-s);x<=Math.min(gx-1,i+s);x++)for(let y=Math.max(0,j-s);y<=Math.min(gy-1,j+s);y++)hit.add(y*gx+x)}for(const n of hit)pen[n]+=inc}
   return found.sort((p,q)=>p.time-q.time)}
 // share of route P that lies more than rad from the routes in F
 function inApart(G,P,F,rad){let tot=0,far=0;const S=F.map(f=>f.slice(1).map((q,i)=>[f[i],q]).filter(s=>!inJump(G,s[0],s[1]))).flat();
@@ -3202,11 +3216,41 @@ function inLegLen(a,b){const G=AN?AN.ind:inOn()&&MD&&buildAN().ind,D=(p,q)=>Math
   for(;;){let i=-1;for(let j=0;j<E.length;j++)if(!sh.has(j)&&d[j]<Infinity&&(i<0||d[j]<d[i]))i=j;if(i<0)break;sh.add(i);if(E[i].comp===cb)best=Math.min(best,d[i]+D(E[i],b));for(let j=0;j<E.length;j++)d[j]=Math.min(d[j],j===(i^1)?d[i]:E[j].comp===E[i].comp?d[i]+D(E[i],E[j]):Infinity)}
   return best<Infinity?best:D(a,b)}
 // the dashed lines between the stairs that RouteLab put together by itself (those drawn by hand are on the map already)
-function inDraw(g,px){const G=AN&&AN.ind;if(!G)return;for(const l of G.links)if(!l.own)el('line',{x1:l.a.x,y1:flipSum-l.a.y,x2:l.b.x,y2:flipSum-l.b.y,stroke:'#e08a2e','stroke-width':1.6*px,'stroke-dasharray':7*px+' '+5*px,opacity:.75},g);
+function inDraw(g,px){const G=AN&&AN.ind;if(!G)return;const on=msOn&&stOn,sl=on&&stSel&&G.links.find(l=>stIs(l.a)||stIs(l.b));for(const l of G.links)if(!l.own||l.mine||on)el('line',{x1:l.a.x,y1:flipSum-l.a.y,x2:l.b.x,y2:flipSum-l.b.y,class:'stl',stroke:l===sl?'#0067c0':on?'#b35c00':'#e08a2e','stroke-width':(l===sl?3.5:on?2.6:1.6)*px,'stroke-dasharray':7*px+' '+5*px,opacity:on?1:.75},g);
+  if(on){for(const l of G.links)for(const s of [l.a,l.b])el('circle',{cx:s.x,cy:flipSum-s.y,r:6*px,fill:l===sl?'#0067c0':l.mine?'#1b7f4b':'#e08a2e',stroke:'#fff','stroke-width':1.6*px,class:'ste'},g);for(const s of G.ends)if(s.cut)el('circle',{cx:s.x,cy:flipSum-s.y,r:6*px,fill:'#8a8f98',stroke:'#fff','stroke-width':1.6*px,class:'stc'},g);if(stSel)el('circle',{cx:stSel[0],cy:flipSum-stSel[1],r:12*px,fill:'none',stroke:'#0067c0','stroke-width':3.5*px,class:'sts'},g)}
   for(const s of G.loose){el('circle',{cx:s.x,cy:flipSum-s.y,r:7*px,fill:'#fff',stroke:'#b3261e','stroke-width':1.6*px},g);const t=el('text',{x:s.x,y:flipSum-s.y+4*px,'text-anchor':'middle','font-size':11*px,'font-weight':'700',fill:'#b3261e','font-family':'Arial,sans-serif',...upr(s.x,flipSum-s.y+0)},g);t.textContent='?'}}
 function inCard(l){const G=AN&&AN.ind;if(!G)return;const n=G.links.length,own=G.links.filter(q=>q.own).length,u=G.loose.length,d=document.createElement('div');d.className='rc';d.id='inC';
   d.innerHTML='<div class="rh"><span>Stairs between floors</span><span class="bd'+(u?' bad':'')+'">'+plural(n,'staircase')+'</span></div><div class="note" style="padding:0">'+(n?(own?own+' linked by you. ':'')+(n-own?(n-own)+' linked by RouteLab from '+(G.letters.length?'their letters and place':'their place')+': check the dashed lines. ':''):'')
-    +(u?'<b>'+plural(u,'staircase')+' without a partner</b> (marked ? on the map): routes do not use '+(u===1?'it':'them')+'. ':'')+'To link stairs yourself, open the Map tab, choose the symbol 1299 Stairs link, and draw a line from the stairs up to the same stairs down on the next floor.</div>';l.appendChild(d)}
+    +(u?'<b>'+plural(u,'staircase')+' without a partner</b> (marked ? on the map): routes do not use '+(u===1?'it':'them')+'. ':'')+'Is a link wrong or missing? You can change, add and remove links yourself.</div><div class="rb"><button class="chip" id="inE">Change links</button></div>';l.appendChild(d);d.querySelector('#inE').onclick=()=>stSet(true)}
+// ---- the Stairs tool: links between floors made, moved and removed by hand ----
+// stL: {a, b} is a link, {off} a staircase that RouteLab may not link by itself. An end is [x, y, 1 stairs up, 0 stairs down, -1 a place without a stairs symbol].
+// Kept with the routes of the map. The tool lies on the measuring tool (msOn): taps come here, and nothing else on the map is touched
+let stL=[],stOn=false,stSel=null;
+const stEnd=s=>[Math.round(s.x),Math.round(s.y),s.up===undefined?-1:s.up?1:0],stEq=(p,q)=>p[2]===q[2]&&Math.hypot(p[0]-q[0],p[1]-q[1])<.5/AN_k(),stIs=s=>!!stSel&&stEq(stEnd(s),stSel);
+const stClean=L=>{const e=p=>Array.isArray(p)&&p.length===3&&p.every(v=>typeof v==='number'&&isFinite(v));return (Array.isArray(L)?L:[]).filter(l=>l&&(e(l.off)||e(l.a)&&e(l.b))).map(l=>l.off?{off:l.off}:{a:l.a,b:l.b})};
+const stBoxes=L=>L.flatMap(l=>l.off?[l.off]:[l.a,l.b]).map(p=>[p[0],p[1],p[0],p[1]]);
+const stLinkOf=p=>AN.ind.links.find(l=>stEq(stEnd(l.a),p)||stEq(stEnd(l.b),p));
+function stFresh(B){if(!AN||!AN.ind)return;inLinks(AN.ind);if(mapStale(B)&&!stOn)toast('Finding routes again with the new links…',3000)} // the found routes follow in the background, drawn ones get new numbers
+function stDo(fn){const was=stL.slice();fn();stSel=null;stFresh(stBoxes(was.concat(stL)));recompute();autosave();msBar();buildList();drawOv();setTimeout(()=>msOn&&msBar(),0)}
+const stWithout=(...P)=>stL.filter(l=>!P.some(p=>l.off?stEq(l.off,p):stEq(l.a,p)||stEq(l.b,p)));
+function stLink(p,q){stDo(()=>{stL=stWithout(p,q).concat([{a:p,b:q}])});toast('Linked',2000)}
+function stCut(p){const l=stLinkOf(p);if(!l)return;const E=[stEnd(l.a),stEnd(l.b)];stDo(()=>{stL=stWithout(...E).concat(E.filter(e=>e[2]>=0).map(off=>({off})))})}
+function stSet(v){if(!v){msSet(false);return}if(mode!=='r'||!inOn())return;
+  const go=()=>{if(!wide()&&$('sheet').classList.contains('open'))tgl();msSet(true,true);drawOv()};if(AN){go();return}
+  $('msg').textContent='Preparing analysis…';$('msg').classList.add('on');setTimeout(()=>{try{buildAN()}catch(e){console.error(e)}$('msg').classList.remove('on');$('msg').textContent='Reading map…';if(AN&&AN.ind)go()},30)}
+function stBar(add){const G=AN.ind,l=stSel&&stLinkOf(stSel),u=G.loose.length,T=wide()?'Click':'Tap',t=T.toLowerCase();
+  if(l)add('Remove link',()=>stCut(stSel));if(stSel)add('Cancel',()=>{stSel=null;msBar();drawOv()});else if(rtHist.length&&JSON.stringify(JSON.parse(rtHist[rtHist.length-1].x)[3])!==JSON.stringify(stL))add('Undo',()=>{undoAny();msBar()}) /* only its own steps, not the routes found before */;
+  if(!stSel&&stL.length)add('Back to automatic links',()=>stDo(()=>{stL=[]}));add('Done',()=>msSet(false),true);
+  $('mInfo').textContent=l?'To move the link, '+t+' the right stairs on the other floor.':stSel?'Now '+t+' the same stairs on the other floor.'+(stSel[2]<0?' The first place counts as the lower floor.':''):T+' stairs to link them or to change their link.'+(u?' '+plural(u,'staircase')+' without a link (?).':'')}
+function stTap(e){const G=AN&&AN.ind;if(!G)return;const p=msAt(e),px=view.w/W,D=s=>Math.hypot(s.x-p.x,s.y-p.y);let b=null,bd=(e.pointerType==='mouse'?14:20)*px;
+  const E=G.ends.concat(G.links.flatMap(l=>[l.a,l.b]).filter(s=>s.up===undefined));for(const s of E)if(D(s)<bd){bd=D(s);b=s}if(!b)b=E.find(s=>inIn(G,s,p.x,p.y));let q=b&&stEnd(b);
+  if(!q&&!stSel){const l=G.links.find(l=>segDist(p.x,p.y,l.a.x,l.a.y,l.b.x,l.b.y)<(e.pointerType==='mouse'?6:12)*px);if(l)q=stEnd(l.a)} // the dashed line itself
+  if(!q){const c=inFree(G,p.x,p.y,1);if(c<0){toast('That is not a place where one can run',2500);return}const [x,y]=G.at(c);q=[Math.round(x),Math.round(y),-1]}
+  if(!stSel)stSel=q;else if(stEq(q,stSel))stSel=null;
+  else{const comp=v=>{const s=E.find(s=>stEq(stEnd(s),v)),c=s?s.q:inFree(G,v[0],v[1],1.5);return c>=0?G.comp[c]:0};
+    if((q[2]<0||stSel[2]<0)&&comp(q)===comp(stSel)){toast('Both places are on the same floor. '+(wide()?'Click':'Tap')+' one on another floor.',3500);return}stLink(stSel,q);return}
+  msBar();drawOv()}
+$('stb').onclick=()=>msOn&&stOn?msSet(false):stSet(true);
 
 // ================= SPRINT ROUTES (beta) =================
 // Maps drawn with ISSprOM (or the older ISSOM). A raster of the whole map (SP_CS) says where one can run and on what; the search is the one for
@@ -3417,7 +3461,7 @@ function openSettings(){
    +'<div class="fr"><span>Cut corners off a path up to (m) and still count it as path</span><input id="s_gap" type="number" step="5" value="'+settings.gap+'"></div>'
    +'<div class="fr"><span>…if staying within (m) of the path</span><input id="s_gapt" type="number" step="1" value="'+settings.gapTol+'"></div>'
    +'<div class="fr"><span>Drift into better terrain beside the line (m)</span><input id="s_drift" type="number" step="1" value="'+settings.drift+'"></div>'
-   +'<div class="fr"><span>Find routes: show other choices up to (% slower than the fastest)</span><input id="s_slack" type="number" step="5" value="'+(settings.autoSlack||20)+'"></div>'
+   +'<div class="fr"><span>Find routes: show other choices up to (% slower than the fastest)</span><input id="s_slack" type="number" step="5" value="'+(inOn()?inSlack():settings.autoSlack||20)+'"></div>'
    +'<div class="fr"><span>Boundary lines drawn in Condes may not be crossed (forbidden areas never may)</span><input id="s_bnd" type="checkbox" style="width:auto"'+(settings.boundBlk?' checked':'')+'></div>'
    +'<div class="hd" style="padding-left:0">Speed by terrain (% of road pace)</div>'+(skOn()?'<div class="note" style="padding:0 0 6px">For forest maps. Ski maps have their own speeds, which cannot be changed yet. Only the class (as men or women) and the level above are used there.</div>':spOn()?'<div class="note" style="padding:0 0 6px">For forest maps. Sprint maps have their own speeds, which cannot be changed yet.</div>':'');
   for(const c in DEF_CLS)if(mbIs(c)===mbOn())html+='<div class="fr"><span><span class="sw" style="background:'+DEF_CLS[c].c+'"></span>'+DEF_CLS[c].l+'</span><input data-c="'+c+'" type="number" step="1" value="'+Math.round(settings.mult[c]*100)+'"></div>';
@@ -3449,7 +3493,7 @@ function openSettings(){
     const dr=parseFloat($('s_drift').value);if(dr>=0)settings.drift=dr;
     if($('s_spC')){const v=parseFloat($('s_spC').value);if(v>=0&&v<=50)settings.spC=v}
     if($('s_inC'))for(const [e,q,mx] of [['s_inC','inC',10],['s_inU','inUp',120],['s_inD','inDown',120]]){const v=parseFloat($(e).value);if(v>=0&&v<=mx)settings[q]=v}
-    const sl=parseFloat($('s_slack').value);if(sl>=0)settings.autoSlack=sl;
+    const sl=parseFloat($('s_slack').value);if(sl>=0)settings[inOn()?'inSlack':'autoSlack']=sl;
     m.querySelectorAll('[data-c]').forEach(i=>{const v=parseFloat(i.value);if(v>0)settings.mult[i.dataset.c]=v/100});
     saveSettings();recomputeSoon();
   };
@@ -3729,7 +3773,7 @@ function exitLeg(refit){
 }
 function syncChips(){const c=curC();$('crow').querySelectorAll('[data-k]').forEach(b=>{const k=+b.dataset.k;b.classList.toggle('on',k===c);b.firstChild.style.background=coCol(k)});$('stage').querySelectorAll('.eyb').forEach(eyeSet);
   {const b=$('allk');if(b)b.textContent=!coMany()?'Show all courses':c>=0&&courses[c]?'Show only '+courses[c].name:'Hide the courses'}{const b=$('allc');if(b)b.classList.toggle('on',c<0&&!active.size)}coLab()}
-$('msb').onclick=()=>msSet(!msOn);
+$('msb').onclick=()=>msSet(!msOn||stOn);
 $('lPrev').onclick=()=>legView&&gotoLeg(legView.i-1);
 $('lNext').onclick=()=>legView&&gotoLeg(legView.i+1);
 $('lExit').onclick=()=>exitLeg(true);
@@ -3797,6 +3841,7 @@ function syncMode(){if(mode!==rtMode){if(mode==='r')rtEnter();else if(rtMode==='
   const s=$('stage');s.classList.toggle('mm',mode==='m');s.classList.toggle('mc',mode==='c');if(wide()&&s.classList.contains('on')&&W&&s.clientWidth!==W)resizeKeep()}
 function setMode(m){
   if(m===mode||m==='m'&&!mapTab)return;
+  if(stOn)msOff();
   if(m==='c'){edEnter(true);return}
   if(edOn)edEnter(false);
   if(mode==='m'){mode='r';if(mapTab.leave)mapTab.leave()}
@@ -4444,7 +4489,8 @@ const legSp=(d,a,b,R)=>Math.max(0,Math.min(R*.35,(d-a-b)/4));
 // The course symbols in mm on paper of scale S. ISOM 2017-2: circle 5.0, start triangle with sides of 6.0, finish 4.0 and 6.0, lines 0.35, numbers 4.0 high,
 // at 1:15 000, and larger in step with the map. Sprint maps (ISSprOM): circle 6.0, start 7.0, finish 5.0 and 7.0, the same lines and numbers, at 1:4 000, and larger above it (133 % at 1:3 000).
 // r: circle, st: centre to corner of the start, f1 and f2: finish, lw: line, fs: font size, m: how much the other symbols grow
-const crSize=S=>{if(S<=5000){const m=Math.max(1,4000/S);return {r:3*m,st:4.041*m,f1:3.5*m,f2:2.5*m,lw:.35*m,fs:5.588*m,m,sprint:true}}const m=prFac(S);return {r:2.5*m,st:3.464*m,f1:3*m,f2:2*m,lw:.35*m,fs:5.588*m,m}};
+// Indoor maps: the sizes of a sprint map, the same at every scale, since the symbols of an indoor map have their size on the print as well.
+const crSize=S=>{const ind=inOn();if(ind||S<=5000){const m=ind?1:Math.max(1,4000/S);return {r:3*m,st:4.041*m,f1:3.5*m,f2:2.5*m,lw:.35*m,fs:5.588*m,m,sprint:true}}const m=prFac(S);return {r:2.5*m,st:3.464*m,f1:3*m,f2:2*m,lw:.35*m,fs:5.588*m,m}};
 const crNow=()=>crSize(mapScale||15000),crR=()=>100*crNow().r, // radius of a control circle on the map
   crReach=t=>{const z=crNow();return (t===1?z.st:t===4?z.f1:z.r)/z.r}; // how far a symbol reaches, in circle radiuses
 const gpMax=g=>g.on?20000:1000,gpSel=(G,k)=>G.some(g=>g[3])?G.filter(g=>!g[3]||g[3]===k||g[3]===k.split('>').reverse().join('>')):G;
@@ -4513,7 +4559,7 @@ function gpDrop(e){const d=dragC;if(e.type!=='pointerup'){gpStop();return}dragC=
 const gpText=g=>{const s=gpSpan(g);return 'Gap, '+Math.round((s?s.b-s.a:2*g.r)*AN_k())+' m '+(s?'long':'wide')};
 let gpR=0; // the size that was last used
 // ---- icons of our own, 24 x 24: [drawing, purple] ----
-const IC={mirror:['<path stroke-dasharray="2.500 2.500" d="M12 3V21"/><path d="M9 6V18L2.500 18ZM15 6V18L21.500 18Z"/>'],big:['<path d="M9.500 9.500L3.500 3.500M3.500 8V3.500H8M14.500 14.500L20.500 20.500M20.500 16V20.500H16M14.500 9.500L20.500 3.500M16 3.500H20.500V8M9.500 14.500L3.500 20.500M3.500 16V20.500H8"/>'],small:['<path d="M3.500 3.500L9.500 9.500M9.500 5V9.500H5M20.500 20.500L14.500 14.500M14.500 19V14.500H19M20.500 3.500L14.500 9.500M14.500 5V9.500H19M3.500 20.500L9.500 14.500M5 14.500H9.500V19"/>'],relay:['<path d="M2.500 12H21.500M6 12C10 12 9.500 5 14 5H21.500M6 12C10 12 9.500 19 14 19H21.500"/>'],bend:['<path d="M3.500 19L11 6L20.500 14"/><rect x="8.700" y="3.700" width="4.600" height="4.600" fill="#fff"/>',1],dim:['<path d="M3 5L9 3V19L3 21Z"/><path opacity=".55" d="M9 3L15 5V21L9 19"/><path opacity=".3" d="M15 5L21 3V19L15 21"/>'],num:['<path d="M9 3L6.500 21M17.500 3L15 21M4 8.500H20.500M3.500 15.500H20"/>'],only:['<circle cx="8.500" cy="14.500" r="6"/><path stroke-width="1.5" stroke-dasharray="2 2.200" d="M12 6.200A5 5 0 1 1 17.500 12.900"/><path d="M12.500 2.500L22 12"/>',1],note:['<path d="M4 4H20V14L14 20H4Z"/><path d="M20 14H14V20M8 9H16M8 13H11"/>'],bg:['<path d="M3 4H21V20H3ZM3 9.500H10V4M10 13V20M14 9.500H21M10 13H15"/>'],trace:['<path stroke-dasharray="2 3" d="M3 19C6 9 10 20 13 11S19 6 21 4"/><path d="M13 21L14 17.500L19.500 12L22 14.500L16.500 20Z"/>'],sel:['<path d="M7 3V19L11 15L14 21L16.5 19.8L13.6 14H19Z"/>'],pan:['<path d="M12 2.500V21.500M2.500 12H21.500M9 5.500L12 2.500L15 5.500M9 18.500L12 21.500L15 18.500M5.500 9L2.500 12L5.500 15M18.500 9L21.500 12L18.500 15"/>'],cut:['<path d="M8.6 15.6L16.4 3M15.4 15.6L7.6 3"/><circle cx="7" cy="18.4" r="3"/><circle cx="17" cy="18.4" r="3"/>'],join:['<path d="M2 12H9M15 12H22M9 8V16M15 8V16"/><path d="M11.4 12H12.6"/>'],
+const IC={stair:['<path d="M3.5 20.5H8V15.500H12.500V10.500H17V5.500H20.500"/>'],mirror:['<path stroke-dasharray="2.500 2.500" d="M12 3V21"/><path d="M9 6V18L2.500 18ZM15 6V18L21.500 18Z"/>'],big:['<path d="M9.500 9.500L3.500 3.500M3.500 8V3.500H8M14.500 14.500L20.500 20.500M20.500 16V20.500H16M14.500 9.500L20.500 3.500M16 3.500H20.500V8M9.500 14.500L3.500 20.500M3.500 16V20.500H8"/>'],small:['<path d="M3.500 3.500L9.500 9.500M9.500 5V9.500H5M20.500 20.500L14.500 14.500M14.500 19V14.500H19M20.500 3.500L14.500 9.500M14.500 5V9.500H19M3.500 20.500L9.500 14.500M5 14.500H9.500V19"/>'],relay:['<path d="M2.500 12H21.500M6 12C10 12 9.500 5 14 5H21.500M6 12C10 12 9.500 19 14 19H21.500"/>'],bend:['<path d="M3.500 19L11 6L20.500 14"/><rect x="8.700" y="3.700" width="4.600" height="4.600" fill="#fff"/>',1],dim:['<path d="M3 5L9 3V19L3 21Z"/><path opacity=".55" d="M9 3L15 5V21L9 19"/><path opacity=".3" d="M15 5L21 3V19L15 21"/>'],num:['<path d="M9 3L6.500 21M17.500 3L15 21M4 8.500H20.500M3.500 15.500H20"/>'],only:['<circle cx="8.500" cy="14.500" r="6"/><path stroke-width="1.5" stroke-dasharray="2 2.200" d="M12 6.200A5 5 0 1 1 17.500 12.900"/><path d="M12.500 2.500L22 12"/>',1],note:['<path d="M4 4H20V14L14 20H4Z"/><path d="M20 14H14V20M8 9H16M8 13H11"/>'],bg:['<path d="M3 4H21V20H3ZM3 9.500H10V4M10 13V20M14 9.500H21M10 13H15"/>'],trace:['<path stroke-dasharray="2 3" d="M3 19C6 9 10 20 13 11S19 6 21 4"/><path d="M13 21L14 17.500L19.500 12L22 14.500L16.500 20Z"/>'],sel:['<path d="M7 3V19L11 15L14 21L16.5 19.8L13.6 14H19Z"/>'],pan:['<path d="M12 2.500V21.500M2.500 12H21.500M9 5.500L12 2.500L15 5.500M9 18.500L12 21.500L15 18.500M5.500 9L2.500 12L5.500 15M18.500 9L21.500 12L18.500 15"/>'],cut:['<path d="M8.6 15.6L16.4 3M15.4 15.6L7.6 3"/><circle cx="7" cy="18.4" r="3"/><circle cx="17" cy="18.4" r="3"/>'],join:['<path d="M2 12H9M15 12H22M9 8V16M15 8V16"/><path d="M11.4 12H12.6"/>'],
   del:['<path d="M4 6H20M9 6V3.5H15V6M6 6L7 21H17L18 6M10 10V17M14 10V17"/>'],undo:['<path d="M4 9H14A5.5 5.5 0 0 1 14 20H8M8 4.5L3.5 9L8 13.5"/>'],copy:['<path d="M8 8H20V21H8ZM16 8V3H4V16H8"/>'],back:['<path d="M20 12H5M11 5.5L4.5 12L11 18.5"/>'],ok:['<path d="M4 13L10 19L20 5"/>'],
   draw:['<path d="M4 20L5.5 15L16 4.5L19.5 8L9 18.5ZM14 6.5L17.5 10"/>'],same:['<path d="M3 19C6 11 9 21 12 14"/><path d="M12 13L18 5L21 7.5L15 15.5L11.5 16.5Z"/>'],syms:['<circle cx="7" cy="7" r="3.5"/><path d="M14 10L17.5 3.5L21 10ZM3.5 14H10.5V20.5H3.5ZM14 14L21 21M21 14L14 21"/>'],hole:['<path d="M3 5L20 3L21 19L5 21Z"/><circle cx="12" cy="12" r="4"/>'],
   route:['<circle cx="5" cy="19" r="2.6"/><circle cx="19" cy="5" r="2.6"/><path d="M7 17C15 17 6 9 17 6.5"/>'],fast:['<path d="M13.5 2.5L5 14H11L9.5 21.5L19 9.5H12.5Z"/>'],leg:['<circle cx="12" cy="4.5" r="2.6"/><circle cx="12" cy="19.5" r="2.6"/><path d="M12 7.5V16.5"/><path d="M4 9L4 4L8 4M20 15V20H16"/>'],
@@ -6965,12 +7011,12 @@ function edWcd(){if(mapKind!=='wcd'||!mapRaw)return null;try{return wcdWrite(map
 function stateObj(){
   return {app:'wcd-viewer',v:1,file:fileName,saved:new Date().toISOString(),
     routes:routes.filter(r=>r.pts.length>1).map(r=>{const o={pts:r.pts.map(p=>p[2]?[p[0],p[1],1]:[p[0],p[1]]),net:Number(r.net)||0,from:r.from||'',to:r.to||'',use:!!r.use};if(r.auto)o.auto=true;if(r.chk)o.chk=r.chk;return o}),
-    heights,classes,ok:okMarks,ctl:ctlPos(),map:mtOut()};
+    heights,classes,ok:okMarks,...(stL.length||inOn()?{st:stL}:{}),ctl:ctlPos(),map:mtOut()};
 }
 function autosave(){rtNote();if(!fileKey||restoring)return;clearTimeout(svT);svT=setTimeout(flushSave,500)}
 function flushSave(){
   if(!fileKey)return;if(svT)fsTouch();clearTimeout(svT);svT=0;
-  try{const s=stateObj();delete s.map;if(s.routes.length||okMarks.length||Object.keys(heights).length||Object.keys(classes).length)localStorage.setItem('wcdviewer.routes.'+fileKey,JSON.stringify(s));else localStorage.removeItem('wcdviewer.routes.'+fileKey)}catch(e){}
+  try{const s=stateObj();delete s.map;if(s.routes.length||okMarks.length||stL.length||Object.keys(heights).length||Object.keys(classes).length)localStorage.setItem('wcdviewer.routes.'+fileKey,JSON.stringify(s));else localStorage.removeItem('wcdviewer.routes.'+fileKey)}catch(e){}
 }
 // positions of the controls the routes use, so that a later version of the map can tell which ones moved
 function ctlPos(){const o={};for(const r of routes)for(const c of (r.key?r.key.split('>'):[r.from,r.to]))if(c&&controls[c])o[c]=[controls[c].x,controls[c].y];
@@ -6980,7 +7026,7 @@ function ctlPos(){const o={};for(const r of routes)for(const c of (r.key?r.key.s
 // Files with the same name count as versions of one map: "Forest.wcd" and a re-downloaded "Forest (1).wcd" too.
 const MOVE_MAX=150; // m: a control moved further than this is treated as a new control
 const baseName=n=>String(n).replace(/^[0-9a-f]{8}-/,'').replace(/ RouteLab(?=( ?\(\d+\))?\.\w+$)/,'').replace(/\s*\(\d+\)(?=\.\w+$)/,'').replace(/\.wcd$/i,'').replace(/\s*\(\d+\)$/,'').replace(/\s+v\d+ \d{4}-\d\d-\d\d(?!\d).*?(\.(ocd|omap|xmap))?$/i,'$1').trim().toLowerCase(); // also without RouteLab's own ' v4 2026-12-24'
-function savedState(key){try{const s=JSON.parse(localStorage.getItem('wcdviewer.routes.'+key)||'null');return s&&Array.isArray(s.routes)&&(s.routes.length||(s.ok||[]).length||Object.keys(s.heights||{}).length||Object.keys(s.classes||{}).length)?s:null}catch(e){return null}}
+function savedState(key){try{const s=JSON.parse(localStorage.getItem('wcdviewer.routes.'+key)||'null');return s&&Array.isArray(s.routes)&&(s.routes.length||(s.ok||[]).length||(s.st||[]).length||Object.keys(s.heights||{}).length||Object.keys(s.classes||{}).length)?s:null}catch(e){return null}}
 function sameBytes(a,b){if(a.length!==b.length)return false;for(let i=0;i<a.length;i++)if(a[i]!==b[i])return false;return true}
 const recBytes=async r=>r?new Uint8Array(await r.blob.arrayBuffer()):null;
 // saved maps with routes, newest first
@@ -7066,7 +7112,7 @@ function carryOver(prev,add){
   if(add){ // copied in by hand: keep what is on this map already
     const sig=r=>JSON.stringify(r.pts.map(p=>[p[0],p[1]])),have=new Set(had.map(sig)),cur=stateObj();
     const fresh=m.state.routes.filter(r=>!have.has(sig(r)));
-    applyState({routes:cur.routes.concat(fresh),heights:Object.assign({},m.state.heights,heights),classes:Object.assign({},m.state.classes,classes),ok:okMarks.concat(m.state.ok||[])});
+    applyState({routes:cur.routes.concat(fresh),heights:Object.assign({},m.state.heights,heights),classes:Object.assign({},m.state.classes,classes),ok:okMarks.concat(m.state.ok||[]),...(!stL.length&&m.state.st?{st:m.state.st}:{})});
   }else{
     // same name and size: the saved routes are overwritten, so keep the old ones for "Copy routes from another map"
     if(prev.key===fileKey&&(m.rep.adj||m.rep.out||m.rep.okOut))try{const i=fileKey.lastIndexOf('|');localStorage.setItem('wcdviewer.routes.'+fileKey.slice(0,i).replace(/\.wcd$/i,'')+' before update.wcd'+fileKey.slice(i),JSON.stringify(prev.state))}catch(e){}
@@ -7148,6 +7194,7 @@ function applyState(s){
   heights={};if(s.heights&&typeof s.heights==='object')for(const k in s.heights){const h=s.heights[k]||{};heights[k]={dir:['up','down','same'].includes(h.dir)?h.dir:'',m:Number(h.m)||0}}
   if(s.classes)classes=clsClean(s.classes);
   if(Array.isArray(s.ok))okMarks=s.ok.filter(o=>o&&typeof o.a==='string'&&typeof o.b==='string'&&isFinite(o.x)&&isFinite(o.y)).map(o=>({a:o.a,b:o.b,x:Number(o.x),y:Number(o.y),...(o.r?{r:1}:{})}));
+  if(Array.isArray(s.st)){stL=stClean(s.st);stSel=null;if(AN&&AN.ind)inLinks(AN.ind)}
   if(MOD)findModlob();
   curRoute=-1;regroup();restoring=false;flushSave();
   if(routes.length){try{recompute()}catch(e){console.error(e)}}
@@ -7408,7 +7455,7 @@ async function hashOf(b){ // SHA-256, or a plain checksum where the browser has 
   catch(e){let a=5381,c=52711;for(let i=0;i<b.length;i++){a=(a*33^b[i])>>>0;c=(c*31+b[i])>>>0}return 'x'+a.toString(16)+c.toString(16)+b.length.toString(16)}
 }
 const strSum=s=>{let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h.toString(36)+s.length};
-const verSig=s=>strSum(JSON.stringify([s.routes||[],s.heights||{},s.ok||[],s.edit?[s.edit.controls,s.edit.courses,...(s.edit.obj||(s.edit.relays||[]).length?[s.edit.obj,s.edit.relays]:[])]:0,s.classes||0].concat(s.edit&&s.edit.layouts?[s.edit.layouts]:[],s.map?[s.map.objs,s.map.hid.map(h=>h.i)]:[])));
+const verSig=s=>strSum(JSON.stringify([s.routes||[],s.heights||{},(s.st||[]).length?[s.ok||[],s.st]:s.ok||[],s.edit?[s.edit.controls,s.edit.courses,...(s.edit.obj||(s.edit.relays||[]).length?[s.edit.obj,s.edit.relays]:[])]:0,s.classes||0].concat(s.edit&&s.edit.layouts?[s.edit.layouts]:[],s.map?[s.map.objs,s.map.hid.map(h=>h.i)]:[])));
 const curSig=()=>verSig(fileObj());
 const openBytes=async()=>recBytes((await idbAll()).find(r=>r.key===fileKey));
 function setVerAt(v){verAt=v;try{if(v)localStorage.setItem('wcdviewer.ver.'+fileKey,JSON.stringify(v));else localStorage.removeItem('wcdviewer.ver.'+fileKey)}catch(e){}}
@@ -8648,16 +8695,17 @@ function measDraw(g,px,P0,cur){
 function measBar(add,P,undo,again,done){if(P.length)add('Undo point',undo);if(P.length>1)add('Start again',again);add('Done',done,true);return P.length>1?mtMeasT(P):(wide()?'Click':'Tap')+' along what you want to measure'}
 // In Courses and Routes measuring lies on top of everything else: taps go to msTap, and nothing on the map is selected or moved
 let msOn=false,msP=[],msCur=null,msT=0;
-function msOff(){if(!msOn)return;msOn=false;msP=[];msCur=null;msBar();msPaint()}
-function msSet(v){if(!v){msOff();return}if(mode==='m'||!fileKey)return;foldCourses(false);foldSyms(false);foldRail(false);if(edOn)edToolSet('');msOn=true;msP=[];msCur=null;msBar();msPaint()}
-function msBar(){$('msb').classList.toggle('on',msOn);$('msb').setAttribute('aria-pressed',msOn);st.classList.toggle('meas',msOn);if(mode==='m')return;
+function msOff(){if(!msOn)return;const s=stOn;msOn=stOn=false;stSel=null;if(s)drawOv();msP=[];msCur=null;msBar();msPaint()}
+function msSet(v,s){if(!v){msOff();return}if(mode==='m'||!fileKey)return;if(stOn&&!s)msOff();stOn=!!s;foldCourses(false);foldSyms(false);foldRail(false);if(edOn)edToolSet('');msOn=true;msP=[];msCur=null;msBar();msPaint()}
+function msBar(){for(const [k,v] of [['msb',msOn&&!stOn],['stb',msOn&&stOn]]){$(k).classList.toggle('on',v);$(k).setAttribute('aria-pressed',v)}st.classList.toggle('meas',msOn);if(mode==='m')return;
   const B=$('mbtn');B.replaceChildren();$('mbar').classList.toggle('on',msOn);if(!msOn)return;
   const add=(t,fn,on)=>{const q=document.createElement('button');q.className='chip'+(on?' on':'');q.textContent=t;q.onclick=fn;B.appendChild(q)};
+  if(stOn){stBar(add);return}
   $('mInfo').textContent=measBar(add,msP,()=>undoAny(),()=>{msP=[];msBar();msPaint()},()=>msSet(false))}
-function msPaint(){const ov=$('ov');for(const q of ov.querySelectorAll('.msg0'))q.remove();if(msOn&&view)measDraw(el('g',{class:'msg0'},ov),view.w/W,msP,msCur)}
+function msPaint(){const ov=$('ov');for(const q of ov.querySelectorAll('.msg0'))q.remove();if(msOn&&!stOn&&view)measDraw(el('g',{class:'msg0'},ov),view.w/W,msP,msCur)}
 function msAt(e){const r=st.getBoundingClientRect();return screenToMap(e.clientX-r.left,e.clientY-r.top)}
-function msTap(e){const p=msAt(e);msP.push([p.x,p.y]);msCur=null;msBar();msPaint()}
-function msMove(e){if(e.pointerType!=='mouse')return;msCur=e.target.closest&&e.target.closest('#rail,#sheet,#mbar,#zoom,#dock,#pshow,#mdrop,#crow,.fly,#modal,#toast,#legbar,#ghost')?null:msAt(e);if(msP.length&&!msT)msT=requestAnimationFrame(()=>{msT=0;msPaint()})}
+function msTap(e){if(stOn){stTap(e);return}const p=msAt(e);msP.push([p.x,p.y]);msCur=null;msBar();msPaint()}
+function msMove(e){if(stOn||e.pointerType!=='mouse')return;msCur=e.target.closest&&e.target.closest('#rail,#sheet,#mbar,#zoom,#dock,#pshow,#mdrop,#crow,.fly,#modal,#toast,#legbar,#ghost')?null:msAt(e);if(msP.length&&!msT)msT=requestAnimationFrame(()=>{msT=0;msPaint()})}
 function mtMeasT(P){const o={t:3,p:[{z:false,n:P.map(p=>nd(p[0],p[1]))}]},F=flatOf(o),k=AN_k();return fmtD(F.len*k)+(P.length>2?' · area '+fmtA(F.area*k*k):'')}
 const mtClean=n=>n.map(a=>{const b={x:p2(a.x),y:p2(a.y)};if(a.o)b.o=a.o.map(p2);if(a.i)b.i=a.i.map(p2);for(const k of ['d','c','g'])if(a[k])b[k]=a[k];return b});
 // closed: back to the first point. sq: with the 90° tool the last corners become right angles (Enter)
@@ -10827,7 +10875,7 @@ async function gnAdd(R,a){
     const B=[1e18,1e18,-1e18,-1e18];for(const q of L){const b=flatOf(q).bb;B[0]=Math.min(B[0],b[0]);B[1]=Math.min(B[1],b[1]);B[2]=Math.max(B[2],b[2]);B[3]=Math.max(B[3],b[3])}fitPts([[B[0],flipSum-B[3]],[B[2],flipSum-B[1]]],300)
   }catch(e){console.error(e);toast('The objects could not be added: '+e.message,6000)}}
 $('nwNew').onclick=nwOpen;
-window.__in={k:()=>[rp().pace,inF(),inTurn(),1000/rp().pace,settings.pace],get G(){return buildAN().ind},routes:inRoutes,look:p=>inAnalyse({pts:p}),jump:inJumpOf,via:inVia,len:(a,b)=>inLegLen(a,b),R:()=>routes};
+window.__in={size:crSize,get stL(){return stL},k:()=>[rp().pace,inF(),inTurn(),1000/rp().pace,settings.pace],get G(){return buildAN().ind},routes:inRoutes,look:p=>inAnalyse({pts:p}),jump:inJumpOf,via:inVia,len:(a,b)=>inLegLen(a,b),R:()=>routes};
 window.__nw={open:nwOpen,scale:()=>mapScale,omap:nwOmap,ocd:nwOcd,utm:nwUtm,north:nwNorth,at:nwAt,zone:nwZone};
 window.__gen={get s(){return GN},get q(){return GQ},clip:gqClip,known:gqKnown,cover:gqCover,tiles:gqTiles,open:gnOpen,files:gnFiles,make:gnMake,add:()=>gnAdd(GN.res),ll:gnLL,osmQ:gnOsmQ};
 setMapTab(mtTab);

@@ -25,6 +25,8 @@ const brief=R=>({ms:R.ms,r:R.r.map(({pts,...q})=>q)});
 let R=await go(at(0,5,5),at(0,45,5));ok('same floor, through the corridor',R.r.length&&!R.r[0].bad&&R.r[0].up===0&&R.r[0].m>=50&&R.r[0].m<66,brief(R));
 R=await go(at(0,25,5),at(2,25,25));ok('two floors up',R.r.length>=2&&R.r.every(r=>r.up-r.dn===2&&!r.bad),brief(R));
 ok('west and east stairs are both offered',new Set(R.r.map(r=>r.pts.some(q=>q[0]>at(0,40,0)[0]&&q[0]<at(0,50,0)[0]&&q[1]<at(0,0,31)[1]))).size===2);
+{const z=await p.evaluate(()=>[500,700,1000].map(m=>{const c=__in.size(m);return [2*c.r,c.lw]}));ok('course symbols have their size on the print, at every scale',z.every(c=>c[0]===6&&c[1]===.35),z)}
+{const Q=await go(at(0,16,5),at(1,16,25)),t=Q.r.map(r=>r.t);ok('a clearly slower way round is shown too',Q.r.length>=2&&t[t.length-1]>t[0]*1.2&&t[t.length-1]<=t[0]*1.5+1.1&&Q.r.every(r=>!r.bad),brief(Q))}
 const two=R.r;R=await go(at(2,5,5),at(0,5,5));ok('down is quicker than up',R.r[0].dn===2&&R.r[0].t<(await go(at(0,5,5),at(2,5,5))).r[0].t,brief(R));
 // a corner, a narrow place, stairs and a wall in the numbers
 const N=await p.evaluate(([c,w,z])=>({straight:__in.look(c[0]).time,corner:__in.look(c[1]).time,hall:__in.look(w[0]),door:__in.look(w[1]),through:__in.look(z).bars.map(b=>b.why)}),
@@ -41,6 +43,7 @@ const few=all.filter(o=>!/120[67]/.test(o.s)).concat([A('1206',at(0,2,20),at(0,4
 await put(few);S=await links();ok('no guess when nothing tells the floors apart',S.n===0&&S.loose===3,S);await put(few.concat([L('1299',at(0,3,22),at(1,31.5,4))]));S=await links();ok('a line by hand links them',S.n===1&&S.own===1&&S.loose===1&&S.bad===0,S);
 R=await go(at(0,5,5),at(1,35,25));ok('route over the line drawn by hand',R.r.length&&R.r[0].up===1&&!R.r[0].bad,brief(R));
 await put(all.concat([L('1299',at(0,3,22),at(1,5,22))]));S=await links();ok('one line by hand, the rest by themselves',S.n===4&&S.own===1&&!S.loose,S);
+await put(all.filter(o=>!/120[67]/.test(o.s)).concat([A('1206',at(0,2,20),at(0,4,20),at(0,4,24),at(0,2,24)),A('1207',at(1,4,20),at(1,6,20),at(1,6,24),at(1,4,24))]));S=await links();ok('the only staircase between two floors is linked',S.n===1&&!S.own&&!S.loose,S);
 // ---- a course, by hand on the screen ----
 await put(all);await p.evaluate(()=>{__mt.setMode('c')});await p.waitForTimeout(400);if(phone&&await p.evaluate(()=>document.querySelector('#sheet').classList.contains('open')))await p.evaluate(()=>document.querySelector('#dpan').click());
 await p.evaluate(()=>document.querySelector('#zf').click());await p.waitForTimeout(300);
