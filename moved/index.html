@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O-Studio has moved to o-studio.app</title>
+<meta name="description" content="O-Studio, for orienteering maps, courses and route choices, is now at o-studio.app.">
+<link rel="canonical" href="https://o-studio.app/">
+<link rel="icon" href="/icon-192.png">
+<style>
+body{margin:0;background:#f4f3ef;color:#1c2321;font:17px/1.5 system-ui,sans-serif}
+main{max-width:480px;margin:0 auto;padding:40px 20px;text-align:center}
+img{width:84px;height:84px;border-radius:18px}h1{font-size:25px;line-height:1.25;margin:18px 0 8px}
+button{background:#0f3d33;color:#fff;border:0;font:600 17px system-ui,sans-serif;border-radius:12px;padding:15px 26px;margin:8px 0;cursor:pointer}button:disabled{opacity:.55}
+#work{display:none}#x{min-height:1.5em}small{display:block;font-size:15px;color:#4d5753;margin-top:18px}a{color:#0f6b52}
+@media(prefers-color-scheme:dark){body{background:#141a18;color:#e8ece9}small{color:#a9b5b0}button{background:#2c7a63}a{color:#7fcfae}}
+</style>
+</head>
+<body><main>
+<img src="/icon-192.png" alt="">
+<h1>O-Studio has moved to <span style="white-space:nowrap">o-studio.app</span></h1>
+<p id="plain">The new address is <a href="https://o-studio.app/">o-studio.app</a>.</p>
+<div id="work">
+  <p>You have maps or courses saved in this browser. Take them along to the new address. They go straight from this page to the new one and are not uploaded.</p>
+  <button id="b">Move my work</button>
+  <p id="x" role="status"></p>
+  <small>Your work also stays here as a copy. If moving does not succeed, <a href="/old/">open O-Studio at this old address</a>, save your work as files and open them at <a id="n" href="https://o-studio.app/">o-studio.app</a>.</small>
+</div>
+</main>
+<script>
+// The page at O-Studio's old address. Nothing saved here: on to the new address at once. Otherwise a button opens move.html there and hands
+// over everything the app saved, one record at a time, from page to page. Nothing here is changed or deleted. The app itself stays in old/.
+const test=/^(localhost|127\.0\.0\.1)$/.test(location.hostname),NEW=test?new URLSearchParams(location.search).get('to'):'https://o-studio.app';
+const $=i=>document.getElementById(i),DBS=['wcdviewer.pics','wcdviewer.dem','wcdviewer.mapping','wcdviewer.versions','wcdviewer'],say=t=>{$('x').textContent=t};
+// opens a database only if it is there
+const open=n=>new Promise(ok=>{let none=false,q;try{q=indexedDB.open(n)}catch(e){return ok(null)}q.onupgradeneeded=()=>{none=true;q.transaction.abort()};q.onsuccess=()=>ok(q.result);q.onerror=e=>{e.preventDefault();ok(none?null:Promise.reject(q.error))}});
+const ask=(d,s,f)=>new Promise((ok,no)=>{const q=f(d.transaction(s).objectStore(s));q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
+async function look(){ // everything there is, without the contents
+  const L=[],dbs={};let folder=false;
+  for(const n of DBS){const d=await open(n);if(!d)continue;dbs[n]=d;for(const s of d.objectStoreNames)for(const key of await ask(d,s,o=>o.getAllKeys()))L.push({k:'db',db:n,store:s,key})}
+  const f=await open('wcdviewer.folder');if(f){if(f.objectStoreNames.contains('dir'))folder=await ask(f,'dir',o=>o.count())>0;f.close()}
+  const ls=Object.keys(localStorage).filter(k=>k.startsWith('wcdviewer.'));
+  const work=L.length>0||folder||ls.some(k=>/^wcdviewer\.(routes|courses|layouts|notes|hard|ver)\../.test(k));
+  for(const key of ls)L.push({k:'ls',key});return {L,dbs,folder,work};
+}
+const next=()=>location.replace(NEW+'/'+location.hash);
+let W=null,busy=null;
+$('b').onclick=()=>{ // straight from the click, or the browser stops the new page
+  if(busy)busy.stop();W=window.open(NEW+'/move.html'+(test?'?from='+encodeURIComponent(location.origin):''),'_blank');
+  if(!W)return say('The browser did not let the new page open. Allow pop-ups for this address and try again.');
+  $('b').disabled=true;say('Moving. Keep both pages open.');const w=W;let hear=null,ready=false,got=null;
+  const end=t=>{if(busy!==me)return;busy=null;clearInterval(tick);removeEventListener('message',on);$('b').disabled=false;if(t)say(t)};
+  const on=e=>{if(e.source!==w||e.origin!==NEW||!e.data||e.data.ostudio!==1)return;const m=e.data;
+    if(m.t==='ready'&&!ready){ready=true;go().catch(x=>{console.error(x);end('Something went wrong ('+((x&&x.message)||x)+'). Nothing is lost. Try again.')})}
+    else if(m.t==='fail')end('Not everything could be moved. Nothing is lost: it is all still here.');else if(hear)hear(m)};
+  const post=m=>w.postMessage({ostudio:1,...m},NEW),reply=()=>new Promise(r=>{hear=r});
+  async function go(){const {L,dbs,folder}=await look();post({t:'start',n:L.length});let i=0;
+    for(const q of L){const val=q.k==='ls'?localStorage.getItem(q.key):await ask(dbs[q.db],q.store,o=>o.get(q.key));if(busy!==me)return;const r=reply();post({t:'item',i,...q,val});await r;if(busy!==me)return;i++;say('Moving. Keep both pages open. '+Math.round(i/L.length*100)+' %')}
+    const r=reply();post({t:'end',folder});await r;if(busy!==me)return;try{localStorage.setItem('ostudio.moved',new Date().toISOString())}catch(e){}
+    end('Done. Your work is now at o-studio.app. From now on this address sends you there.');$('b').textContent='Move again'}
+  const t0=Date.now(),me=busy={stop:()=>end('')},tick=setInterval(()=>{if(w.closed)end('The new page was closed before everything was moved. Nothing is lost. Try again.');else if(!ready&&Date.now()-t0>25000)end('The new page does not answer. Open routelab-orienteering.org in Chrome, Edge, Firefox or Safari itself, not from an app or a home screen icon, and try again.')},500);
+  addEventListener('message',on);
+};
+(async()=>{$('n').href=NEW;let moved=null;try{moved=localStorage.getItem('ostudio.moved')}catch(e){}const stay=location.hash==='#stay';
+  if(moved&&!stay)return next();let r;try{r=await look()}catch(e){console.error(e);r={work:true}}
+  if(!r.work&&!stay)return next();$('plain').style.display='none';$('work').style.display='block'})();
+</script>
+<noscript><p style="text-align:center"><a href="https://o-studio.app/">Go to o-studio.app</a></p></noscript>
+</body></html>

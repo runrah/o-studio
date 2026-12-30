@@ -38,3 +38,5 @@ A browser keeps saved work per web address. After a move to a new address, peopl
 ## Your own copy
 
 Fork the repository and follow the same steps. The link to the source on the start page then points to your fork. For another host, set `SOURCE_URL` when you build, and upload `dist/site/`.
+
+O-Studio itself moved like that, from routelab-orienteering.org to o-studio.app, with a page that hands the saved work over: `moved/` is what the old address shows, `site/move.html` receives it.

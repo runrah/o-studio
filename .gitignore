@@ -44,6 +44,7 @@ shots/
 !site/icon-180.png
 !site/icon-192.png
 !site/icon-512.png
+!moved/icon-192.png
 # the still picture of the film on the About page: an invented place, see tools/film/
 !site/about/film.jpg
 # AutOmap and its trained models are in their own repository

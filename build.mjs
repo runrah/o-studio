@@ -10,8 +10,8 @@ import { licencesPage } from './tools/licences_page.mjs'
 
 const root = fileURLToPath(new URL('.', import.meta.url))
 // Where the website says its source code is. The licence (AGPL) asks for this link: a changed copy must point to its own source.
-const SOURCE = process.env.SOURCE_URL || 'https://github.com/runrah/routelab-orienteering'
-const SITE = 'https://routelab-orienteering.org/'
+const SOURCE = process.env.SOURCE_URL || 'https://github.com/runrah/o-studio'
+const SITE = 'https://o-studio.app/'
 
 const out = await build({
   absWorkingDir: root,

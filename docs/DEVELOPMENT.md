@@ -93,10 +93,18 @@ Keys keep the app's old name, `wcdviewer`, so that saved work still opens.
 
 The program was called RouteLab until December 2026. The new name is what people see; these stay as they were, because files, folders and browsers already hold them:
 
-- The keys in `localStorage` (`wcdviewer.*`), the tag `routelab` on objects in `.omap`, the folder `RouteLab data` in a user's folder and in the `.zip` with versions, the web address and the names of the repositories.
+- The keys in `localStorage` (`wcdviewer.*`), the tag `routelab` on objects in `.omap`, and the folder `RouteLab data` in a user's folder and in the `.zip` with versions.
 - Endings and names are read in both forms: `<map> RouteLab.wcd`, the symbols and the map part `RouteLab ...` in `.omap` (renamed at the next save), and the size of an empty map (`NW_NOTE`). AutOmap's own `.zip` still ends in `_RouteLab.zip`.
 - In a user's folder a map file that is there as `<map> RouteLab.<ext>` keeps that name (`fsLook`), or there would be two. New ones get `<map> O-Studio.<ext>`.
 - Test: `node tests/map-tab/t78.js`, and the folder in `t35.js`.
+
+### The old address
+
+- The website moved from routelab-orienteering.org to o-studio.app. A browser keeps saved work per address, so the page at the old one (`moved/index.html`) hands it over: a button opens `site/move.html` at the new address and sends every record there with `postMessage`, from page to page. Nothing is uploaded, nothing at the old address is changed, and nothing that is at the new one already is overwritten. Somebody with nothing saved is sent on at once.
+- The app itself stays at the old address under `/old/`, for people whose browser cannot do this: there they can save their work as files.
+- The folder chosen in the browser (`wcdviewer.folder`) cannot be handed over. It must be chosen again.
+- **A new database, or a new store in one, must also be added to `DBS` in `site/move.html`** (and a new database to `DBS` in `moved/index.html`). Test: `node tests/map-tab/t81.js`.
+- `site/move.html` trusts the old domain. Delete it before that domain is ever given up.
 
 ## Front page
 

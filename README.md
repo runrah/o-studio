@@ -2,7 +2,7 @@
 
 Orienteering course setting and route choice analysis in the browser, on a phone or a computer.
 
-Use it at **https://routelab-orienteering.org**.
+Use it at **https://o-studio.app**.
 
 O-Studio opens Condes `.wcd`, OCAD `.ocd` and OpenOrienteering Mapper `.omap` files, also a map and its courses in two files. Courses from Purple Pen (`.ppen`) open together with their map. It has three tabs:
 
