@@ -337,6 +337,7 @@ The program was called RouteLab until December 2026. The new name is what people
 - Shift while drawing (`mtShf`; on a phone the switch "Snap and join", `mtJn`) snaps even when Snap is off, and `mtAddJoined` makes the new line one with the lines whose ends it starts or stops at, or the new area one with the areas it was snapped to. Only with the same symbol; with another symbol, or in the middle of a line, it only snaps. A line that is joined at both its ends becomes closed.
 - Other tools (`mtTool`): select, edit line (`seg`), turn, resize (`size`), fill, measure, trace.
 - Select: Shift or Ctrl and a click adds an object or takes it away, and with a drag adds what is in the box. On a point of the selected object Ctrl deletes the point. Dragging what is selected with Ctrl moves it horizontally, vertically or at 45 degrees (`mtMoveP`).
+- Arrow keys (`mtNudge`) move what is selected by 0.1 mm on the printed map, with Ctrl (or Cmd) by 0.01 mm, in the directions of the screen. Presses less than 1.5 seconds apart are one step in Undo and are counted from where the objects were. Not while something is drawn, in a text field or on a slider.
 - Cut (`mtPend` is `cut`, stays on until Done): a click cuts a line in two (`mtCut`), a drag along it takes out that stretch as in Mapper (`mtCutDrag`, `mtCutDo`), a drag from edge to edge divides an area along a straight line (`mtCutArea`). In Mapper that line can have corners; not here.
 - Measure: a short right click is Done (`fin`, `done`). Held, or moved, the right button opens the menu as elsewhere.
 - Edit line: `mtSegAt` finds the side under the pointer, `mtSegMove` moves both its points. A click without a drag (`mtSegTap`, `mtBend`) makes the piece curved or straight; Ctrl and a click on a point deletes the point, in Select too. "Keep angles" (`mtOpt.keep`, Ctrl turns it around while dragging) moves the side parallel and lets the sides next to it grow or shrink.
@@ -476,6 +477,7 @@ CHROME=/path/to/chrome node t2.js /path/to/map.wcd name
 - `t45.js map [phone]` counterflow with a slower route choice from the start to control 1: the limit, the less likely ones, OK marks and Check. It needs a map with courses and makes its own routes.
 - `t46.js pc|phone` Measure in Map, Courses and Routes: the same length, area and buttons, undo, Done, and nothing moved.
 - `t83.js pc|phone` editing a route by hand: size of the points, dragging without a jump, red pieces, Go around at a lake, a gap in a cliff and a house, undo. It makes its own maps.
+- `t84.js <map file>` the arrow keys in Map: step sizes, Undo, held down, and where they must do nothing.
 - `t47.js pc|phone` lines with crosses (711): found routes cross them but do not follow them; drawn, moved, undone, on every course, from an old file, in the map itself, sprint and mountain bike. Makes its own maps.
 - `t66.js pc|phone` a long way round a lake is found; a control that is shut in gets no route. Makes its own map.
 - `t49.js pc|phone [map.wcd]` bends: made, moved, removed, length, gaps, a control put in, moved controls, undo, `.omap`, and in a `.wcd` that is saved and opened again.
