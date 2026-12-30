@@ -49,6 +49,7 @@ addEventListener('message',async e=>{
   if(m.t==='end'){over=true;$('g').style.display='none';show('Your work is here','The maps and courses that were saved at the old address in this browser are now at o-studio.app. Save this address instead of the old one.');
     $('x').textContent=[n.kept?n.kept+(n.kept===1?' saved item was':' saved items were')+' here already and left as '+(n.kept===1?'it was.':'they were.'):'',m.folder?'You kept your maps in a folder on this computer. Choose that folder again on the start page, because a browser does not pass that permission on.':''].filter(Boolean).join(' ');$('go').style.display='inline-block';say({t:'done'})}
 });
-if(old&&OLD)say({t:'ready'});else location.replace('./');
+if(old&&OLD)say({t:'ready'});else{over=true;$('g').style.display='none'; // some browsers inside other apps open the page in place of the old one, and nothing can be handed over
+  show('Nothing was moved','This page can only fetch your work when the button at the old address opened it. Open routelab-orienteering.org in Chrome, Edge, Firefox or Safari itself and press "Move my work" there. Nothing is lost: your work is still at the old address.');$('go').style.display='inline-block'}
 </script>
 </body></html>
