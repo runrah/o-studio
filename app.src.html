@@ -21,7 +21,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1
 #home>:empty{display:none}#home p.hn{font-size:13px;max-width:none;margin:-4px 0 4px}
 #home>.btn{width:100%;max-width:320px}
 .hl{appearance:none;border:0;background:none;color:inherit;font:inherit;padding:6px 4px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-#home footer{margin-top:12px;font-size:13px;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:6px}#home footer .hl{font-weight:600;color:var(--ink)}
+#home footer{margin-top:12px;font-size:13px;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:6px}#home footer b,#home footer .fl{color:var(--ink)}#home footer .fl{max-width:none;margin-top:4px}#home footer .fl .hl{padding:6px 0}
 .btn{appearance:none;border:0;background:var(--acc);color:#fff;font:600 16px system-ui;padding:14px 22px;border-radius:12px;cursor:pointer}
 .btn.sec{background:var(--card);color:var(--ink);border:1px solid var(--line)}
 #err{color:#b3261e;max-width:36ch;font-size:14px}
@@ -219,7 +219,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1
 #toast.on{display:block}
 /* at the top while the bar with buttons for the Map tab is shown, so that it covers none of them; a tap takes it away */
 body:has(#mbar.on) #toast{bottom:auto;top:calc(10px + env(safe-area-inset-top));left:calc(50% + 5px);width:max-content;max-width:calc(100% - 124px)}
-#fsbox{width:100%;max-width:320px;display:flex;flex-direction:column;gap:6px}#fsbox .btn.sec{align-self:center}#fsset{color:var(--mut);font-size:14px}
+#fsbox{width:100%;max-width:320px;display:flex;flex-direction:column;gap:6px}#fsbox .btn.sec{align-self:center}#fsset{color:var(--mut);font-size:14px}#home #fsbox .hn{margin:-6px 0 0}
 #fsst{display:block;border:0;background:none;color:var(--mut);font:500 11px/1.3 system-ui;padding:0 2px;text-align:left;cursor:pointer;grid-column:1/-1}#fsst.bad{color:#b3261e;font-weight:700}
 @media (prefers-color-scheme:dark){#fsst.bad{color:#ff8a80}}
 #recent{width:100%;max-width:320px;display:flex;flex-direction:column;gap:6px}
@@ -280,7 +280,8 @@ body:has(#mbar.on) #toast{bottom:auto;top:calc(10px + env(safe-area-inset-top));
   <header id="hd"><h1><svg id="hdA" height="0" role="img" aria-label="O-Studio"><rect data-i="paper" width="100%" height="100%" fill="none"/><clipPath id="hdC"><rect/></clipPath><rect data-i="green" fill="#0f3d33"/><g clip-path="url(#hdC)"><g data-i="scene"><g data-i="let" fill="#fff"></g><rect data-i="hy" fill="#5fae8d" height="28"/><circle data-i="o" fill="none" stroke="#fff"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path data-i="halo" stroke="#0f3d33"/><path data-i="s" stroke="#ff6a13"/></g></g></g><path data-i="m" fill="none"/></svg></h1>
   <p>Draw maps, set courses, compare routes</p></header>
   <button class="btn" id="pick">Open files</button>
-  <p class="hn">Condes (.wcd), OCAD (.ocd) or Mapper (.omap).<br>Purple Pen (.ppen), or map and courses in two files? Choose both.</p>
+  <p class="hn">Condes (.wcd)<br>OCAD (.ocd)<br>OpenOrienteering Mapper (.omap)<br>Purple Pen (.ppen)</p>
+  <p class="hn">Map and courses in separate files? Select both.</p>
   <div id="pair"></div>
   <div id="err"></div>
   <button class="btn sec" id="nwNew">New map</button>
@@ -289,10 +290,10 @@ body:has(#mbar.on) #toast{bottom:auto;top:calc(10px + env(safe-area-inset-top));
   <div id="fsbox"></div>
   <div id="recent"></div>
   <footer>
-    <button class="hl" id="abB">About O-Studio: film and guide</button>
-    <p>Made for forest maps. Sprint, mountain bike, ski and indoor are in beta.</p>
-    <p>Everything runs on your device. The file is never uploaded.</p>
-    <!--HOME-LINKS-->
+    <p><b>Your files stay on your device</b></p>
+    <p>O-Studio runs locally in your browser. Your files are never uploaded.</p>
+    <p id="keep">Your work is saved only in this browser. Clearing browser data can delete it.</p>
+    <p class="fl"><button class="hl" id="abB">About &amp; guide</button><!--HOME-LINKS--></p>
   </footer>
 </div>
 <script>
@@ -8297,8 +8298,9 @@ async function fsOpenNow(o){
 let fsHs=0;
 async function fsHome(){
   const box=$('fsbox');if(!box)return;const me=++fsHs;if(!fsWeb()){box.replaceChildren();return}
+  $('keep').textContent='Unless you choose a folder, your work is saved only in this browser. Clearing browser data can delete it.';
   const el=(t,c,s)=>{const e=document.createElement(t);if(c)e.className=c;if(s)e.textContent=s;return e},out=[],bad=e=>{console.error(e);$('err').textContent='Could not use the folder: '+(e&&e.message||e)};
-  if(!fsRoot){const b=el('button','hl','Keep maps in a folder');b.id='fsset';b.onclick=()=>fsAsk().catch(bad);out.push(b)}
+  if(!fsRoot){const b=el('button','hl','Keep maps in a folder');b.id='fsset';b.onclick=()=>fsAsk().catch(bad);const p=el('p','hn','Save your work in a folder you choose, not just in this browser.');out.push(b,p)}
   else{
     let st='prompt';try{st=await DT.permissions.state()}catch(e){}
     const h=el('div','sub','Maps in “'+fsRoot.name+'”');h.style.padding='8px 0 0';out.push(h);

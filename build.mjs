@@ -36,7 +36,7 @@ const attr = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '
 // the links to the source and the licences, on the front page and on the About page. New tabs: a page inside another page may not go elsewhere itself
 const links = licences => {
   const a = (to, t) => `<a href="${attr(to)}" target="_blank" rel="noopener" style="color:inherit">${t}</a>`
-  return once(once(base, '<!--HOME-LINKS-->', `<p>Free and ${a(SOURCE, 'open source')} · ${a(licences, 'licences')}</p>`), '<!--ABOUT-LINKS-->', ` ${a(SOURCE, 'Source code')} · ${a(licences, 'All licences')}`)
+  return once(once(base, '<!--HOME-LINKS-->', ` · ${a(SOURCE, 'Free and open source')} · ${a(licences, 'Licences')}`), '<!--ABOUT-LINKS-->', ` ${a(SOURCE, 'Source code')} · ${a(licences, 'All licences')}`)
 }
 const app = links(SITE + 'licences.html') // the single page has no licences.html beside it
 mkdirSync(root + 'dist', { recursive: true })
