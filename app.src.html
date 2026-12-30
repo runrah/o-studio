@@ -280,7 +280,7 @@ body:has(#mbar.on) #toast{bottom:auto;top:calc(10px + env(safe-area-inset-top));
   <header id="hd"><h1><svg id="hdA" height="0" role="img" aria-label="O-Studio"><rect data-i="paper" width="100%" height="100%" fill="none"/><clipPath id="hdC"><rect/></clipPath><rect data-i="green" fill="#0f3d33"/><g clip-path="url(#hdC)"><g data-i="scene"><g data-i="let" fill="#fff"></g><rect data-i="hy" fill="#5fae8d" height="28"/><circle data-i="o" fill="none" stroke="#fff"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path data-i="halo" stroke="#0f3d33"/><path data-i="s" stroke="#ff6a13"/></g></g></g><path data-i="m" fill="none"/></svg></h1>
   <p>Draw maps, set courses, compare routes</p></header>
   <button class="btn" id="pick">Open files</button>
-  <p class="hn">Condes (.wcd), OCAD (.ocd) or Mapper (.omap).<br>Map and courses in two files? Choose both.</p>
+  <p class="hn">Condes (.wcd), OCAD (.ocd) or Mapper (.omap).<br>Purple Pen (.ppen), or map and courses in two files? Choose both.</p>
   <div id="pair"></div>
   <div id="err"></div>
   <button class="btn sec" id="nwNew">New map</button>
@@ -340,7 +340,7 @@ new ResizeObserver(()=>{if(!on)draw(END)}).observe(home); // a turned phone, and
 }
 </script>
 <div id="abo" role="dialog" aria-modal="true" aria-label="About O-Studio"><header><svg id="logoArt" width="28" height="28" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><clipPath id="logoClip"><rect width="64" height="64" rx="14"/></clipPath></defs><g clip-path="url(#logoClip)"><rect width="64" height="64" fill="#0f3d33"/><circle cx="32" cy="32" r="22.5" fill="none" stroke="#ffffff" stroke-width="7"/><path d="M72 -2C60 4 52 12 42 16.5 33 20.5 23 19 23 25.5 23 32 41 31.5 41 38.5 41 45 31 43.5 22 47.5 12 52 4 60 -8 66" fill="none" stroke="#0f3d33" stroke-width="12.5"/><path d="M72 -2C60 4 52 12 42 16.5 33 20.5 23 19 23 25.5 23 32 41 31.5 41 38.5 41 45 31 43.5 22 47.5 12 52 4 60 -8 66" fill="none" stroke="#ff6a13" stroke-width="7"/></g></svg><b>About O-Studio</b><button class="chip" id="abX">Close</button></header><div class="ab" tabindex="-1"><div>
-  <p>O-Studio is a free program for orienteering. Draw the map, set the courses and compare the route choices, on a phone or a computer. It opens and saves files from Condes, OCAD and OpenOrienteering Mapper. Until December 2026 it was called RouteLab, and files made then still open.</p>
+  <p>O-Studio is a free program for orienteering. Draw the map, set the courses and compare the route choices, on a phone or a computer. It opens and saves files from Condes, OCAD and OpenOrienteering Mapper, and opens courses from Purple Pen. Until December 2026 it was called RouteLab, and files made then still open.</p>
   <p>There is nothing to install and no account. Your maps and courses stay on your own device.</p>
   <figure><div id="abW"><video id="abV" muted playsinline preload="none" aria-label="Film of O-Studio: a draft map is made from laser data, a path and boulders are drawn, a course is set, and two route choices are compared on a leg"></video><button id="abP" aria-label="Play the film"><span>▶&#xFE0E; Play</span></button></div><figcaption id="abN">54 seconds, no sound. The place in the film is invented.</figcaption></figure>
   <h2>How to use it</h2>
@@ -438,10 +438,10 @@ $('jfile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)openAny
 const openSome=async(L,home)=>{try{if(await bgTake(L,home))return}catch(e){console.error(e);const m='Could not open this file: '+e.message;if(home)$('err').textContent=m;else toast(m,6000);return}return L.length>1?openMany(L,home):openAny(L[0],home)};
 async function openAny(f,fromHome){
   if(fromHome){$('err').textContent='';$('pair').replaceChildren()}
-  try{if(/^PK\x03\x04/.test(await f.slice(0,4).text())){const A=await mtAutoZip(f);if(A){if(!fromHome){flushSave();exitLeg(false)}await mtOpenAuto(A);return}if(await openZip(f,fromHome))return;const M=(await zipRead(new Uint8Array(await f.arrayBuffer()))).filter(x=>MAP_EXT.test(x.name));if(M.length>1&&M.some(x=>isProj(x.data))){openMany([f],fromHome);return}f=await unzipMap(f)}}catch(e){const m='Could not open this file: '+e.message;if(fromHome)$('err').textContent=m;else toast(m,5000);return}
+  try{if(/^PK\x03\x04/.test(await f.slice(0,4).text())){const A=await mtAutoZip(f);if(A){if(!fromHome){flushSave();exitLeg(false)}await mtOpenAuto(A);return}if(await openZip(f,fromHome))return;const M=(await zipRead(new Uint8Array(await f.arrayBuffer()))).filter(x=>CF_EXT.test(x.name));if(M.length>1&&M.some(x=>isCrs(x.data))||M.some(x=>isPpen(x.data))){openMany([f],fromHome);return}f=await unzipMap(f)}}catch(e){const m='Could not open this file: '+e.message;if(fromHome)$('err').textContent=m;else toast(m,5000);return}
   let json=false;try{json=/^[\uFEFF\s]*\{/.test(await f.slice(0,64).text())}catch(e){}
   if(json){openStateFile(f,fromHome);return}
-  if(isProj(new Uint8Array(await f.slice(0,64).arrayBuffer()))){cfLone(cfStrip(f),fromHome);return}
+  if(isCrs(new Uint8Array(await f.slice(0,600).arrayBuffer()))){cfLone(cfStrip(f),fromHome);return}
   if(!fromHome){flushSave();exitLeg(false)}
   // drop the added ending, so the map keeps its normal name and an earlier version is recognised
   const name=f.name.replace(/(\.(txt|json))+$/i,'').replace(/\.wcd\s*(\(\d+\))$/i,' $1.wcd');
@@ -874,6 +874,7 @@ async function load(file,state){
     for(const s of starts){
       try{ocad=await readOcad(Buffer.from(b.subarray(s)),{quietWarnings:true});off=s;break}catch(e){lastErr=e}
     }
+    if(!ocad&&b[0]===0xAD&&b[1]===0x0C&&u16(b,4)<10)throw new Error('this map is from OCAD '+u16(b,4)+'. O-Studio reads OCAD 10 and newer: save it as a newer version in OCAD first');
     if(!ocad&&lastErr&&/OCAD file version/.test(lastErr.message)&&/\.ocd$/i.test(file.name))throw new Error('this map is from OCAD '+((/\((\d+)\)/.exec(lastErr.message)||[])[1]||'9 or older')+'. O-Studio reads OCAD 10 and newer: save it as a newer version in OCAD first');
     if(!ocad)throw new Error('No map found inside this file'+(lastErr?' ('+lastErr.message+')':''));
     if(!omap)symOld=ocadIsOld(ocad);
@@ -7086,11 +7087,97 @@ function ocdWrite(b,list){
   return cat([out,...syms,...more]);
 }
 
+// ================= PURPLE PEN FILES (.ppen) =================
+// XML with controls, courses and special objects, but no map: only the name of the map file. All places are mm on the paper of that map with y up, so
+// they fit when the same map is opened (the set has paper: true, see cfFit). A course is a chain of course controls; forks and loops are splits in the
+// chain. Read after Purple Pen's own reader (EventDB.cs, © Peter Golde, BSD licence, see third-party/purple-pen.md).
+const isPpen=b=>{try{return /^\uFEFF?\s*(<\?xml[^>]*>\s*)?(<!--[\s\S]*?-->\s*)?<course-scribe-event[\s>]/.test(String.fromCharCode.apply(null,b.subarray(b[0]===0xEF&&b[1]===0xBB?3:0,600)))}catch(e){return false}};
+const PP_MAX=60; // at most this many variations of one course
+function cfPpen(t){
+  const doc=new DOMParser().parseFromString(t.replace(/^\uFEFF/,''),'text/xml'),R=doc.documentElement;if(doc.querySelector('parsererror')||!R||R.localName!=='course-scribe-event')throw new Error('the .ppen file is damaged or not complete');
+  const kid=(e,n)=>[...e.children].filter(c=>c.localName===n),one=(e,n)=>e&&kid(e,n)[0],at=(e,n)=>e&&e.getAttribute(n)||'',num=(e,n)=>{const v=parseFloat(at(e,n));return isFinite(v)?v:0},mm=e=>[num(e,'x')*100,num(e,'y')*100],spots=e=>e?kid(e,'location').map(mm):[],yes=(e,n)=>/^(true|1)$/.test(at(e,n));
+  const ev=one(R,'event'),M=one(ev,'map'),kind=at(M,'kind'),map=(M?M.textContent:'').trim().split(/[\\/]/).pop(),scale=num(M,'scale'),note=[],miss={};
+  if(kind==='PDF'||kind==='bitmap')throw new Error('its map is a '+(kind==='PDF'?'PDF':'picture')+(map?' (“'+map+'”)':'')+'. O-Studio can only read Purple Pen courses made on an OCAD or Mapper map');
+  const controls={},obj={areas:[],bounds:[],marks:[],gaps:[],bends:[]},cuts=[],id={},pt={};let nx=0;
+  // ---- controls. Starts, finishes and map exchange points have no code in Purple Pen
+  const L=kid(R,'control'),used=new Set(),free=p=>{let n=1,c=p;while(used.has(c))c=p+ ++n;used.add(c);return c};
+  for(const e of L)if(at(e,'kind')==='normal'){const c=(one(e,'code')||{textContent:''}).textContent.trim().slice(0,8);if(c&&!used.has(c)){used.add(c);id[at(e,'id')]=c}}
+  for(const e of L){const k=at(e,'kind'),i=at(e,'id'),P=spots(e)[0];if(!P)continue;const [x,y]=P.map(Math.round);
+    if(k==='crossing-point'){const s=num(e,'stretch'),ds=kid(e,'description').map(d=>at(d,'iof-2004-ref'))[0];pt[i]={x,y,s:ds==='13.4'?ds:'13.3'};ppCross(obj,x,y,num(e,'orientation'),s,'C'+ ++nx);continue}
+    if(k==='map-issue'){miss.issue=(miss.issue||0)+1;continue}
+    const type=k==='start'||k==='map-exchange'?1:k==='finish'?4:k==='normal'?0:-1;if(type<0)continue;
+    const code=id[i]||(id[i]=free(type===1?'S':type===4?'F':'?')),d={};
+    for(const q of kid(e,'description')){const b=at(q,'box'),v=at(q,'iof-2004-ref')||q.textContent.trim();if(v)d[b==='all'?'Z':b]=v}
+    const o=controls[code]={code,x,y,type,was:''},c=dscClean(d);if(c)o.d=c;
+    // cuts in the circle, once for each print scale: the map's own if it is there. Old files have 32 bits, 0 = cut away
+    const G=[...kid(e,'circle-gaps'),...kid(e,'gaps')].filter(g=>g.textContent.trim()),g=(G.find(g=>num(g,'scale')===scale)||G[0]),s=g?g.textContent.trim():at(e,'gaps');
+    if(type===0&&s){if(s.includes(':'))for(const q of s.split(',')){const [a,z]=q.split(':').map(Number);if(z>a)cuts.push({c:code,a,z})}
+      else if(/^[01]{1,32}$/.test(s)){const b=s.padStart(32,'0').split('').reverse();if(!b.includes('1'))cuts.push({c:code,a:0,z:360});else for(let j=0;j<32;j++)if(b[j]==='0'&&b[(j+31)%32]==='1'){let n=1;while(b[(j+n)%32]==='0')n++;cuts.push({c:code,a:j*11.25,z:(j+n)*11.25})}}}}
+  // ---- lines between controls: bends, cuts and taped routes
+  const legs={},K=scale/100000; // K: metres for a unit on the map
+  for(const e of kid(R,'leg')){const f=one(e,'flagging'),g=one(e,'gaps');legs[at(e,'start-control')+'>'+at(e,'end-control')]={b:spots(one(e,'bends')),f:at(f,'kind'),fp:f&&f.hasAttribute('x')?mm(f):null,g:g?kid(g,'gap').map(q=>[num(q,'start')*100,num(q,'length')*100]):[]}}
+  const xy=i=>pt[i]?[pt[i].x,pt[i].y]:id[i]&&controls[id[i]]?[controls[id[i]].x,controls[id[i]].y]:null,way=(P,d)=>{for(let i=1;i<P.length;i++){const l=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);if(d<=l||i===P.length-1)return l?[P[i-1][0]+(P[i][0]-P[i-1][0])*d/l,P[i-1][1]+(P[i][1]-P[i-1][1])*d/l]:P[i];d-=l}},
+    len=P=>P.slice(1).reduce((s,p,i)=>s+Math.hypot(p[0]-P[i][0],p[1]-P[i][1]),0),upTo=(P,q)=>{let best=0,bd=Infinity,s=0;for(let i=1;i<P.length;i++){const [ax,ay]=P[i-1],dx=P[i][0]-ax,dy=P[i][1]-ay,l=Math.hypot(dx,dy),t=l?Math.max(0,Math.min(1,((q[0]-ax)*dx+(q[1]-ay)*dy)/l/l)):0,d=Math.hypot(ax+t*dx-q[0],ay+t*dy-q[1]);if(d<bd){bd=d;best=s+t*l}s+=l}return best};
+  // ---- courses
+  const CC={},courses=[],score=[],done=new Set(),straight=new Set();for(const e of kid(R,'course-control'))CC[at(e,'id')]={e,ctl:at(e,'control'),next:at(one(e,'next'),'course-control'),sp:at(e,'variation')?kid(e,'variation').map(q=>at(q,'course-control')):null,loop:at(e,'variation')==='loop',end:at(e,'variation-end')};
+  const put=(name,ids)=>{
+    const co={name,start:'',finish:'',seq:[],was:''},fl=[],np=[],ins={},vis={};let from=null,via=[]; // via: crossing points passed since the last control
+    for(const i of ids){const q=CC[i],c=id[q.ctl];if(pt[q.ctl]){if(from!==null)via.push(q.ctl);continue}if(!c||!controls[c])continue;
+      const o=controls[c],n=vis[c]=(vis[c]??-1)+1;co.seq.push(c);
+      if(o.type===0){if(yes(q.e,'map-exchange'))fl.push({c,n,t:yes(q.e,'map-flip')?'f':'x'});const z=one(q.e,'number-location');if(z){const [x,y]=mm(z);if(npOk([x,y]))np.push({c,n,x:Math.round(x),y:Math.round(y)})}}
+      if(from!==null&&id[from]!==c){const ch=[from,...via,q.ctl],on=id[from]+'>'+c,pts=[];
+        for(let j=1;j<ch.length;j++){const l=legs[ch[j-1]+'>'+ch[j]]||{b:[],g:[]},P=[xy(ch[j-1]),...l.b,xy(ch[j])];pts.push(...l.b,...(j<ch.length-1?[xy(ch[j])]:[]));
+          if(!done.has(on))for(const [s,w] of l.g){const [x,y]=way(P,s+w/2);obj.gaps.push({x:p2(x),y:p2(y),r:p2(w/2),on})}
+          if(ch.length===2&&l.f==='all'){if(o.type===4)o.d={...o.d,Z:'14.1'};else ins[on]={s:at(L.find(e=>at(e,'id')===q.ctl),'kind')==='map-exchange'?'13.5':'13.2',m:len(P)*K}}
+          else if(ch.length===2&&l.f==='beginning-part')ins[on]={s:'13.1',m:(l.fp?upTo(P,l.fp):len(P))*K};
+          else if(l.f==='end-part'&&o.type===4&&j===ch.length-1)o.d={...o.d,Z:'14.2'}}
+        if(via.length)ins[on]={s:pt[via[0]].s};
+        if(!done.has(on)){done.add(on);if(pts.length)obj.bends.push({on,pts:pts.map(p=>p.map(Math.round))});else straight.add(on)}}
+      from=q.ctl;via=[]}
+    if(!co.seq.length)return;co.fl=fl;if(np.length)co.np=np;const I=insClean(ins);if(I)co.ins=I;courses.push(co)};
+  // the letters of the variations, given out in Purple Pen's order: at a fork the other branches first, then the one the chain runs through
+  const letters=first=>{const W={};let n=0;const run=(i,join,skip,deep)=>{for(let k=0,f=true;i&&CC[i]&&i!==join&&k<3000;k++,f=false){const q=CC[i];
+      if(q.sp){for(const s of q.sp)if(!(q.loop&&s===q.sp[0])&&!(s in W)){W[s]=String.fromCharCode((n<26?65:71)+n);n++}
+        if(!(f&&skip)&&deep<40){for(const s of q.sp)if(s!==i)run(s,q.end,true,deep+1);if(!q.loop){run(i,q.end,true,deep+1);i=q.end;continue}}}
+      i=q.next}};run(first,'',false,0);return W};
+  // every way through a course: [code, ids]. A loop is left when all its parts have been run
+  const ways=first=>{const W=letters(first),out=[];let more=false;const go=(i,seq,code,been)=>{for(let k=0;i&&CC[i]&&k<3000;k++){if(out.length>=PP_MAX){more=true;return}const q=CC[i];
+        if(q.sp){const all=!q.loop||q.sp.slice(1).every(s=>been.has(s)),O=q.sp.slice(all?0:1).filter(s=>CC[s]&&CC[s].next&&!been.has(s));
+          if(O.length&&seq.length<1000){for(const s of O)go(CC[s].next,[...seq,s],code+(W[s]||''),new Set([...been,s]));return}}
+        seq=[...seq,i];i=q.next}
+      out.push([code,seq])};go(first,[],'',new Set());return {out,more}};
+  for(const e of kid(R,'course').map((e,i)=>[e,num(e,'order'),i]).sort((a,b)=>a[1]-b[1]||a[2]-b[2]).map(q=>q[0])){
+    const name=(one(e,'name')||{textContent:''}).textContent.replace(/\s+/g,' ').trim()||'Course '+(courses.length+1),first=at(one(e,'first'),'course-control');
+    if(at(e,'kind')==='score'){score.push(name);continue}
+    const {out,more}=ways(first);if(out.length===1){put(name.slice(0,60),out[0][1]);continue}
+    out.sort((a,b)=>a[0].toLowerCase()<b[0].toLowerCase()?-1:1);for(const [c,ids] of out)put(name.slice(0,59-c.length)+' '+c,ids);
+    note.push('“'+name+'” has forks or loops. Each way through it is a course of its own here'+(more?', but only the first '+PP_MAX+' of them':'')+': '+out.slice(0,3).map(q=>name+' '+q[0]).join(', ')+(out.length>3?' …':'')+'.'+(num(one(e,'relay'),'teams')?' The relay teams were not brought along.':''))}
+  // a bend also holds for the line the other way, but not in Purple Pen
+  for(const b of obj.bends.slice()){const r=legRev(b.on);if(straight.has(r))obj.bends.push({on:r,pts:[]})}
+  if(score.length)note.push((score.length===1?'“'+score[0]+'” is a score course':score.map(n=>'“'+n+'”').join(', ')+' are score courses')+'. O-Studio does not have those, so only the controls were added.');
+  // ---- other symbols
+  const N=kid(R,'course').length;let some=false;
+  for(const e of kid(R,'special-object')){const k=at(e,'kind'),P=spots(e).map(p=>p.map(Math.round)),w=one(e,'courses');if(!P.length)continue;const n0=obj.areas.length+obj.bounds.length+obj.marks.length,[x,y]=P[0];
+    if(k==='out-of-bounds'||k==='dangerous-area'){if(P.length>2)obj.areas.push({pts:P,w:35,outline:false,dash:null})}
+    else if(k==='boundary'){if(P.length>1)obj.bounds.push({pts:P,w:35,outline:false,dash:null})}
+    else if(k==='optional-crossing-point')ppCross(obj,x,y,num(e,'orientation'),num(e,'stretch'),'C'+ ++nx);
+    else if(k==='forbidden-route'||k==='first-aid'||k==='water')obj.marks.push({t:k==='water'?'drink':k==='first-aid'?'aid':'x',x,y,ang:0});
+    else if(k!=='descriptions')miss[k]=(miss[k]||0)+1;
+    if(obj.areas.length+obj.bounds.length+obj.marks.length>n0&&w&&!yes(w,'all')&&new Set(kid(w,'course').map(q=>at(q,'course')).filter(v=>+v>0)).size<N)some=true}
+  if(some)note.push('Some symbols, such as forbidden areas, belong to certain courses in Purple Pen. Here they are shown on all courses.');
+  const nm={issue:'map issue point',text:'text',image:'picture',line:'drawn line',rectangle:'rectangle',ellipse:'ellipse','white-out':'white area','registration-mark':'registration mark','temporary-construction':'temporary construction'},gone=Object.keys(miss).map(k=>plural(miss[k],nm[k]||'unknown symbol'));
+  if(gone.length)note.push('Not brought along: '+gone.join(', ')+'.');
+  return {controls,courses,obj,cuts,note,map,scale,paper:true,from:'Purple Pen'};
+}
+// a crossing point: Purple Pen's way through runs up the page and is turned from there, O-Studio's runs to the right. A stretched one is a crossing section
+function ppCross(obj,x,y,o,s,code){const ang=Math.round(((o+90)%360+360)%360*10)/10%360;obj.marks.push(s>0?{t:'sect',x,y,ang,l:Math.max(100,Math.min(3000,Math.round(s*50)))}:{t:'cross',x,y,ang,code})}
+
 // ================= MAP AND COURSES FROM TWO FILES =================
-// One file has the map, the other the courses of the same area: an OCAD course setting project (.ocd without a map), or a .wcd or
-// .omap that has its courses on another map. The map file is opened as always; the courses are put on it as one edit, so they are
+// One file has the map, the other the courses of the same area: an OCAD course setting project (.ocd without a map), a Purple Pen file,
+// or a .wcd or .omap that has its courses on another map. The map file is opened as always; the courses are put on it as one edit, so they are
 // saved with that map and can be undone. Neither file is changed.
 const isProj=b=>b.length>48&&b[0]===0xAD&&b[1]===0x0C&&b[2]===1&&u16(b,4)>=10; // OCAD file type 1: course setting project
+const isCrs=b=>isProj(b)||isPpen(b),CF_EXT=/\.(wcd|ocd|omap|xmap|ppen)$/i; // courses without a map; what may be in a .zip
 let cfWait=false; // a map is being opened that gets courses from another file: no questions about routes yet
 const cfStrip=f=>{const n=f.name.replace(/(\.(txt|json))+$/i,'');return n===f.name?f:new File([f],n)};
 const cfErr=(m,home)=>{if(home)$('err').textContent=m;else toast(m,6000)};
@@ -7121,6 +7208,7 @@ function cfOcad(oc){
 }
 // any file -> its courses, with the place of its map: {name,controls,courses,obj,geo,note,map}
 async function cfRead(f,b){
+  if(isPpen(b)){const s=cfPpen(new TextDecoder().decode(b));return {...s,name:f.name.replace(/^[0-9a-f]{8}-/,'').replace(/\.ppen$/i,''),geo:{E:0,N:0,a:0,k:(s.scale||10000)/100000,z:0,g:false}}}
   let oc,s;
   if(isOmapXml(b)){oc=readOmap(new TextDecoder().decode(b));s={...oc.own,note:[]}}
   else{let off=-1,err;for(const i of isProj(b)?[0]:findOcadStarts(b))try{oc=await readOcad(Buffer.from(b.subarray(i)),{quietWarnings:true});off=i;break}catch(e){err=e}
@@ -7131,17 +7219,23 @@ async function cfRead(f,b){
 // a set in the places of the open map. Throws when it belongs somewhere else.
 function cfFit(s){
   const G=mtGeo(),n=Object.keys(s.controls).length;if(s.geo.g&&G.g&&s.geo.z&&G.z&&s.geo.z!==G.z)throw new Error('its courses are in another coordinate system than this map');
-  const T=mtTo(s.geo,G),f=T?T.f:(x,y)=>[x,y],turn=T?T.da*180/Math.PI:0,note=[...s.note],pt=p=>f(p[0],p[1]).map(p2),controls={};let out=0;
+  const T=s.paper?null:mtTo(s.geo,G),f=T?T.f:(x,y)=>[x,y],turn=T?T.da*180/Math.PI:0,note=[...s.note],pt=p=>f(p[0],p[1]).map(p2),controls={};let out=0;
   for(const c in s.controls){const o=s.controls[c],[x,y]=f(o.x,o.y).map(Math.round),Y=flipSum-y;controls[c]={...o,x,y};if(x<base.x||x>base.x+base.w||Y<base.y||Y>base.y+base.h)out++}
   if(n&&out===n)throw new Error('all its controls lie outside this map. Are the two files from the same area?');
   if(out)note.push(plural(out,'control')+' of '+n+' lie outside the map.');
-  if(!s.geo.g||!G.g)note.push('One of the files has no real-world position, so the courses were placed by their position on the paper. Check that the controls are in the right places.');
+  const gaps=(s.obj.gaps||[]).slice();
+  if(s.paper){ // the places are only right on the same map, and only its name can tell
+    const N=n=>String(n).replace(/^[0-9a-f]{8}-/,'').replace(/ (?:RouteLab|O-Studio)(?=( ?\(\d+\))?\.\w+$)/,'').replace(/\s*\(\d+\)(?=\.\w+$)/,'').trim().toLowerCase(),sc=s.scale&&mapScale&&Math.abs(s.scale/mapScale-1)>.01;
+    if(!s.map||N(s.map)!==N(fileName)||sc)note.push((s.map?s.from+' used the map “'+s.map+'”'+(sc?' in 1:'+s.scale:'')+'. The open one is “'+fileName+'”'+(sc?' in 1:'+mapScale:'')+'. ':'')+'The places are only right if it is the same map, so check that the controls are where they should be.');
+    const R=crR();for(const q of s.cuts){const c=s.controls[q.c],h=(q.z-q.a)*Math.PI/360,m=(q.a+q.z)*Math.PI/360;gaps.push({x:p2(c.x+R*Math.cos(m)),y:p2(c.y+R*Math.sin(m)),r:p2(h>=Math.PI/1.01?2.2*R:2*R*Math.sin(h/2)),on:q.c})}}
+  else if(!s.geo.g||!G.g)note.push('One of the files has no real-world position, so the courses were placed by their position on the paper. Check that the controls are in the right places.');
   const poly=L=>L.map(o=>({...oPlain(o),pts:o.pts.map(pt)}));
   const far=q=>{const c=s.controls[q.c],[a,b]=f(c.x,c.y),[x,y]=f(c.x+q.x,c.y+q.y);return {...q,x:Math.round(x-a),y:Math.round(y-b)}};
-  return {...s,courses:s.courses.map(co=>co.np?{...co,np:co.np.map(far)}:co),note,controls,obj:{areas:poly(s.obj.areas),bounds:poly(s.obj.bounds),marks:s.obj.marks.map(m=>{const [x,y]=f(m.x,m.y).map(Math.round);return {...m,x,y,ang:(m.ang||0)-(m.t==='cross'||m.t==='x'||m.t==='sect'?turn:0)}}),gaps:(s.obj.gaps||[]).map(g=>{const [x,y]=f(g.x,g.y).map(p2);return {...g,x,y,r:g.r*(T?T.r:1)}}),bends:(s.obj.bends||[]).map(b=>({...b,pts:b.pts.map(q=>f(q[0],q[1]).map(Math.round))}))}};
+  return {...s,courses:s.courses.map(co=>co.np?{...co,np:co.np.map(far)}:co),note,controls,obj:{areas:poly(s.obj.areas),bounds:poly(s.obj.bounds),marks:s.obj.marks.map(m=>{const [x,y]=f(m.x,m.y).map(Math.round);return {...m,x,y,ang:(m.ang||0)-(m.t==='cross'||m.t==='x'||m.t==='sect'?turn:0)}}),gaps:gaps.map(g=>{const [x,y]=f(g.x,g.y).map(p2);return {...g,x,y,r:g.r*(T?T.r:1)}}),bends:(s.obj.bends||[]).map(b=>({...b,pts:b.pts.map(q=>f(q[0],q[1]).map(Math.round))}))}};
 }
 const cfNear=(a,b)=>a.type===b.type&&Math.hypot(a.x-b.x,a.y-b.y)*AN_k()<.5;
-const cfSame=(co,s,old)=>co.seq.length===old.seq.length&&co.seq.every((c,i)=>s.controls[c]&&controls[old.seq[i]]&&cfNear(s.controls[c],controls[old.seq[i]]));
+const cfSame=(co,s,old)=>co.seq.length===old.seq.length&&co.seq.every((c,i)=>s.controls[c]&&controls[old.seq[i]]&&cfNear(s.controls[c],controls[old.seq[i]]))&&(!s.paper||cfFl(co)===cfFl(old));
+const cfFl=co=>(co.fl||[]).map(q=>{let n=q.n;return co.seq.findIndex(c=>c===q.c&&!n--)+q.t}).sort().join(); // where the map is flipped or exchanged
 // put a fitted set on the map. mode 'file': a course with the same name is replaced; 'both': it is added beside it
 function cfPut(s,mode){
   const R={add:[],upd:[],same:0,ctl:0,cls:[]};let ob=false;
@@ -7155,8 +7249,9 @@ function cfPut(s,mode){
       if(q&&back&&mode==='file'&&q.type===o.type&&!kept.has(c)){controls[c]={...q,x:o.x,y:o.y,...(o.d?{d:o.d}:{})};to[c]=c;moved.push(c);continue}
       const code=controls[c]||s.controls[c]&&had[c]?edNext(o.type):c;to[c]=code;controls[code]={code,x:o.x,y:o.y,type:o.type,was:'',...(o.d?{d:o.d}:{})};R.ctl++}
     const npTo=co=>(e=>e?{np:e}:{})(npClean((co.np||[]).filter(q=>to[q.c]).map(q=>({...q,c:to[q.c]})),()=>true));
-    for(const co of todo){const seq=co.seq.map(c=>to[c]).filter(Boolean),i=rep.get(co);if(i!==undefined){const {ins,np,...old}=courses[i];courses[i]={...old,seq,...npTo(co)};R.upd.push(co.name);R.cls.push([co.name,courses[i]]);continue}
-      let nm=co.name;for(let n=2;courses.some(c=>c.name===nm);n++)nm=co.name.slice(0,55)+' ('+n+')';courses.push({name:nm,start:'',finish:'',seq,was:'',...npTo(co)});R.add.push(nm);R.cls.push([co.name,courses[courses.length-1]])}
+    const more=co=>{const fl=flClean((co.fl||[]).filter(q=>to[q.c]).map(q=>({...q,c:to[q.c]})),()=>true),ins=insClean(Object.fromEntries(Object.entries(co.ins||{}).map(([k,v])=>[k.split('>').map(c=>to[c]||'').join('>'),v])));return {...(fl?{fl}:{}),...(ins?{ins}:{}),...npTo(co)}};
+    for(const co of todo){const seq=co.seq.map(c=>to[c]).filter(Boolean),i=rep.get(co);if(i!==undefined){const {ins,np,...old}=courses[i];if(s.paper||co.fl)delete old.fl;courses[i]={...old,seq,...more(co)};R.upd.push(co.name);R.cls.push([co.name,courses[i]]);continue}
+      let nm=co.name;for(let n=2;courses.some(c=>c.name===nm);n++)nm=co.name.slice(0,55)+' ('+n+')';courses.push({name:nm,start:'',finish:'',seq,was:'',...more(co)});R.add.push(nm);R.cls.push([co.name,courses[courses.length-1]])}
     const eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
     for(const [L,N] of [[areas,s.obj.areas],[bounds,s.obj.bounds]])for(const o of N)if(!L.some(q=>eq(q.pts,o.pts))){L.push(o);ob=true}
     for(const m of s.obj.marks){if(marks.some(q=>q.t===m.t&&Math.hypot(q.x-m.x,q.y-m.y)<2))continue;const q={...m};if(q.t==='cross'){let n=1;while(controls['C'+n])n++;q.code='C'+n;controls[q.code]={code:q.code,x:q.x,y:q.y,type:2,was:''}}marks.push(q);ob=true}
@@ -7192,7 +7287,7 @@ async function cfAdd(sets,fresh){
 async function cfLone(f,home){
   let s;try{s=await cfRead(f,new Uint8Array(await f.arrayBuffer()))}catch(e){cfErr('Could not open this file: '+e.message,home);return}
   const pick=()=>{const i=document.createElement('input');i.type='file';i.multiple=true;i.id='cf_in';i.hidden=true;document.body.append(i);i.onchange=()=>{const L=[...i.files];i.remove();if(L.length){$('modal').classList.remove('on');openMany([...L,f],home)}};i.oncancel=()=>i.remove();i.click()};
-  const what='<b>'+esc(s.name)+'</b> has '+plural(s.courses.length,'course')+', but no map.',hint=s.map?' In OCAD it was used with the map “'+esc(s.map)+'”.':'';
+  const what='<b>'+esc(s.name)+'</b> has '+plural(s.courses.length,'course')+', but no map.',hint=s.map?' In '+(s.from||'OCAD')+' it was used with the map “'+esc(s.map)+'”.':'';
   if(home){const b=$('pair');b.innerHTML='<div style="padding:0 0 8px">'+what+hint+'</div><button class="btn" id="cf_m">Choose its map…</button>';$('cf_m').onclick=pick;b.scrollIntoView({block:'nearest'});return}
   $('mbox').innerHTML='<h3>Courses without a map</h3><div style="padding:0 0 10px">'+what+hint+'</div><div class="rb"><button class="btn" id="cf_h" style="padding:10px 16px">Put them on this map</button><button class="btn sec" id="cf_m" style="padding:10px 16px">Choose another map…</button><button class="btn sec" id="cf_x" style="margin-left:auto;padding:10px 16px">Cancel</button></div><div class="note" style="padding:8px 0 0">Open now: '+esc(mapName(fileName))+'</div>';
   $('modal').classList.add('on');$('cf_x').onclick=()=>$('modal').classList.remove('on');$('cf_m').onclick=pick;
@@ -7203,9 +7298,9 @@ async function openMany(files,home){
   if(home){$('err').textContent='';$('pair').replaceChildren()}
   try{
     const L=[];for(const f0 of files){let f=cfStrip(f0),b=new Uint8Array(await f.arrayBuffer());
-      if(b[0]===0x50&&b[1]===0x4B){for(const x of await zipRead(b))if(MAP_EXT.test(x.name))L.push({f:new File([x.data],x.name),b:x.data});continue}
-      if(!isOmapXml(b)&&!findOcadStarts(b).length)throw new Error('“'+f0.name+'” is not a map or a file with courses');L.push({f,b})}
-    const maps=L.filter(q=>!isProj(q.b)),set=q=>cfRead(q.f,q.b).catch(e=>{throw new Error('“'+q.f.name+'” could not be read: '+e.message)});
+      if(b[0]===0x50&&b[1]===0x4B){for(const x of await zipRead(b))if(CF_EXT.test(x.name))L.push({f:new File([x.data],x.name),b:x.data});continue}
+      if(!isPpen(b)&&!isOmapXml(b)&&!findOcadStarts(b).length)throw new Error('“'+f0.name+'” is not a map or a file with courses');L.push({f,b})}
+    const maps=L.filter(q=>!isCrs(q.b)),set=q=>cfRead(q.f,q.b).catch(e=>{throw new Error('“'+q.f.name+'” could not be read: '+e.message)});
     if(!maps.length){if(L.length===1){cfLone(L[0].f,home);return}throw new Error('these files have courses, but none of them has the map. Choose the map file too')}
     let map=maps[0];
     if(maps.length>1){for(const q of maps)q.s=await set(q);const bare=maps.filter(q=>!q.s.courses.length&&!Object.keys(q.s.controls).length);
@@ -7924,7 +8019,7 @@ async function zipRead(b){ // [{name,data}] of the maps and routes files inside
   const V=new DataView(b.buffer,b.byteOffset,b.length),out=[];let e=b.length-22;while(e>=0&&V.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error('the .zip file is damaged');
   let p=V.getUint32(e+16,true);
   for(let i=V.getUint16(e+10,true);i>0;i--){const me=V.getUint16(p+10,true),zl=V.getUint32(p+20,true),nl=V.getUint16(p+28,true),lo=V.getUint32(p+42,true),name=new TextDecoder().decode(b.subarray(p+46,p+46+nl)).split(/[\\/]/).pop();
-    p+=46+nl+V.getUint16(p+30,true)+V.getUint16(p+32,true);if(!/\.(wcd|ocd|omap|xmap|map|json)$/i.test(name)||name[0]==='.')continue;
+    p+=46+nl+V.getUint16(p+30,true)+V.getUint16(p+32,true);if(!/\.(wcd|ocd|omap|xmap|map|json|ppen)$/i.test(name)||name[0]==='.')continue;
     const s=lo+30+V.getUint16(lo+26,true)+V.getUint16(lo+28,true),z=b.slice(s,s+zl);if(me!==0&&me!==8)throw new Error('this kind of .zip is not supported');
     out.push({name,data:me?await pump(z,new DecompressionStream('deflate-raw')):z})}
   return out;
