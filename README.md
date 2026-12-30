@@ -43,6 +43,7 @@ adds `dist/site/gen/`, the part that makes maps from laser data. It needs Git an
 | `entry.js`, `emptyfs.js` | What is bundled into the app: the OCAD reader and Buffer |
 | `build.mjs` | Puts the bundle into the app |
 | `icon.svg` | The logo |
+| `site/share.png` | The picture beside a link to the website, made by `tools/share_picture.mjs` |
 | `site/` | Files only the website needs: icons and the web app manifest |
 | `.github/workflows/website.yml` | Puts the website online |
 | `tools/build_generator.sh` | Fetches a fixed version of [AutOmap](https://github.com/runrah/automap), which makes draft maps from laser data, and builds it for the website |

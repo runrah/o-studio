@@ -58,7 +58,18 @@ let page = once(links('licences.html'), '<title>O-Studio</title>', `<title>O-Stu
 <meta name="description" content="Free orienteering course setting and route choice analysis for Condes, OCAD and OpenOrienteering Mapper files. Runs in your browser.">
 <meta name="theme-color" content="#0f3d33">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-180.png">`)
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="O-Studio">
+<meta property="og:title" content="O-Studio">
+<meta property="og:description" content="Draw maps, set courses, compare routes. Free orienteering program that runs in your browser.">
+<meta property="og:url" content="${SITE}">
+<meta property="og:image" content="${SITE}share.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The name O-Studio, with the O as a control ring and the S as a route">
+<meta name="twitter:card" content="summary_large_image">`)
 page = once(page, '<script type="application/json" id="claude-artifacts-manifest">{"permissions":["full-access"]}</script>\n', '')
 rmSync(root + 'dist/site', { recursive: true, force: true })
 cpSync(root + 'site', root + 'dist/site', { recursive: true })
