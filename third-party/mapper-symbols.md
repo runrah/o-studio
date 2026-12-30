@@ -14,7 +14,7 @@ Licence: GNU General Public License, version 3 or (at your option) any later ver
 - Symbols the IOF has added or changed since then were made from the sizes in the specifications. The whole ISMTBOM 2022 set was
   put together this way, from the other sets and new symbols. The script shows each one.
 
-The indoor set (ISInOM 2027) is not from Mapper. `tools/add_indoor_set.py` makes it from the numbers, names and sizes in the IOF's O-Map Wiki.
+The indoor set (ISInOM 2027) is not from Mapper. `tools/add_indoor_set.py` makes it from the symbol file "ISInOM, Revision 6.7 - International Specification for Indoor Orienteering Maps" of the IOF Map Commission, (c) International Orienteering Federation, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Changes: numbers written shorter, texts and course symbols left out, one arrow turned round, the dots of the curtain closer together, and the symbols 1299 and 1720.2 to 1720.6 added.
 Sizes and colours the wiki does not give as text are O-Studio's own estimates, and symbol 1299 is O-Studio's own.
 
 The specifications are by the International Orienteering Federation. They were used for sizes and names; no text or pictures are copied.
