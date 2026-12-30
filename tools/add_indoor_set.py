@@ -4,14 +4,15 @@ Usage: add_indoor_set.py app.src.html        (run it after make_symbol_sets.py, 
 Numbers, names and meanings follow the IOF's O-Map Wiki, https://omapwiki.orienteering.sport/specifications/isinom/ (read December 2026).
 Sizes the wiki states: walls 0.8 and 0.4 mm, partition 0.25 mm, white gap 0.4 mm. EVERY OTHER SIZE, PATTERN AND COLOUR VALUE IS AN ESTIMATE,
 because the wiki's text gives only the name of the colour ("middle red"). Compare with the IOF's own symbol files before using a map in a race.
-Course symbols (17xx) are left out, except the one-way arrows and the funnel tape, which the route finder needs. Texts are left out as in the other sets.
-1299 is O-Studio's own: a line from a staircase to the same staircase on another floor.
+Course symbols (17xx) are left out, except the map flip points, the one-way arrows and the funnel tape, which the route finder needs. Texts are left out as in the other sets.
+1720.2 to 1720.6 are O-Studio's own: 2 to 6 of the IOF's flip points (1720) in one symbol, set as on a dice.
+1299 is O-Studio's own too: a line from a staircase to the same staircase on another floor.
 """
 import base64, gzip, json, math, re, sys
 
 R = lambda v: str(int(round(v)))
 # name, c m y k, ink. The first lies on top
-COL = [('Stairs link', (0, .5, 1, 0), 'ORANGE:1'), ('Grey over the map', (0, 0, 0, .5), 'BLACK:0.5'), ('Dark purple', (.5, 1, 0, .25), 'PURPLE:1'),
+COL = [('Stairs link', (0, .5, 1, 0), 'ORANGE:1'), ('Dark green for flip points', (.9, .2, .9, .35), 'GREEN:1,BLACK:0.4'), ('Grey over the map', (0, 0, 0, .5), 'BLACK:0.5'), ('Dark purple', (.5, 1, 0, .25), 'PURPLE:1'),
        ('Orange for one way', (0, .6, 1, 0), 'ORANGE:1'), ('White over stairs', (0, 0, 0, 0), 'BLACK:0'), ('Black 100%', (0, 0, 0, 1), 'BLACK:1'), ('Blue 70%', (.7, 0, 0, 0), 'BLUE:0.7'),
        ('Black 50%', (0, 0, 0, .5), 'BLACK:0.5'), ('Brown 100%', (0, .56, 1, .18), 'BROWN:1'), ('Green 100%', (.76, 0, .91, 0), 'GREEN:1'), ('Dark red', (0, .85, .75, .2), 'RED:1'),
        ('Dark blue', (.95, .55, 0, .15), 'BLUE:1'), ('Middle red', (0, .55, .45, 0), 'RED:0.6'), ('Middle blue', (.55, .25, 0, 0), 'BLUE:0.6'), ('Light red for ramps', (0, .3, .25, 0), 'RED:0.3'),
@@ -77,6 +78,9 @@ tag = point(el(line(BR, 200), (0, 0), (0, 500)))
 arrow = lambda col, s: point(poly(col, [(-.5 * s, -.45 * s), (.6 * s, 0), (-.5 * s, .45 * s)]))
 bars = lambda col: point(el(line(col, 180), (-300, 350), (-100, -350)), el(line(col, 180), (100, 350), (300, -350)))
 wc = C['Blue 100% for area features']
+FG = C['Dark green for flip points']
+dice = {1: [(0, 0)], 2: [(-1, 1), (1, -1)], 3: [(-1, 1), (0, 0), (1, -1)], 4: [(-1, -1), (-1, 1), (1, -1), (1, 1)], 5: [(-1, -1), (-1, 1), (0, 0), (1, -1), (1, 1)], 6: [(-1, -1), (-1, 0), (-1, 1), (1, -1), (1, 0), (1, 1)]}
+flip = lambda n: point(*[poly(FG, [(x * 650 + 380 * math.cos(math.radians(a)), y * 650 + 380 * math.sin(math.radians(a))) for a in range(0, 360, 20)]) for x, y in dice[n]])
 SYM = [
     ('1101', 'Temporary building body', area(C['Grey over the map'])),
     ('1102', 'Outer wall', line(BK, 800)),
@@ -114,7 +118,7 @@ SYM = [
     ('1220', 'Ramp to next floor down', area(C['Light blue for ramps'])),
     ('1222', 'Non-runnable area', area(C['Purple 25%'])),
     ('1223', 'Distinct floor marking', line(BK, 100)),
-    ('1299', 'Stairs link between floors (O-Studio, not an IOF symbol)', line(C['Stairs link'], 250, 1200, 700)),
+    ('1299', 'Link between stairs or passages (O-Studio, not an IOF symbol)', line(C['Stairs link'], 250, 1200, 700)),
     ('1302', 'Toilet or urinal', point(r=250, col=-1, ow=150, ocol=wc)),
     ('1303', 'Shower', point(el(line(wc, 200), (0, -400), (0, 100)), el(line(wc, 200), (-300, 100), (300, 100)))),
     ('1304', 'Sink', point(box(wc, 600, 350))),
@@ -142,6 +146,8 @@ SYM = [
     ('526', 'Sculpture or small monument', point(r=130, col=BK, ow=0) .replace('elements="0">', 'elements="1">' + f'<element>{point(r=300, ow=180, ocol=BK)}<object type="0"><coords count="1">0 0;</coords></object></element>')),
     ('530', 'Prominent feature, ring', point(r=300, ow=180, ocol=BK)),
     ('531', 'Prominent feature, cross', point(el(line(BK, 200), (-400, -400), (400, 400)), el(line(BK, 200), (-400, 400), (400, -400)))),
+    ('1720', 'Map flip point', flip(1)),
+    *[(f'1720.{n}', f'Map flip points, {n} together', flip(n)) for n in (2, 3, 4, 5, 6)],
     ('1771.1', 'One way passage, one large arrow', arrow(C['Orange for one way'], 2400)),
     ('1771.2', 'One way passage, line of arrows', line(-1, 0, **mid(arrow(C['Orange for one way'], 1100), 1800, 900))),
     ('1775', 'Uncrossable border (funnel tape)', line(C['Dark purple'], 300)),
