@@ -15,6 +15,6 @@ Licence: GNU General Public License, version 3 or (at your option) any later ver
   put together this way, from the other sets and new symbols. The script shows each one.
 
 The indoor set (ISInOM 2027) is not from Mapper. `tools/add_indoor_set.py` makes it from the numbers, names and sizes in the IOF's O-Map Wiki.
-Sizes and colours the wiki does not give as text are RouteLab's own estimates, and symbol 1299 is RouteLab's own.
+Sizes and colours the wiki does not give as text are O-Studio's own estimates, and symbol 1299 is O-Studio's own.
 
 The specifications are by the International Orienteering Federation. They were used for sizes and names; no text or pictures are copied.

@@ -20,13 +20,13 @@ await tool('s');await tap(at(0,10,12));await tool('f');await tap(at(1,10,12));aw
 await p.evaluate(()=>__mt.setMode('r'));await p.waitForTimeout(400);await shut();await p.evaluate(()=>document.querySelector('#zf').click());await p.waitForTimeout(300);
 const rts=()=>p.evaluate(()=>__in.R().filter(r=>r.auto).map(r=>({t:r.st&&Math.round(r.st.time),bad:!r.st||r.st.invalid,x:(r.pts.find((q,i)=>i&&__in.jump(r.pts[i-1],q))||[0])[0]})).sort((a,b)=>a.t-b.t));
 const west=x=>x<at(0,10,0)[0]&&x>at(0,0,0)[0],mid=x=>x>at(0,20,0)[0]&&x<at(0,36,0)[0];
-let s=await S(),R=await rts();ok('RouteLab links two, the third has no partner',s.n===2&&!s.mine&&s.loose===2,s);ok('fastest by the west stairs',R.length&&west(R[0].x)&&!R[0].bad,R);
+let s=await S(),R=await rts();ok('O-Studio links two, the third has no partner',s.n===2&&!s.mine&&s.loose===2,s);ok('fastest by the west stairs',R.length&&west(R[0].x)&&!R[0].bad,R);
 ok('Stairs button in Routes',await p.evaluate(()=>getComputedStyle(document.querySelector('#stb')).display!=='none'));
 if(phone)await p.evaluate(()=>document.querySelector('#stb').click());else await p.click('#stb');await p.waitForTimeout(300);ok('says what to do',/stairs to link them/.test(await info())&&/2 staircases without a link/.test(await info()),await info());await shot('on');
 ok('no Undo of what was done before',!await p.evaluate(()=>[...document.querySelectorAll('#mbtn button')].some(b=>b.textContent==='Undo')));
 await tap(at(0,25,6));ok('first one chosen',/Now (tap|click) the same stairs/.test(await info()),await info());await tap(at(1,31,26));await idle();s=await S();ok('linked by hand',s.n===3&&s.mine===1&&!s.loose,s);await shot('linked');
 await tap(at(0,5,22));ok('a linked one can be removed',/To move the link/.test(await info()),await info());await shot('sel');ok('Remove link',await bar('Remove link'));await p.waitForTimeout(300);await idle();s=await S();R=await rts();
-ok('removed, and not put back by RouteLab',s.n===2&&s.cut===2&&!s.loose,s);ok('routes no longer use it',R.length&&R.every(r=>!west(r.x)&&!r.bad)&&mid(R[0].x),R);
+ok('removed, and not put back by O-Studio',s.n===2&&s.cut===2&&!s.loose,s);ok('routes no longer use it',R.length&&R.every(r=>!west(r.x)&&!r.bad)&&mid(R[0].x),R);
 await bar('Undo');await p.waitForTimeout(400);await idle();s=await S();R=await rts();ok('Undo brings it back, routes too',s.n===3&&!s.cut&&west(R[0].x),[s,R]);
 await p.evaluate(()=>document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'y',ctrlKey:true,bubbles:true})));await p.waitForTimeout(400);await idle();s=await S();ok('Redo',s.n===2&&s.cut===2,s);
 // move: the east stairs lead to the west ones above
@@ -41,7 +41,7 @@ await p.keyboard.press('Escape');ok('Esc closes',!await info());
 if(!await p.evaluate(()=>!!document.querySelector('#inE')))await p.evaluate(()=>{const b=document.querySelector('#tglA');if(!b.classList.contains('on'))b.click();else [...document.querySelectorAll('#tabs button')].find(b=>b.textContent==='Analysis').click()});await p.waitForTimeout(400);
 await p.evaluate(()=>document.querySelector('#inE').click());await p.waitForTimeout(300);ok('the button in Analysis opens it',!!await info()&&(!phone||await p.evaluate(()=>getComputedStyle(document.querySelector('#mbar')).display!=='none')));
 await p.evaluate(()=>__mt.setMode('c'));await p.waitForTimeout(300);ok('closed in another tab',!await info());
-// saved by a RouteLab whose search was not as good yet: a leg noted as impossible is searched again by itself, once
+// saved by a O-Studio whose search was not as good yet: a leg noted as impossible is searched again by itself, once
 const old=()=>p.evaluate(()=>{const k=Object.keys(localStorage).find(k=>k.startsWith('wcdviewer.found.'))||'wcdviewer.found.'+Object.keys(localStorage).find(k=>k.startsWith('wcdviewer.routes.')).slice(17),f=k.slice(16),c=__wcdTest.ctls(),q=__wcdTest.seqs()[0][1],a=c[q[0]],b=c[q[1]];
   localStorage.setItem(k,'3');localStorage.setItem('wcdviewer.nofind.'+f,JSON.stringify([[q[0]+'>'+q[1],a.x,a.y,b.x,b.y].join()]));const R=__in.R();R.splice(0,R.length);__in.again();return k});
 const fk=await old();await p.waitForTimeout(300);await idle();await p.waitForTimeout(300);const up=await p.evaluate(k=>[localStorage.getItem(k),__in.R().filter(r=>r.auto).length,localStorage.getItem(k.replace('found','nofind'))],fk);ok('a leg that an older version gave up is found by itself',up[0]==='5'&&up[1]>0&&!/>/.test(up[2]||''),up);

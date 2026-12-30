@@ -1,4 +1,4 @@
-# How RouteLab works inside
+# How O-Studio works inside
 
 `app.src.html` is one file, split into blocks with `// ==== NAME ====` headings. The comments at the top of each block say more than this page does.
 
@@ -16,7 +16,7 @@
 - Map units are 0.01 mm with y up, as in OCAD. `flipSum - y` gives the drawing's y. `toS` and `fromS` go to and from the turned view in leg view.
 - To projected metres: `E = E0 + k(cos a X + sin a Y)`, `N = N0 + k(-sin a X + cos a Y)`, where a is the grivation.
 
-## Files RouteLab reads
+## Files O-Studio reads
 
 - `.wcd`: an MFC archive (header `fa fa 00 00`, Unicode CStrings) with a whole OCAD map inside (header `AD 0C`, its length in the 4 bytes at start - 8), then controls, courses and classes. Newer and older Condes write the course header differently, see `courseAt()`.
 - The number in the 2 bytes at offset 4 of a `.wcd` is the version of Condes: 10704 is 10.7.4, 11100 is 11.1. The Condes data begins at the class name `COCADBackgroundMap`, but a file without background maps does not have it; `condesStart()` then takes the end of the OCAD map. Tried with files from 10.7.4, 10.8.18 and 11.1.
@@ -28,7 +28,7 @@
 - Two files at once (`openMany`): one is the map, the others have the courses (a project, or a `.wcd` or `.omap` with courses). `cfFit` moves them by the georeferences and refuses courses that lie outside the map. `cfPut` adds them as one edit, so they are saved with the map file and can be undone. The same file again adds nothing; a changed one asks. A project opened alone goes onto the open map, or asks for its map (`cfLone`).
 - Files are recognised by content, not name, because phones may add `.txt`. A file starting with `{` is a routes file.
 
-## Files RouteLab writes
+## Files O-Studio writes
 
 - The opened file is never changed. The result is read back and compared before it is handed out.
 - `.wcd` (`wcdWrite`) is patched, never rebuilt: controls and courses are two counted, untagged lists, so records can be added without disturbing class numbers. No change gives an identical file. `W_TPL` holds patterns for a new control and course, with dummy places.
@@ -37,10 +37,10 @@
 - Not written to `.wcd`: changed control descriptions (the file keeps the ones made in Condes), first aid, refreshments, forbidden routes, crossing sections, registration marks. The save dialog says so.
 - Condes 10.7.4 differs in two ways: a course can carry its own page setup behind its data (`W_PAGE` to `W_PEND`, with the number of the course in it), and a control has 4 bytes less in each of its eight number settings, so the pattern for a new control is shortened. Forbidden areas cannot be added when the file has no `CCondesCourseElement`; saving then stops with a message. Changed files have not been opened in Condes 10, and the save dialog says that too.
 - In files from Condes 10 a control, and its entry in a course, can carry something for five canvases instead of one: a count, then that many numbered values of which only the first is filled in (`wPlace`, `wPer`). A course can also have an empty place for page setups (`W_NOPG`). A new course cannot be saved into such a file unless it has a course to use as pattern; saving then stops with a message.
-- `.omap` (`omapWrite`): a map part of its own with symbols named "RouteLab ...", objects tagged `routelab`.
+- `.omap` (`omapWrite`): a map part of its own with symbols named "O-Studio ...", objects tagged `routelab`.
 - `.ocd` (`ocdWrite`): appended objects with the map's own 701 to 713 symbols. A drawing only, not OCAD course setting data.
 - Checked by opening in Mapper 0.9.5: `.omap` and `.ocd`. Not yet checked: `.wcd` in Condes, `.ocd` in OCAD.
-- Inside a Claude artifact, downloads refuse map files, so they are packed in a `.zip`, which RouteLab can also open.
+- Inside a Claude artifact, downloads refuse map files, so they are packed in a `.zip`, which O-Studio can also open.
 
 ## Saved on the device
 
@@ -65,11 +65,11 @@ Keys keep the app's old name, `wcdviewer`, so that saved work still opens.
 
 ## A folder on the computer (OneDrive, Dropbox)
 
-- Only on the website, in Chrome and Edge on a computer (`fsWeb()`: needs `showDirectoryPicker` and a page that is not in a frame). RouteLab only writes files in the folder the user chose; the user's own sync program sends them on. Nothing is sent by RouteLab.
-- In the folder: `<map> RouteLab.<ext>` is the map with its courses as it is now, for Condes, OCAD or Mapper. `<map> versions/` holds the numbered versions, and `RouteLab data/` in it the original map (by hash) and one `now <device>.json` per computer with courses, routes and fieldwork.
+- Only on the website, in Chrome and Edge on a computer (`fsWeb()`: needs `showDirectoryPicker` and a page that is not in a frame). O-Studio only writes files in the folder the user chose; the user's own sync program sends them on. Nothing is sent by O-Studio.
+- In the folder: `<map> O-Studio.<ext>` is the map with its courses as it is now, for Condes, OCAD or Mapper. `<map> versions/` holds the numbered versions, and `RouteLab data/` in it the original map (by hash) and one `now <device>.json` per computer with courses, routes and fieldwork.
 - `fsTouch` marks a change. `fsNow` saves 4 seconds later, at most every 20 seconds, only when something is different (`curSig`). `fsFlush` saves at once, before another map opens.
 - Two computers never write the same `now` file. Each has a list of the others' states it has taken in (`seen`). A state that has seen mine is newer (`new`), one that has not is a conflict (`both`): the user chooses, and what is not chosen is first kept as a version (`fsAside`).
-- The map file itself is only replaced when it is still the one RouteLab wrote. If another program changed it, the state is `file` and the user is asked.
+- The map file itself is only replaced when it is still the one O-Studio wrote. If another program changed it, the state is `file` and the user is asked.
 - The browser may ask for permission again after a restart (state `ask`, `fsAllow` needs a click).
 - Backgrounds and height models are not kept in the folder. Other browsers and phones have the .zip in Versions and sharing.
 - Not tested: the browser's own folder window and permission question, and a real OneDrive.
@@ -77,19 +77,30 @@ Keys keep the app's old name, `wcdviewer`, so that saved work still opens.
 ## A new, empty map
 
 - "New map" on the front page and in File opens the window `#nw` (`nwOpen`, block "A NEW, EMPTY MAP"). `nwOmap` writes an `.omap` text with a whole IOF set and no objects, and `openAny` opens it like any other file.
-- A map without objects has no extent, so its size stands in the notes of the file ("RouteLab map area: 3000 x 2000 m", `NW_NOTE`). `readOmap` reads it into `MD.area`; the Map tab draws it as a dashed frame. Such a map opens in the Map tab as long as it has no controls.
+- A map without objects has no extent, so its size stands in the notes of the file ("O-Studio map area: 3000 x 2000 m", `NW_NOTE`). `readOmap` reads it into `MD.area`; the Map tab draws it as a dashed frame. Such a map opens in the Map tab as long as it has no controls.
 - With coordinates the map gets UTM and magnetic north up: `nwUtm`, `nwDecl` (World Magnetic Model 2025, the same numbers as `automap/north.py` in AutOmap; replace both in 2030). `nwZone` keeps Denmark and south-west Norway in zone 32.
 - `nwName` gives every new map a name of its own, because fieldwork, scans and versions are found by name.
 - `nwOcd` writes such a map, or any `.omap` with an IOF set, as `.ocd`: an empty OCAD 12 file (`nwBlank`), then the usual `mtOcdOut` with the whole set (`iofAll`). It swaps the globals of the open map while it works and puts them back. Texts and courses are left out.
 - A picture can be laid on an empty map by a known distance (`mtLineUp`, sheet -1).
 
+## The old name
+
+The program was called RouteLab until December 2026. The new name is what people see; these stay as they were, because files, folders and browsers already hold them:
+
+- The keys in `localStorage` (`wcdviewer.*`), the tag `routelab` on objects in `.omap`, the folder `RouteLab data` in a user's folder and in the `.zip` with versions, the web address and the names of the repositories.
+- Endings and names are read in both forms: `<map> RouteLab.wcd`, the symbols and the map part `RouteLab ...` in `.omap` (renamed at the next save), and the size of an empty map (`NW_NOTE`). AutOmap's own `.zip` still ends in `_RouteLab.zip`.
+- In a user's folder a map file that is there as `<map> RouteLab.<ext>` keeps that name (`fsLook`), or there would be two. New ones get `<map> O-Studio.<ext>`.
+- Test: `node tests/map-tab/t78.js`, and the folder in `t35.js`.
+
 ## Front page
 
 - `#home` is kept short on purpose: one main button (Open files), one second button (New map), the folder as a link (`.hl`), recent maps, and a `footer` with About and three short lines. Longer explanations and news go on the About page; warnings about betas are shown on the maps they are about (`rkCard`). An error stands right under Open files.
+- The top (`#hd`) shows the name O-Studio, drawn as an SVG by the small script right after `#home`. The first time a browser opens the page, that script also plays the opening: logo, ring and route come apart as O and S, the green slides up (about 3 s, clock starts when the page has loaded). A tap or a key ends it. It is not played with reduced motion, with a `#` in the address, or where `localStorage` is closed. The key is `wcdviewer.intro`; delete it to see the opening again.
+- The logo that prints use (icon.svg) is `#logoArt` in the head of the About page.
 
 ## About page
 
-- `#abo`, block "ABOUT ROUTELAB": opened from the start screen, Help > About RouteLab and the address ending in `#about`. What RouteLab is, a film, a short guide, how far to trust it, how to cite, licence.
+- `#abo`, block "ABOUT O-STUDIO": opened from the start screen, Help > About O-Studio and the address ending in `#about`. What O-Studio is, a film, a short guide, how far to trust it, how to cite, licence.
 - The film (`site/about/film.mp4`, picture `film.jpg`) is copied to `dist/about/` and `dist/site/about/`. It is fetched only when it is played. It starts by itself only when the browser reports a fast connection that is not mobile data, without data saving or reduced motion; other browsers wait for Play. If the page may not play its own file directly, the film is fetched and played from memory.
 - `tools/film/world.py` makes the invented landscape and `tools/film/record.mjs` films the app with it. Never film a real map or course.
 - `build.mjs` writes the day of the build into `AB_BUILT`, for the citation. It also puts in the links to the public source and the licences, on the front page and on About (`links`). Change the text when betas or fitted speeds change.
@@ -98,7 +109,7 @@ Keys keep the app's old name, `wcdviewer`, so that saved work still opens.
 
 ## Maps from laser data
 
-- The code behind it is AutOmap, in [its own repository](https://github.com/runrah/automap): the Python program in `automap/`, and `run.mjs`, `laz.mjs`, `las.mjs`, `make.mjs` and `net.mjs` in `browser/`. RouteLab uses one fixed commit of it, named in `tools/build_generator.sh`. Change AutOmap there first, then put the new commit in that file, build, and run `tests/generator`. `AUTOMAP_DIR=<folder> npm run generator` tries a change before it is committed.
+- The code behind it is AutOmap, in [its own repository](https://github.com/runrah/automap): the Python program in `automap/`, and `run.mjs`, `laz.mjs`, `las.mjs`, `make.mjs` and `net.mjs` in `browser/`. O-Studio uses one fixed commit of it, named in `tools/build_generator.sh`. Change AutOmap there first, then put the new commit in that file, build, and run `tests/generator`. `AUTOMAP_DIR=<folder> npm run generator` tries a change before it is committed.
 - AutOmap's trained models are included, also on the public website. They are loaded when the first map is made: about 45 MB in all, 19 MB of it for the models. If the neural network cannot be loaded or run, the trained trees do its work, and the window says so when the map is ready. Test: `node tests/generator/net.mjs <file.laz>`.
 - The window is the block "MAPS FROM LASER DATA". It loads `gen/run.mjs` when it opens, so `index.html` alone, without `gen/` beside it, cannot make maps.
 - `laz.mjs` and `las.mjs` read the `.laz` pieces in several workers with laz-perf. `make.mjs` runs AutOmap in Python (Pyodide) in a worker. `net.mjs` runs the neural network with ONNX Runtime, on the graphics card if its answer matches the processor's on a test square.
@@ -108,9 +119,9 @@ Keys keep the app's old name, `wcdviewer`, so that saved work still opens.
 - At most 1.5 km² at a time (`GN_MAX`), because of memory. The area is rounded out to whole metres.
 - A marked area on the open map: the Map tool `gen` (functions `gq…`, state `GQ`). The box is in map units, so it follows the turned map. AutOmap makes 40 m more on each side, and at least 200 x 200 m, because it needs the ground around a place. The result is cut to the box (`gqClip`), objects the map already shows are left out (`gqKnown`: same symbol, three quarters of it in the same place), and the rest is added in one step of Undo. It runs while the map is edited, and belongs to the map that was open when it started.
 - A selection box drawn just before Generate is pressed is used as the area.
-- Symbols: generated maps use RouteLab's own ISOM 2017-2 set. `node tools/make_automap_symbols.mjs <folder of the AutOmap repository>` writes it there, to `automap/data/`, in two sizes (1:15 000, and 150 % for 1:10 000 and larger). Run it again when the set in `iofdata` changes. The numbers AutOmap draws with are in `fot.py`, `terrain.py` and `vegetation.py`; for another symbol set (`--symbols`), `export.FALLBACKS` has the alternatives, and the type of symbol must fit.
+- Symbols: generated maps use O-Studio's own ISOM 2017-2 set. `node tools/make_automap_symbols.mjs <folder of the AutOmap repository>` writes it there, to `automap/data/`, in two sizes (1:15 000, and 150 % for 1:10 000 and larger). Run it again when the set in `iofdata` changes. The numbers AutOmap draws with are in `fot.py`, `terrain.py` and `vegetation.py`; for another symbol set (`--symbols`), `export.FALLBACKS` has the alternatives, and the type of symbol must fit.
 - Maps generated before 27 December 2026 have another set, where some numbers mean something else. Fieldwork that moves from such a map to a new one gets the new numbers (`MT_OLD`, `mtReNo`).
-- Colours of RouteLab's own sets are shown with the same CMYK formula as those of an .ocd (`ink` in `readOmap`). Other .omap files keep Mapper's screen colours.
+- Colours of O-Studio's own sets are shown with the same CMYK formula as those of an .ocd (`ink` in `readOmap`). Other .omap files keep Mapper's screen colours.
 - `node tests/generator/symbols.mjs <file.laz> [older generated map]` compares a generated map with a new one.
 - Added objects lie in `FW.objs` with the others, but `g` tells who made them: `g:[certainty, basis, source]` is generated and untouched (no blue marking, follows the layer "Map from the file"), `g:0` was generated and then corrected, and no `g` is drawn by hand. The last two are fieldwork. A corrected or deleted generated object leaves an entry in `FW.hid` (`i:-1, g:1`), so a newer generated map does not bring it back. A newer map takes the place of the untouched ones inside its bounds. In a saved .omap or .ocd the untouched ones are ordinary map objects. Test: `node tests/generator/own.mjs <generated map .zip> <file.laz>`.
 - Links to where data can be fetched: `DATA_AT` and `openData` (Help > Where to find map data). Laz2omap (Windows program) downloads .laz for Denmark and other countries, listed on its coverage page. MapMagic has everything else for Denmark but no .laz, and needs an account. Test: `node tests/generator/links.mjs <map> [phone]`.
@@ -160,7 +171,7 @@ Keys keep the app's old name, `wcdviewer`, so that saved work still opens.
 
 - Window "Runners and load" (`openLoad`, Edit menu, Classes and Check). First page: courses, classes and expected runners. Second page: the load on each control.
 - The numbers are kept in `classes[course]`: `nc` (class key -> runners), `n` (runners without a class), `s0` (minutes from the first start of the event), `iv` (minutes between starts, 2 when not set) and `off` (the course does not count). `ldKey` makes M21E and H21E one key, and `ldNum` finds the number of a class that has moved to another course. Write them with `ldPut` or `ldSet`, not `clsSet`: that marks the classes as changed and a new map file would be written.
-- They follow the map in RouteLab's own data (saved state, versions, routes file). They are not written into .wcd, .omap or .ocd. IOF XML gets `numberOfCompetitors` on courses and classes.
+- They follow the map in O-Studio's own data (saved state, versions, routes file). They are not written into .wcd, .omap or .ocd. IOF XML gets `numberOfCompetitors` on courses and classes.
 - `ldTotals` is a plain sum. `ldPeaks` estimates the busiest 5 minutes: starts one by one, time to the control from the chosen routes with the speed of the course, spread as a normal distribution with 20 % of that time (`LD_SD`, a guess). A leg without a route counts as a straight line through ordinary forest.
 - `ldDraw` shows the runners as discs on the map (View menu). Check uses the same sums for its limit on runners (`sgMaxR`).
 
@@ -202,7 +213,7 @@ Keys keep the app's old name, `wcdviewer`, so that saved work still opens.
 - `legPath(a, z)` is the way of the line for everything that follows it: drawing, print, gaps, hits, notes, `.wcd`, `.omap`, `.ocd`. Places on it are distances from the first control (`legAtT`, `legCut`, `legNear`, `legRuns`). `legLen` is the length: course length, leg lengths, descriptions and IOF XML follow the bends, as in Condes. Found routes and running times do not.
 - The tool (Bend, key K, `bdDown`, `bdDrag`, `bdDrop`) puts a point where a line is dragged. A point that is let go on the line between its neighbours goes away. Dragging a line without the tool still puts a control in, and `legSplit` shares the points between the two new lines.
 - The points stay where they are when one end moves. When both ends move together they come along. Deleting a control deletes the bends of its lines.
-- In a `.wcd` the points stand in the record of the line, all with the number 1 (`wLegNow`, `wBends`). Less than 0.15 mm off counts as straight. The form is from a file made in Condes 10, where such a line stands in a second list behind the first (seemingly for one course only). RouteLab reads and writes the first list and leaves the second alone. A saved bend has not been looked at in Condes yet.
+- In a `.wcd` the points stand in the record of the line, all with the number 1 (`wLegNow`, `wBends`). Less than 0.15 mm off counts as straight. The form is from a file made in Condes 10, where such a line stands in a second list behind the first (seemingly for one course only). O-Studio reads and writes the first list and leaves the second alone. A saved bend has not been looked at in Condes yet.
 - In `.omap` the bends are a tag beside the gaps, and the lines are drawn with their corners. `.ocd` gets the drawing. IOF XML has only the lengths.
 
 ## Gaps in circles and lines
@@ -239,7 +250,7 @@ Keys keep the app's old name, `wcdviewer`, so that saved work still opens.
 - Edit > Renumber controls… (`edRenumber`) gives all controls new numbers without gaps, from 31. `edPlan` makes the list that is shown first. Starts and finishes keep their codes, and their codes are not given to others.
 - `edFlips(n)` says whether a number is another control number when read upside down: only the digits 0, 1, 6, 8 and 9, not the same number turned, and above 30 (66, 68, 86, 89, 98, 99, 106, 161...). New controls (`edNext`) skip these too. The IOF rules ask for such codes to be underlined, with 161 as the example, and for no numbers below 31.
 - `edCodes(M)` changes any number of codes at once, so two controls can change places. Everything that names a control by its code must be handled there: courses, lines in the descriptions, map flips, routes, gaps, counterflow marks, legs waiting for a search. Warnings marked OK and legs without a way (`edCodesKept`) are outside undo, so undo finds the changed codes by place (`edCodesDiff`). Notes follow by place (`nLink`). A single rename uses the same function.
-- `edFixed()` finds controls that a course of the open `.wcd` uses in a way RouteLab does not show. They are neither deleted nor renumbered, because such a course is saved as it stands.
+- `edFixed()` finds controls that a course of the open `.wcd` uses in a way O-Studio does not show. They are neither deleted nor renumbered, because such a course is saved as it stands.
 - Saving a `.wcd`: `ren` holds new code to old code. A new control that has got the code of an older one is entered there as unknown, so that it does not take over that one's data. The controls are put in the order of their codes when the file had them so.
 
 ### A control between two others
@@ -266,7 +277,7 @@ Keys keep the app's old name, `wcdviewer`, so that saved work still opens.
 - `qmShow` draws the menu; `qmCourse`, `qmRoutes` and `mtTab.menu` choose its tools from what was pressed. It opens on right click, or when a finger is held still for half a second (`qmHold`).
 - Mouse, all tabs: pressing the right button opens the menu at once (`qmR`), `pick` finds the tool in the direction of the pointer, and letting go chooses it (`qmLet`). Without movement the menu stays open for a click. The right button never moves the map; the scroll button does. In Map and Courses the left button draws a selection box where there is nothing to grab, so there is a tool that moves the map (`pan`, H in Map). A finger moves the map as before.
 - While something is being drawn in the Map tab a right click finishes the drawing instead (`mtTab.hold`).
-- `IC` holds the icons, drawn for RouteLab. The buttons in the Courses tab and the menu share them.
+- `IC` holds the icons, drawn for O-Studio. The buttons in the Courses tab and the menu share them.
 
 ## Centring controls
 
@@ -311,7 +322,7 @@ Keys keep the app's old name, `wcdviewer`, so that saved work still opens.
 - Edit line: `mtSegAt` finds the side under the pointer, `mtSegMove` moves both its points. A click without a drag (`mtSegTap`, `mtBend`) makes the piece curved or straight; Ctrl and a click on a point deletes the point, in Select too. "Keep angles" (`mtOpt.keep`, Ctrl turns it around while dragging) moves the side parallel and lets the sides next to it grow or shrink.
 - Resize does nothing to point symbols and texts: their size belongs to the symbol. Several of them move apart.
 - Tools that need an object (`MT_ASK`: change symbol, fill object, direction, connect) ask for it when nothing is selected: `mtPend` is then `ask:` and the name.
-- Fill: `mtRegion` draws all lines and edges into a grid of squares, floods it from the tapped place, does it again finer, and then replaces the edge of the squares by the pieces of the real lines (`follow`), so curves stay curves. Contours, form lines and technical lines (6xx) do not close anything off. Line ends up to 2.5 m from another line count as closed. Islands from 60 m² become holes. When the place is exactly one existing area, that area gets the new symbol instead. When that finds nothing, lines drawn in RouteLab are tried once more with contours counted and gaps of up to 9 dots on the screen closed. A click on an edge takes the place beside it.
+- Fill: `mtRegion` draws all lines and edges into a grid of squares, floods it from the tapped place, does it again finer, and then replaces the edge of the squares by the pieces of the real lines (`follow`), so curves stay curves. Contours, form lines and technical lines (6xx) do not close anything off. Line ends up to 2.5 m from another line count as closed. Islands from 60 m² become holes. When the place is exactly one existing area, that area gets the new symbol instead. When that finds nothing, lines drawn in O-Studio are tried once more with contours counted and gaps of up to 9 dots on the screen closed. A click on an edge takes the place beside it.
 - Connect: lines at their nearest ends (`mtJoin`), areas that touch or nearly touch (up to 1.5 m) by `mtUnion`, which uses the package polygon-clipping and puts the curves back. The first object keeps its symbol, and a line its direction.
 - Symbol window: `mtPaneSym`. It is only built again when `mtSymKey()` changes. The colours are a page of their own (`mtPaneCol`, `mtColRows`). Hiding a colour sets a class on its group in the drawing (`mtColDraw`), only in this tab; the file, field sheets and prints keep every colour. Symbols with all colours hidden cannot be picked or snapped to (`mtSymHid`).
 - IOF symbol sets: `IOF` holds all map symbols of ISOM 2017-2, ISSprOM 2019-2, ISMTBOM 2022 and ISSkiOM 2019 (no course symbols). The data is the text in `<script id="iofdata">`: JSON, gzip, base64, made by `tools/make_symbol_sets.py`. `iofReady` must be awaited before a map is read. Symbols the map lacks have keys such as `ismtbom:819`, so that numbers with different meanings in two sets do not mix. `iofJoin` finds the map's own symbol for each one, `iofCols` its colours (matched in printing order), `iofSize` the size for the map's scale.
@@ -361,7 +372,7 @@ Speeds and rules are those of running in the forest. `runKind()` gives '' for a 
 - `pull` tightens a line from both ends. `spHit` looks at every cell a line touches. `analyse()` looks at samples only, so a pulled line always passes there too. `spSame` drops a line as "the same way" when less than 2 m² of blocked ground lies between it and another.
 - Speeds come from the leg times of one race (about 2,400 legs). GPS is metres off between buildings, so it only told which way a runner took. The line and its length came from the map. Found: grass as fast as paved within 5 %, trees and green clearly slower, paving 1.07 times the pace of a forest road, no slowing in narrow places. A corner of 90° costs 1 to 8 m of flat running, depending on how it is fitted: 4 m is used (`spC` in Settings).
 - Estimates, not measured: water, obstacles, stairs, low walls and fences.
-- Check on the same race: half of the runners took the way RouteLab calls fastest, three of four took one of the ways it shows. The speeds were fitted on that race, so this is no independent test. The warning stays until other races are checked.
+- Check on the same race: half of the runners took the way O-Studio calls fastest, three of four took one of the ways it shows. The speeds were fitted on that race, so this is no independent test. The warning stays until other races are checked.
 - Not known to the search: levels at bridges, one-way or closed streets not on the map, and on which side of a wall a control hangs (`SP_FREE`: nothing blocks within 2.5 m of a control).
 
 ## Indoor maps (beta)
@@ -370,7 +381,7 @@ Speeds and rules are those of running in the forest. `runKind()` gives '' for a 
 - All floors lie beside each other on one sheet, turned the same way. `inLinks` pairs stairs up (1206) and down (1207): first lines drawn with 1299 (our own symbol, never printed), then the letter beside them (1221), then their place, because the way from a staircase to itself on the next floor is the same for all stairs of two floors. A staircase that is the only one between two floors is linked when nothing else fits it and the floors lie straight above or beside each other. Stairs that fit nowhere are marked "?" and not used.
 - Course symbols (`crSize`): the sizes of a sprint map (circle 6 mm), the same at every scale. The IOF's text gives no sizes for them that we could read, so this is a choice.
 - Raise `IN_VER` whenever the indoor search gets better. Saved legs without a route are otherwise never searched again (`noFinds()`), so users keep the old gaps. `badRoutes` then searches all indoor legs of a file again once, when it is opened, and goes on next time if the page is closed on the way.
-- The Stairs tool (Routes tab, indoor maps only; also "Change links" on the card in Analysis) changes the links by hand. `stL` holds them: `{a, b}` is a link, `{off}` a staircase that may not be linked by itself. They come before the lines on the map and RouteLab's own guesses in `inLinks`, are kept with the routes (`st` in `stateObj()`), are part of Undo in Routes, and are not written into the map file. A change calls `mapStale`, so found routes are searched again. The tool runs on top of the measuring tool (`msOn` with `stOn`), which keeps taps away from the map. Test: `t72.js pc|phone`.
+- The Stairs tool (Routes tab, indoor maps only; also "Change links" on the card in Analysis) changes the links by hand. `stL` holds them: `{a, b}` is a link, `{off}` a staircase that may not be linked by itself. They come before the lines on the map and O-Studio's own guesses in `inLinks`, are kept with the routes (`st` in `stateObj()`), are part of Undo in Routes, and are not written into the map file. A change calls `mapStale`, so found routes are searched again. The tool runs on top of the measuring tool (`msOn` with `stOn`), which keeps taps away from the map. Test: `t72.js pc|phone`.
 - Heat map (`heatOn`, `heatMake`, `heatDraw`; Routes tab, indoor maps, whole course only) has three views, `heatV`. `all`: each leg's runners are shared out between its valid routes, half as many for every 10 % (at least 3 s) slower than the fastest (`heatW`, a guess). `fast`: only the fastest route of each leg. `rep`: the routes, one per leg, that run most over the same ground. The ground of a route (`heatFoot`) is the cells within `HT_M` metres of its line, never through a wall, counted once in each place. Runners come from Runners and load; without numbers each course has one. With one course they show times passed by one runner. The three views share one colour scale (`heatT`, up to the highest of the three).
 - Running over the same ground (`heatAgain`): metres of a leg within `HT_SAME` (0.8) m of an earlier leg, how much of it runs the opposite way, and stairs taken again. `heatPick` finds the most repeated routes by changing one leg at a time from three starts, so it is close to the most there is, not proven to be it. Shown beside the heat map and, on indoor maps, in Check (`heatCheck`). There is no limit for what is too much: it only tells the numbers.
 - Leg view in Routes draws only its own leg while "Hide other controls" is on (all map types). Indoors it zooms out to hold every route of the leg (`fitLeg`), shows only stairs that a shown route takes (`inUsed`), and routes play at about four times real speed.
@@ -410,7 +421,9 @@ CHROME=/path/to/chrome node t2.js /path/to/map.wcd name
 - `t24.js pc|phone` sprint routes on a made-up town. It needs no map of your own.
 - `t21.js pc|phone` the warning on sprint, mountain bike and ski maps. It needs no map of your own.
 - `t23.js pc|phone` route choices on a made-up mountain bike map. It needs no map of your own.
-- `t27.js map pc|phone` the RouteLab logo on prints (needs `pdftotext`).
+- `t27.js map pc|phone` the O-Studio logo on prints (needs `pdftotext`).
+- `t78.js` files made under the old name RouteLab still open and are saved under the new one (makes its own map).
+- `t77.js [page]` the opening on the start page and its top on all screen sizes (needs no map).
 - `t28.js [page]` the start screen on short phone screens: everything can be reached with a finger (needs no map).
 - View keys (`mtView`, `mtVwDraw`): F2 hatches areas, F3 shows thin lines and outlines, F4 multiplies the colours that are printed over the others (`mtInk`, a rule of thumb from the CMYK values), F10 hides the backgrounds. They are classes on the drawing with one style rule per colour, only in the Map tab and on the screen. In Courses and Routes F4 is the course overprint.
 - Menu items get their icon from their button, or from `MIC`. A new item needs one (`t31.js` checks).
@@ -450,7 +463,7 @@ CHROME=/path/to/chrome node t2.js /path/to/map.wcd name
 - `items` are title, course and class, scale, scale bar, texts, pictures and north arrow, each with its own typeface, size, colour and place. Texts may hold fields such as `{course}` (`LY_FLD`). What an item does not set comes from the layout.
 - Pictures are kept once per device in IndexedDB (`wcdviewer.pics`) under the hash of their content; a layout holds the hash. `lyPicsOut` and `lyPicsTake` send them along with versions and routes files. `lyPicPdf` keeps a simple `.svg` as vector graphics and prints others as pictures.
 - `lyJobs(co)` gives the pages of a course, one for each layout its classes use. `lyFrame` finds the print area: the place chosen by dragging (`own[course].a`, else `a`), or the middle of the course, moved aside when the descriptions would cover a control. `lyPage` puts course, items and descriptions on the page.
-- The RouteLab logo (`mark`) is an item like the others: `markDraw` draws the logo of the start page with the name and the address. Without a place of its own, `markAt` puts it in a corner of the map, the lower ones first, away from the course, the descriptions and the texts. New layouts have it, and `lyClean` gives it once to layouts from before it existed (`mk`), so one that was taken off stays off. Without layouts the switch in the print window decides (`prLogo`, kept on the device). Description sheets and field sheets do not have it.
+- The O-Studio logo (`mark`) is an item like the others: `markDraw` draws the logo of the start page with the name and the address. Without a place of its own, `markAt` puts it in a corner of the map, the lower ones first, away from the course, the descriptions and the texts. New layouts have it, and `lyClean` gives it once to layouts from before it existed (`mk`), so one that was taken off stays off. Without layouts the switch in the print window decides (`prLogo`, kept on the device). Description sheets and field sheets do not have it.
 - Places are measured from the nearest edges of the page (`lyPin`, `lyAt`), so they still fit on another paper size.
 - `openLayouts` is the window. Its preview runs the same `lyPage` as the PDF; `pdfShow` draws the pen's PDF commands on a canvas. A new command in `pdfPen` must be added there too. The choices are on four pages (`data-t`: courses, page, texts, on the map; `p.tab()` in the tests). Undo and redo in the window step through `past` and `next`; outside it, all changes in one visit are one step. Typing, colours and arrow keys go through `typed()`, which shows them at once and counts as one step. `put()` gives rows a layout, also several ticked ones. `fits()` finds pages on which the whole course would be, and `fitDo()` gives them to this course alone when others use the layout too. The picture of the map (`lyMap`) is kept while nothing on it has changed, until two minutes after the window is closed.
 - `placeBy()` switches a course between automatic and by hand, for the map (`a`) and the descriptions (`d`). The place by hand that is not in use is kept as `ra` and `rd`.

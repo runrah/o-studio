@@ -1,6 +1,6 @@
 {
-  "name": "RouteLab",
-  "short_name": "RouteLab",
+  "name": "O-Studio",
+  "short_name": "O-Studio",
   "description": "Orienteering course setting and route choice analysis",
   "id": "./",
   "start_url": "./",

@@ -1,4 +1,4 @@
-"""Builds the IOF symbol sets of RouteLab: ISOM 2017-2, ISSprOM 2019-2, ISMTBOM 2022 and ISSkiOM 2019.
+"""Builds the IOF symbol sets of O-Studio: ISOM 2017-2, ISSprOM 2019-2, ISMTBOM 2022 and ISSkiOM 2019.
 
 Usage: make_symbol_sets.py "<folder with OpenOrienteering Mapper's symbol sets>" out.txt
 The start is the symbol sets of OpenOrienteering Mapper (GPL-3.0-or-later). Symbols the IOF has added or changed since then are

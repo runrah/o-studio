@@ -102,7 +102,7 @@ try {
   const [c2] = await Promise.all([page.waitForEvent('filechooser'), page.click('#list button:has-text("Open a newer map")')])
   await c2.setFiles(map); await page.waitForTimeout(3000)
   ok('a newer map replaces the generated ones', await kinds() === '0,1,1', await kinds())
-  // marked as own by an earlier RouteLab
+  // marked as own by an earlier O-Studio
   await m(() => { const M = window.__mt; M.setFW(M.FW.objs.map(({ g, ...o }) => o)); M.setMode('m'); M.sel = M.FW.objs.map(o => 'f' + o.id) })
   await layers(); await page.click('#list button:has-text("generated, not mine")')
   ok('the marking can be taken off', await blue() === 0 && await kinds() === '2,0,0', await kinds())

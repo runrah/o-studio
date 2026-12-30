@@ -1,4 +1,4 @@
-// Writes AutOmap's symbol sets from the ISOM 2017-2 set of RouteLab, as "New map" and "Save .ocd" make them.
+// Writes AutOmap's symbol sets from the ISOM 2017-2 set of O-Studio, as "New map" and "Save .ocd" make them.
 // Run after `npm run build`, whenever the set in app.src.html changes: node tools/make_automap_symbols.mjs <folder of the AutOmap repository>
 // Then commit them there, and let tools/build_generator.sh use that commit.
 import { writeFileSync } from 'node:fs'

@@ -54,7 +54,7 @@ cpSync(PDFJS + 'standard_fonts', root + 'dist/lib/fonts', { recursive: true })
 const utif = await build({ absWorkingDir: root, stdin: { contents: "import U from 'utif2'; export default U", resolveDir: root }, bundle: true, minify: true, format: 'esm', platform: 'browser', metafile: true, outfile: 'dist/lib/utif.mjs', logLevel: 'warning' })
 
 // ---- website ----
-let page = once(links('licences.html'), '<title>RouteLab</title>', `<title>RouteLab</title>
+let page = once(links('licences.html'), '<title>O-Studio</title>', `<title>O-Studio</title>
 <meta name="description" content="Free orienteering course setting and route choice analysis for Condes, OCAD and OpenOrienteering Mapper files. Runs in your browser.">
 <meta name="theme-color" content="#0f3d33">
 <link rel="manifest" href="manifest.webmanifest">
@@ -65,13 +65,13 @@ cpSync(root + 'site', root + 'dist/site', { recursive: true })
 cpSync(root + 'dist/lib', root + 'dist/site/lib', { recursive: true })
 writeFileSync(root + 'dist/site/index.html', page)
 
-// The licence of RouteLab and of every package that ended up in the bundle
+// The licence of O-Studio and of every package that ended up in the bundle
 const pkgs = new Set(['node_modules/pdfjs-dist'])
 for (const f of [out, utif].flatMap(b => Object.values(b.metafile.outputs).flatMap(o => Object.keys(o.inputs)))) {
   const m = /^(.*node_modules\/(?:@[^/]+\/)?[^/]+)\//.exec(f)
   if (m) pkgs.add(m[1])
 }
-const parts = [`RouteLab
+const parts = [`O-Studio
 Source code: ${SOURCE}
 Licence: GNU Affero General Public License, version 3 or later (full text at the end).
 
@@ -86,7 +86,7 @@ ${readFileSync(root + 'third-party/purple-pen.md', 'utf8').trim()}
 
 ${readFileSync(root + 'third-party/mapper-symbols.md', 'utf8').trim()}
 
-RouteLab contains the packages below.`]
+O-Studio contains the packages below.`]
 for (const dir of [...pkgs].sort()) {
   const p = JSON.parse(readFileSync(root + dir + '/package.json', 'utf8'))
   const file = readdirSync(root + dir).find(n => /^licen[cs]e/i.test(n))

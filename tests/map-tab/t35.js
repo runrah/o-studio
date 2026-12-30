@@ -15,8 +15,8 @@ const edit=p=>p.evaluate(()=>{const c=__wcdTest.ctls(),k=Object.keys(c)[0];__wcd
 try{
 const a=await mk();ok('the start screen offers a folder',await a.isVisible('#fsset'));await a.screenshot({path:'shots/F_home0.png'});
 await a.click('#fsset');await a.screenshot({path:'shots/F_ask.png'});await a.click('#fa_ok');await a.waitForTimeout(500);ok('chosen',(await fs(a)).root==='Maps');
-await a.open(file);let s=await st(a,'ok');ok('saved by itself',s.st==='ok',s);await shut(a);let L=Object.keys(await list(a));ok('the map file, version 1 and the work are there',L.length===5&&L.some(n=>/^[^/]+ RouteLab\.\w+$/.test(n))&&L.some(n=>/ v1 [^/]+\.(wcd|omap|ocd)$/.test(n)),L.map(n=>n.replace(/^.*?(?= RouteLab| versions)/,'')));
-const live=L.find(n=>/^[^/]+ RouteLab\.\w+$/.test(n));const h0=(await list(a))[live];
+await a.open(file);let s=await st(a,'ok');ok('saved by itself',s.st==='ok',s);await shut(a);let L=Object.keys(await list(a));ok('the map file, version 1 and the work are there',L.length===5&&L.some(n=>/^[^/]+ O-Studio\.\w+$/.test(n))&&L.some(n=>/ v1 [^/]+\.(wcd|omap|ocd)$/.test(n)),L.map(n=>n.replace(/^.*?(?= O-Studio| versions)/,'')));
+const live=L.find(n=>/^[^/]+ O-Studio\.\w+$/.test(n));const h0=(await list(a))[live];
 await a.screenshot({path:'shots/F_ok.png'});let n0=await codes(a);await edit(a);ok('a change waits',(await fs(a)).pend);await now(a);s=await st(a,'ok');ok('the change is saved',s.st==='ok',s);const h1=(await list(a))[live];ok('the map file is new',h1!==h0);
 ok('nothing is written without a change',await (async()=>{const x=await list(a);await now(a);return JSON.stringify(x)===JSON.stringify(await list(a))})());
 // the second computer

@@ -5,7 +5,7 @@ Numbers, names and meanings follow the IOF's O-Map Wiki, https://omapwiki.orient
 Sizes the wiki states: walls 0.8 and 0.4 mm, partition 0.25 mm, white gap 0.4 mm. EVERY OTHER SIZE, PATTERN AND COLOUR VALUE IS AN ESTIMATE,
 because the wiki's text gives only the name of the colour ("middle red"). Compare with the IOF's own symbol files before using a map in a race.
 Course symbols (17xx) are left out, except the one-way arrows and the funnel tape, which the route finder needs. Texts are left out as in the other sets.
-1299 is RouteLab's own: a line from a staircase to the same staircase on another floor.
+1299 is O-Studio's own: a line from a staircase to the same staircase on another floor.
 """
 import base64, gzip, json, math, re, sys
 
@@ -114,7 +114,7 @@ SYM = [
     ('1220', 'Ramp to next floor down', area(C['Light blue for ramps'])),
     ('1222', 'Non-runnable area', area(C['Purple 25%'])),
     ('1223', 'Distinct floor marking', line(BK, 100)),
-    ('1299', 'Stairs link between floors (RouteLab, not an IOF symbol)', line(C['Stairs link'], 250, 1200, 700)),
+    ('1299', 'Stairs link between floors (O-Studio, not an IOF symbol)', line(C['Stairs link'], 250, 1200, 700)),
     ('1302', 'Toilet or urinal', point(r=250, col=-1, ow=150, ocol=wc)),
     ('1303', 'Shower', point(el(line(wc, 200), (0, -400), (0, 100)), el(line(wc, 200), (-300, 100), (300, 100)))),
     ('1304', 'Sink', point(box(wc, 600, 350))),

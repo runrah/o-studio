@@ -1,10 +1,10 @@
-# RouteLab
+# O-Studio
 
 Orienteering course setting and route choice analysis in the browser, on a phone or a computer.
 
 Use it at **https://routelab-orienteering.org**.
 
-RouteLab opens Condes `.wcd`, OCAD `.ocd` and OpenOrienteering Mapper `.omap` files, also a map and its courses in two files, and has three tabs:
+O-Studio opens Condes `.wcd`, OCAD `.ocd` and OpenOrienteering Mapper `.omap` files, also a map and its courses in two files, and has three tabs:
 
 - **Map:** start an empty map (forest, sprint, mountain bike, ski or indoor), draw and correct the map, lay pictures, PDF, DXF, SHP and other files under it and trace them (with help finding walls in floor plans), print field sheets, trace scans, and make a draft map from laser data (`.laz`). [Laz2omap](https://github.com/laz2omap/laz2omap) can download laser data for Denmark and more countries, and [MapMagic](https://mapmagic.dk/) has aerial photos, contours and map data for Denmark.
 - **Courses:** set courses, control descriptions, relays, printing, and a check for counterflow, crowded controls and shared legs.
@@ -12,9 +12,9 @@ RouteLab opens Condes `.wcd`, OCAD `.ocd` and OpenOrienteering Mapper `.omap` fi
 
 Everything runs in the browser. Files are opened and kept on the user's own device.
 
-**Routes and times are made for forest maps, and as a beta for sprint maps.** The sprint speeds come from the leg times of one race, so check the routes before you trust them. Mountain bike (MTBO) and ski routes are in beta too, for elite classes only, with estimated speeds. On mountain bike and ski maps the routes cannot be trusted yet, and RouteLab says so there.
+**Routes and times are made for forest maps, and as a beta for sprint maps.** The sprint speeds come from the leg times of one race, so check the routes before you trust them. Mountain bike (MTBO) and ski routes are in beta too, for elite classes only, with estimated speeds. On mountain bike and ski maps the routes cannot be trusted yet, and O-Studio says so there.
 
-**Indoor orienteering is a beta.** On maps drawn with the IOF's indoor symbols (ISInOM 2027) RouteLab finds routes that take stairs between floors and lose time at corners, in narrow places and on stairs. How much time is a guess, so these routes cannot be trusted either.
+**Indoor orienteering is a beta.** On maps drawn with the IOF's indoor symbols (ISInOM 2027) O-Studio finds routes that take stairs between floors and lose time at corners, in narrow places and on stairs. How much time is a guess, so these routes cannot be trusted either.
 
 Times are estimates. Heights are worked out from the contours unless a height model is loaded.
 
@@ -33,7 +33,7 @@ This writes `dist/index.html`, the whole app in one file, which opens in a brows
 npm run generator
 ```
 
-adds `dist/site/gen/`, the part that makes maps from laser data. It needs Git and Python 3, and downloads AutOmap from [its own repository](https://github.com/runrah/automap) and Pyodide (about 300 MB unpacked) the first time. Without it RouteLab works, but cannot make maps.
+adds `dist/site/gen/`, the part that makes maps from laser data. It needs Git and Python 3, and downloads AutOmap from [its own repository](https://github.com/runrah/automap) and Pyodide (about 300 MB unpacked) the first time. Without it O-Studio works, but cannot make maps.
 
 ## What is where
 
@@ -60,10 +60,10 @@ No maps, courses, routes, height data, GPS tracks or pictures of maps, and no co
 
 ## Licence
 
-GNU Affero General Public License, version 3 or later: see [LICENSE](LICENSE). You may use, change and share RouteLab for free. If you share a changed version, or let people use it on a website, you must offer its source code under the same licence.
+GNU Affero General Public License, version 3 or later: see [LICENSE](LICENSE). You may use, change and share O-Studio for free. If you share a changed version, or let people use it on a website, you must offer its source code under the same licence.
 
 This licence follows from `ocad2geojson`, which reads the OCAD maps and is under the AGPL itself.
 
-The website lists all packages in RouteLab and their licences in `licences.html`, and those of the map generator in `gen/licences.html`, with the complete texts in `licences.txt` beside each. Control descriptions follow the [International Specification for Control Descriptions 2024](https://orienteering.sport/iof/rules/control-descriptions/), © International Orienteering Federation, licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The names are partly shortened. The drawings of the symbols come from [Purple Pen](https://purplepen.golde.org/), © Peter Golde, under the BSD licence in [third-party/purple-pen.md](third-party/purple-pen.md), through the npm package `svg-control-descriptions`.
+The website lists all packages in O-Studio and their licences in `licences.html`, and those of the map generator in `gen/licences.html`, with the complete texts in `licences.txt` beside each. Control descriptions follow the [International Specification for Control Descriptions 2024](https://orienteering.sport/iof/rules/control-descriptions/), © International Orienteering Federation, licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The names are partly shortened. The drawings of the symbols come from [Purple Pen](https://purplepen.golde.org/), © Peter Golde, under the BSD licence in [third-party/purple-pen.md](third-party/purple-pen.md), through the npm package `svg-control-descriptions`.
 
 The IOF map symbol sets (ISOM 2017-2, ISSprOM 2019-2, ISMTBOM 2022, ISSkiOM 2019) are made from the symbol sets of [OpenOrienteering Mapper](https://www.openorienteering.org/apps/mapper/), under the GNU General Public License, version 3 or later, with changes: see [third-party/mapper-symbols.md](third-party/mapper-symbols.md).

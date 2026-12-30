@@ -1,11 +1,11 @@
 // Makes the short licences page (licences.html) out of the complete text (licences.txt) beside it: a line for each thing
-// RouteLab uses, with its full licence folded away under it. Nothing is left out: a text that does not fit anywhere else
+// O-Studio uses, with its full licence folded away under it. Nothing is left out: a text that does not fit anywhere else
 // gets a line of its own.
 //   node tools/licences_page.mjs <licences.txt> [generator]
 import { readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
-// name: [what it does in RouteLab, who made it, licence]
+// name: [what it does in O-Studio, who made it, licence]
 const APP = {
   'ocad2geojson': ['Reads OCAD maps', 'Per Liedman', 'AGPL 3 or later'],
   'pdfjs-dist': ['Opens PDF files (pdf.js), with its fonts and picture readers', 'Mozilla and others', 'Apache 2.0 and others'],
@@ -84,11 +84,11 @@ export function licencesPage(txt, generator) {
       const [what, by, lic] = GEN[k] || ['', '', 'see the text']
       return row(k.replace('_', '-'), what, [by, lic, version[k]].filter(Boolean).join(' · '), t.length > 1 ? t.map(([n, x]) => inner(n, x)).join('') : pre(t[0][1]))
     })
-    html = page('Licences of the map generator', `<p>This part of RouteLab makes maps from laser data. It contains <a href="https://github.com/runrah/automap" target="_blank" rel="noopener">AutOmap</a>, under the same licence as RouteLab, and the free software below.</p>\n<p><a href="../licences.html">Licences of the rest of RouteLab</a></p>\n${whole}`,
+    html = page('Licences of the map generator', `<p>This part of O-Studio makes maps from laser data. It contains <a href="https://github.com/runrah/automap" target="_blank" rel="noopener">AutOmap</a>, under the same licence as O-Studio, and the free software below.</p>\n<p><a href="../licences.html">Licences of the rest of O-Studio</a></p>\n${whole}`,
       rows.join('') + row('Versions and source code', '', 'Where each part comes from', pre(parts[0].slice(0, at))))
   } else {
     const [own, ...rest] = parts, agpl = rest.pop()
-    const cut = own.indexOf('Purple Pen License'), cut2 = own.indexOf('# IOF map symbol sets'), end = own.lastIndexOf('RouteLab contains the packages below.')
+    const cut = own.indexOf('Purple Pen License'), cut2 = own.indexOf('# IOF map symbol sets'), end = own.lastIndexOf('O-Studio contains the packages below.')
     if (cut < 0 || cut2 < cut || end < cut2 || !agpl.startsWith('GNU AFFERO')) throw new Error('licences.txt is not put together as this page expects')
     const pk = rest.map(p => {
       const [, name, version, lic, text] = /^(\S+) (\S+)\nLicence: (.*)\n\n([^]*)$/.exec(p)
@@ -100,15 +100,15 @@ export function licencesPage(txt, generator) {
       const known = APP[p.name], m = mit(p.text, plain), none = p.text.startsWith('(no licence file')
       if (known) {
         const [first, ...more] = p.text.split(/\n\n(?=---- .* ----\n)/)
-        const text = p.lic.startsWith('AGPL') ? '<p>The same licence as RouteLab: see the full text under RouteLab, at the top.</p>'
+        const text = p.lic.startsWith('AGPL') ? '<p>The same licence as O-Studio: see the full text under O-Studio, at the top.</p>'
           : more.length ? inner('pdf.js', first) + more.map(s => { const c = s.indexOf('\n'); return inner(s.slice(5, c - 5), s.slice(c)) }).join('') : pre(p.text)
         big.push([Object.keys(APP).indexOf(p.name), row(p.name, known[0], known[1] + ' · ' + known[2] + ' · version ' + p.version, text)])
       } else small.push({ ...p, m, none })
     }
     const same = small.filter(p => p.m || (p.none && p.lic === 'MIT')), other = small.filter(p => !same.includes(p))
     const who = p => p.m ? p.m.notice.join('; ') : p.name === 'bezier-js' ? 'by Pomax' : 'no name given in the package'
-    html = page('Licences', `<p>RouteLab is free and open source, under the GNU AGPL, version 3 or later. It is built with the free software below. Thanks to everyone who made it.</p>\n${whole}`,
-      row('RouteLab', 'This app', 'GNU AGPL 3 or later', pre(own.slice(0, own.indexOf('\n\n'))) + pre(agpl)) +
+    html = page('Licences', `<p>O-Studio is free and open source, under the GNU AGPL, version 3 or later. It is built with the free software below. Thanks to everyone who made it.</p>\n${whole}`,
+      row('O-Studio', 'This app', 'GNU AGPL 3 or later', pre(own.slice(0, own.indexOf('\n\n'))) + pre(agpl)) +
       '<h2>Maps and symbols</h2>\n' +
       row('Control descriptions', 'The standard from 2024', 'International Orienteering Federation · CC BY 4.0', pre(own.slice(own.indexOf('\n\n'), own.indexOf('The drawings of the symbols')))) +
       row('Purple Pen', 'Drawings of the control descriptions', 'Peter Golde · BSD', '<p>Through the npm package svg-control-descriptions.</p>' + pre(own.slice(cut, cut2))) +
