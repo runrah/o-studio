@@ -297,7 +297,7 @@ body:has(#mbar.on) #toast{bottom:auto;top:calc(10px + env(safe-area-inset-top));
 </div>
 <script>
 // The name at the top of the start page, and the opening: the logo fills the page, the ring and the route come apart as O and S, and the green
-// slides up to become the top. Played once in each browser (wcdviewer.intro). A tap or a key ends it. Stands here, before the program, so that it
+// slides up to become the top. Played every time the page is loaded. A tap or a key ends it. Stands here, before the program, so that it
 // is on the screen while the rest of the page is still loading. The letters are outlines of Inter Display Bold (SIL Open Font License).
 {
 const GL={"w": 498.9, "g": [[0, "M74.3 -110.3H51.7V-140.4H20.9V-110.3H1.9V-86.2H20.9V-29.3C20.9 -9.2 32.1 0 56.3 0H74.3V-24.1H62.5C54.1 -24.1 51.7 -26.5 51.7 -34.1V-86.2H74.3Z"], [76.9, "M49.6 2.3C65.5 2.3 76.7 -4.8 84.1 -17.3V0H114.3V-110.3H83.6V-49C83.6 -31.9 74.7 -24.2 62 -24.2C49.1 -24.2 41.7 -32.1 41.7 -46.9V-110.3H10.9V-41.3C10.9 -13.4 26.1 2.3 49.6 2.3Z"], [200.2, "M53.8 2.3C68.3 2.3 80.1 -4.1 86.5 -16.9H86.6V0H116.9V-155.7H86.2V-95.1H86.1C79 -107 67.9 -112.6 53.6 -112.6C25.4 -112.6 6.1 -89.1 6.1 -55.3C6.1 -20.7 25 2.3 53.8 2.3ZM61.8 -22.8C46.8 -22.8 37.1 -34.6 37.1 -55.3C37.1 -76 46.8 -87.8 61.8 -87.8C77.3 -87.8 87.7 -74.9 87.7 -55.3C87.7 -35.5 77.3 -22.8 61.8 -22.8Z"], [326.1, "M10.9 0H41.7V-110.3H10.9ZM26.2 -124.2C36.4 -124.2 43.8 -131.2 43.8 -140.6C43.8 -150.1 36.4 -157.1 26.2 -157.1C16.1 -157.1 8.7 -150.1 8.7 -140.6C8.7 -131.2 16.1 -124.2 26.2 -124.2Z"], [376.6, "M62.1 2.5C95.6 2.5 118.2 -20.5 118.2 -55.1C118.2 -89.7 95.6 -112.9 62.1 -112.9C28.6 -112.9 6.1 -89.7 6.1 -55.1C6.1 -20.5 28.6 2.5 62.1 2.5ZM62.1 -22.5C47.1 -22.5 37.1 -34.6 37.1 -55.1C37.1 -75.7 47.2 -87.9 62.1 -87.9C77 -87.9 87.1 -75.7 87.1 -55.1C87.1 -34.6 77.1 -22.5 62.1 -22.5Z"]]};
@@ -335,8 +335,7 @@ const end=()=>{if(!on)return;on=false;home.classList.remove('play');removeEventL
 const play=()=>{on=true;home.classList.add('play');home.scrollTop=0;draw(0);svg.addEventListener('pointerdown',end,{once:true});addEventListener('keydown',end,true);
   const go=()=>{let t0=0;const step=now=>{if(!on)return;t0=t0||now;const s=(now-t0)/1000;if(s>=END||!home.clientWidth)return end();draw(s);requestAnimationFrame(step)};requestAnimationFrame(step)};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go,{once:true});else go()};
-let seen=true;try{seen=!!localStorage.getItem('wcdviewer.intro')}catch(e){} // where nothing can be remembered it is not played, or it would come every time
-if(!seen&&!location.hash&&!matchMedia('(prefers-reduced-motion:reduce)').matches){try{localStorage.setItem('wcdviewer.intro','1');play()}catch(e){draw(END)}}else draw(END);
+if(!location.hash&&!matchMedia('(prefers-reduced-motion:reduce)').matches)try{play()}catch(e){end();draw(END)}else draw(END);
 new ResizeObserver(()=>{if(!on)draw(END)}).observe(home); // a turned phone, and coming back from a map
 }
 </script>

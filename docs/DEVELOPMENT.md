@@ -95,7 +95,7 @@ The program was called RouteLab until December 2026. The new name is what people
 ## Front page
 
 - `#home` is kept short on purpose: one main button (Open files), one second button (New map), the folder as a link (`.hl`), recent maps, and a `footer` with About and three short lines. Longer explanations and news go on the About page; warnings about betas are shown on the maps they are about (`rkCard`). An error stands right under Open files.
-- The top (`#hd`) shows the name O-Studio, drawn as an SVG by the small script right after `#home`. The first time a browser opens the page, that script also plays the opening: logo, ring and route come apart as O and S, the green slides up (about 3 s, clock starts when the page has loaded). A tap or a key ends it. It is not played with reduced motion, with a `#` in the address, or where `localStorage` is closed. The key is `wcdviewer.intro`; delete it to see the opening again.
+- The top (`#hd`) shows the name O-Studio, drawn as an SVG by the small script right after `#home`. Every time the page is loaded, that script also plays the opening: logo, ring and route come apart as O and S, the green slides up (about 3 s, clock starts when the page has loaded). A tap or a key ends it. It is not played with reduced motion or with a `#` in the address, and not when going back from a map to the start page.
 - The logo that prints use (icon.svg) is `#logoArt` in the head of the About page.
 
 ## About page
