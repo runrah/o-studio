@@ -156,6 +156,12 @@ The program was called RouteLab until December 2026. The new name is what people
 - `autoRoutes()`: A* on a grid of seconds per metre plus the exact path network, then straightened and passed to `analyse()`.
 - Alternatives are searched with a penalty near earlier routes, then once more without it inside their own corridor (`autoPolish()`), so that they keep to good paths.
 
+## Drawing routes by hand
+
+- While a route is drawn or edited (`pen` in `drawRoutes`), lines and points have a fixed size on the screen. Otherwise a line is at least 60 map units wide, so it grows when one zooms in, and would cover what one tries to avoid.
+- A dragged point keeps its distance to the finger or mouse (`dragAt`) and is shown where it would land. Pieces that cross something impassable are red meanwhile (`gaBad`). A mouse press (`ptFine`) snaps and grabs within a shorter distance than a finger.
+- Go around (`goAround`, key G, on the tools only while the route crosses something, and on its card): `gaRoute` replaces only the pieces that cross something. In forest `gaWay` takes the shortest way, not the fastest, on a grid of 1.2 m or more with the exact tests of the analysis, and keeps 2 m away where there is room. On sprint, indoor, MTBO and ski maps `autoRoutes` searches between the two points. Points standing on something impassable are left out, and so is a point behind a barrier that would need a long way there and back. Never done by itself: drawn routes keep their line until the button is pressed.
+
 ## Where the speeds come from
 
 - Fitted on leg times from four public races in 2026 with GPS tracks on o-track.dk: 870 tracks and 14,349 legs. The scripts are in `tools/gps-fit/`. They download to `/tmp/gps`, and no tracks are kept here.
@@ -469,6 +475,7 @@ CHROME=/path/to/chrome node t2.js /path/to/map.wcd name
 - `t44.js pc|phone [map.wcd]` runners per class, pasting from a spreadsheet, the load on the controls, and that the numbers are kept. It makes its own map.
 - `t45.js map [phone]` counterflow with a slower route choice from the start to control 1: the limit, the less likely ones, OK marks and Check. It needs a map with courses and makes its own routes.
 - `t46.js pc|phone` Measure in Map, Courses and Routes: the same length, area and buttons, undo, Done, and nothing moved.
+- `t83.js pc|phone` editing a route by hand: size of the points, dragging without a jump, red pieces, Go around at a lake, a gap in a cliff and a house, undo. It makes its own maps.
 - `t47.js pc|phone` lines with crosses (711): found routes cross them but do not follow them; drawn, moved, undone, on every course, from an old file, in the map itself, sprint and mountain bike. Makes its own maps.
 - `t66.js pc|phone` a long way round a lake is found; a control that is shut in gets no route. Makes its own map.
 - `t49.js pc|phone [map.wcd]` bends: made, moved, removed, length, gaps, a control put in, moved controls, undo, `.omap`, and in a `.wcd` that is saved and opened again.

@@ -197,7 +197,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1
 #title{font:600 12px system-ui;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .flc{display:block;width:100%;text-align:left;padding:10px 12px;margin:0 0 6px;border:1px solid var(--line);border-radius:10px;background:none;color:inherit;font:inherit;cursor:pointer}.flc.on{border-color:#7a2a8c;box-shadow:inset 0 0 0 1px #7a2a8c}.flc small{display:block;color:var(--mut);margin-top:2px}
 .it .ib{position:absolute;left:9px;top:-12px;width:22px;height:22px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--mut);font:700 15px/19px system-ui;text-align:center;cursor:pointer;z-index:1}.it .ib::after{content:"";position:absolute;inset:-6px -8px}.it .ib:hover,.it .ib.on{background:#e65100;border-color:#e65100;color:#fff}
-#stage.leg{cursor:copy}#stage.num{cursor:move}#stage.meas{cursor:crosshair}
+#stage.leg{cursor:copy}#stage.num{cursor:move}#stage.meas,#stage.pen{cursor:crosshair}
 .cs{font:400 13px system-ui;color:var(--mut);padding-top:4px}.flr{display:flex;gap:8px;align-items:center;margin:4px 10px;padding:6px 10px;border-radius:8px;background:#7a2a8c18;color:#7a2a8c;font-size:13px;font-weight:700;cursor:pointer}.flr small{font-weight:400}
 #stage.cut{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 24 24' fill='none' stroke-linecap='round'%3E%3Cg stroke='%23fff' stroke-width='4.5'%3E%3Cpath d='M8.6 15.6 16.4 3M15.4 15.6 7.6 3'/%3E%3Ccircle cx='7' cy='18.4' r='3'/%3E%3Ccircle cx='17' cy='18.4' r='3'/%3E%3C/g%3E%3Cg stroke='%231f3f77' stroke-width='2'%3E%3Cpath d='M8.6 15.6 16.4 3M15.4 15.6 7.6 3'/%3E%3Ccircle cx='7' cy='18.4' r='3'/%3E%3Ccircle cx='17' cy='18.4' r='3'/%3E%3C/g%3E%3C/svg%3E") 15 6,crosshair}
 #ecross{position:absolute;display:none;width:0;height:0;pointer-events:none;z-index:1}#ecross.on{display:block}#ecross svg{position:absolute;left:-45px;top:-45px}
@@ -421,7 +421,7 @@ new ResizeObserver(()=>{if(!on)draw(END)}).observe(home); // a turned phone, and
     <div id="mtools"></div>
     <div id="bar"><div class="tg" id="cogrp"><h5>Course</h5><div class="tgg"><button class="tb p1 w" id="crsb" data-ic="list"><span>Choose courses</span></button><button class="tb p1 w" id="eOnly" data-ic="only" aria-pressed="false" title="Hide the controls that are not on the course (O)" aria-label="Hide the controls that are not on the course"><span>Hide rest</span></button><button class="tb" id="dimb" data-ic="dim" aria-pressed="false" title="Dim the map (D)" aria-label="Dim the map"><span>Dim map</span></button><button class="tb p1" id="msb" data-ic="meas" aria-pressed="false" title="Measure length and area (M)" aria-label="Measure length and area"><span>Measure</span></button><button class="tb p1" id="stb" data-ic="stair" aria-pressed="false" style="display:none" title="Link stairs between floors" aria-label="Link stairs between floors"><span>Stairs</span></button><button class="tb p1" id="legc" data-ic="leg" title="Leg by leg (L)"><span>Legs</span></button><button class="tb p1 on" id="rtc" data-ic="route" title="Show routes (R)"><span>Routes</span></button><button class="tb p1" id="htb" data-ic="heat" aria-pressed="false" style="display:none" title="Heat map: where the runners are likely to run" aria-label="Heat map"><span>Heat map</span></button><button class="tb p1" id="tglA" data-ic="chart" title="Analyse (A)"><span>Analyse</span></button><button class="tb" id="symb" data-ic="eye" aria-label="Show or hide symbols"><span>Show</span></button></div></div></div>
     <div id="etools"><span id="eHint" class="hint"></span></div>
-    <div id="atools"><div class="tg"><h5>Draw a route</h5><div class="tgg"><button class="tb p1" id="aNew" data-ic="plus"><span>Route</span></button><button class="tb p1" id="aUndo" data-ic="undo"><span>Undo</span></button><button class="tb p1" id="aDone" data-ic="ok"><span>Done</span></button><button class="tb" id="aSet" data-ic="gear"><span>Settings</span></button></div></div><span class="lbl hint" id="alabel"></span><button class="chip" id="aSave" style="display:none">Save / Load</button></div>
+    <div id="atools"><div class="tg"><h5>Draw a route</h5><div class="tgg"><button class="tb p1" id="aNew" data-ic="plus"><span>Route</span></button><button class="tb p1" id="aUndo" data-ic="undo"><span>Undo</span></button><button class="tb p1" id="aDone" data-ic="ok"><span>Done</span></button><button class="tb" id="aSet" data-ic="gear"><span>Settings</span></button><button class="tb p1" id="aGo" data-ic="around" style="display:none"><span style="letter-spacing:-.35px">Go around</span></button></div></div><span class="lbl hint" id="alabel"></span><button class="chip" id="aSave" style="display:none">Save / Load</button></div>
   </div>
   <div id="mdrop" role="menu"></div>
   <div id="dock"><button id="dpan"><b></b><i aria-hidden="true" style="font-style:normal">▴</i></button></div>
@@ -515,12 +515,12 @@ const MENUS={
   Tools:()=>mode==='m'?[mTile('mSym','Symbols…','S'),mTile('mSel','Select','E',1),mTile('mPan','Move the map','H',1),mTile('mDraw','Draw','D',1),mTile('mSq','Draw with 90° and 45°','G',1),mTile('mRect','Rectangle','R',1),mTile('mCirc','Circle','O',1),mKey('Freehand','Q','q',!!MD),mKey('Finish and close the drawing','Enter','Enter',!!mtDraft),0,mTile('mSnap','Snap','N',1),mTile('mTrace','Trace a background','K',1),0,
       mTile('mSeg','Edit line','L',1),mTile('mTurn','Rotate','T',1),mTile('mSize','Resize','I',1),mTile('mFill','Fill with a colour','A',1),mTile('mInf','Fill an object with a symbol','',1),mTile('mSwap','Change symbol','C',1),mTile('mFlip','Direction of a line','X',1),mTile('mJoin','Connect two lines or areas','J',1),mTile('mCopy','Copy',''),mTile('mCut','Cut a line or an area',''),mTile('mHole','Hole in an area',''),0,mTile('mMeas','Measure','M',1)]
     :mode==='c'?[mTile('eSel','Select','Esc',1),mTile('ePan','Move the map','',1),mTile('eC','New control','N',1),mTile('eS','New start','',1),mTile('eF','New finish','',1),mTile('eG','Cut a circle or line','X',1),mTile('eK','Bend a line','K',1),mTile('eD','Control descriptions',''),0,...both()]
-    :[...both(),0,mTile('aNew','New route','N'),mKey('Finish the route','Enter','Enter',curRoute>=0),0,mKey('Play or pause the dots','Space',' ',!!ghostState()),mKey('Dots 5 seconds back',',',',',!!ghostState()),mKey('Dots 5 seconds forward','.','.',!!ghostState()),mKey('Dots to the fastest finish','B','b',!!ghostState())],
+    :[...both(),0,mTile('aNew','New route','N'),mKey('Finish the route','Enter','Enter',curRoute>=0),mKey('Go around impassable things','G','g',curRoute>=0),0,mKey('Play or pause the dots','Space',' ',!!ghostState()),mKey('Dots 5 seconds back',',',',',!!ghostState()),mKey('Dots 5 seconds forward','.','.',!!ghostState()),mKey('Dots to the fastest finish','B','b',!!ghostState())],
   Help:()=>[['About O-Studio…','',abOpen],...(wide()?[['Keyboard shortcuts','?',openKeys]]:[]),['Where to find map data…','',openData],['Tools at the pointer','',()=>{$('mbox').innerHTML='<h3>Tools at the pointer</h3><p style="margin:0">Hold the right mouse button down on the map, move to a tool and let go. Or right click, and then click a tool. On a phone, hold a finger still on the map for half a second. The round menu has the tools for that place. It is different in Map, Courses and Routes.</p><div class="rb" style="margin-top:12px"><button class="btn" id="hp_ok" style="margin-left:auto;padding:10px 20px">Done</button></div>';$('modal').classList.add('on');$('hp_ok').onclick=()=>$('modal').classList.remove('on')}]]};
 // the icon of each item: a tool has that of its button
 const MIC={'About O-Studio…':'info','Delete unused controls…':'del','Renumber controls…':'num','Write a note…':'note','Show my notes':'note','Open…':'open','Recent maps':'clock','Save…':'save','Rename…':'edit','Versions and sharing…':'files','Keep maps in a folder…':'files','Routes file…':'route','Print layouts…':'layout','Print courses…':'print','Print a field sheet…':'paper','Add a background to draw from…':'bg','Open a newer map…':'newer','New map…':'plus','Make a map from laser data…':'gen','Undo':'undo','Redo':'redo','Delete':'del','New course…':'plus','New relay…':'relay','Classes…':'people','Runners and load…':'load','Show runners at the controls':'load','Settings for route times…':'gear',
   'Map':'map','Courses':'c','Routes':'route','Zoom in':'zi','Zoom out':'zo','Fit':'fit','Show routes':'route','Hide controls not on the course':'only','Show areas, symbols and comments':'eye','Dim the map':'dim','Overprint (map shows through the course)':'over','Overprint (colours mix as in print)':'over','Hatch areas':'hatch','Baseline view':'base','Hide backgrounds':'bg','Hide or show the original map':'eye','Panel on the right':'panel','Freehand':'free','Finish and close the drawing':'ok',
-  'Previous leg':'prev','Next leg':'next','First leg':'first','Last leg':'last','Previous course':'up','Next course':'down','Find fastest routes':'fast','Finish the route':'ok','Play or pause the dots':'play','Dots 5 seconds back':'rew','Dots 5 seconds forward':'fwd','Dots to the fastest finish':'flag','Keyboard shortcuts':'keyb','Tools at the pointer':'help','Where to find map data…':'files','Draw with it':'draw','Select all of them':'sel','Hide':'eye','Protect':'lock','Edit symbol…':'edit','Back to the original symbol':'undo'};
+  'Previous leg':'prev','Next leg':'next','First leg':'first','Last leg':'last','Previous course':'up','Next course':'down','Find fastest routes':'fast','Finish the route':'ok','Go around impassable things':'around','Play or pause the dots':'play','Dots 5 seconds back':'rew','Dots 5 seconds forward':'fwd','Dots to the fastest finish':'flag','Keyboard shortcuts':'keyb','Tools at the pointer':'help','Where to find map data…':'files','Draw with it':'draw','Select all of them':'sel','Hide':'eye','Protect':'lock','Edit symbol…':'edit','Back to the original symbol':'undo'};
 let menuOn='';
 function menuShut(){menuOn='';$('mdrop').classList.remove('on');for(const b of $('menub').children)b.setAttribute('aria-expanded',false)}
 function menuOpen(k,focus){
@@ -1889,7 +1889,7 @@ function followPath(a,b){
 function snapToPath(p){
   if(ocadFile&&inOn())return inSnap(p);
   if(!settings.snap||!ocadFile||spOn())return p; // in a town a jump of some metres can end behind a wall
-  const rad=Math.min(settings.snapM/AN_k(),18*view.w/W);const s=nearPath(p.x,p.y,rad);
+  const rad=Math.min(settings.snapM/AN_k(),(ptFine?10:18)*view.w/W);const s=nearPath(p.x,p.y,rad);
   return s?{x:s.x,y:s.y}:p;
 }
 function areaCls(ar){
@@ -2637,6 +2637,90 @@ async function autoSearchFree(a,b,progress,free,wide){
   found.sort((p,q)=>p.time-q.time);
   return found;
 }
+// ================= GO AROUND =================
+// Button "Go around": the pieces of a drawn route that cross something impassable are led round it, the shortest way; the rest of the line stays.
+// In forest gaWay() searches a fine grid for the shortest line with the same exact tests as the analysis. In towns, indoors, on a bike and on skis
+// the route finder does it, because there the ways through are a matter of tracks, doors and walls.
+const GA_CLEAR=2; // metres it keeps from a barrier where there is room
+const gaBad=(p,q)=>{try{if(!ocadFile||inOn()&&inJumpOf(p,q))return false;const s=analyse({pts:[p,q],net:0});return !!(s&&s.invalid)}catch(e){return false}};
+const gaLen=P=>{let l=0;for(let i=1;i<P.length;i++)l+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);return l*AN.k};
+function gaWay(a,b){
+  const A=buildAN(),k=A.k,D=Math.hypot(a[0]-b[0],a[1]-b[1])*k,e=mapExt(),z=5/k,E={x0:e.x0-z,y0:e.y0-z,x1:e.x1+z,y1:e.y1+z},ends=[a,b].filter(p=>ctlAt(p));let best=null;
+  for(const free of ends.length?[CTL_NEAR,CTL_FREE]:[0]){
+    for(let mg=Math.max(40,.4*D);;mg*=3){
+      const m=mg/k,x0=Math.max(Math.min(E.x0,a[0],b[0]),Math.min(a[0],b[0])-m)-1,y0=Math.max(Math.min(E.y0,a[1],b[1]),Math.min(a[1],b[1])-m)-1,x1=Math.min(Math.max(E.x1,a[0],b[0]),Math.max(a[0],b[0])+m)+1,y1=Math.min(Math.max(E.y1,a[1],b[1]),Math.max(a[1],b[1])+m)+1;
+      const look=(p,q)=>gaGrid(A,p,q,ends,free/k,x0,y0,x1,y1);let P=look(a,b);
+      if(!best&&(P==='shut'||!P&&look(b,a)==='shut'))break; // one end is shut in: a wider search is no use
+      if(P==='shut')P=null;if(P&&(!best||gaLen(P)<gaLen(best)))best=P;
+      const all=x0<=E.x0&&y0<=E.y0&&x1>=E.x1&&y1>=E.y1;
+      if(all||mg>4000||best&&gaLen(best)<=2*Math.hypot(D/2,mg))break} // a shorter way can only lie outside when the one found is longer than this
+    if(best)return best}
+  return null}
+function gaGrid(A,a,b,ends,fr,x0,y0,x1,y1){
+  const k=A.k,cs=Math.max(1.2/k,Math.sqrt((x1-x0)*(y1-y0)/160000)),nx=Math.ceil((x1-x0)/cs)+1,ny=Math.ceil((y1-y0)/cs)+1,N=nx*ny,S=N,T=N+1;
+  const B=segIndex(A.bar,x0,y0,x1,y1,25/k),G=segIndex(A.edge,x0,y0,x1,y1,25/k),atEnd=(x,y)=>ends.some(e=>Math.hypot(e[0]-x,e[1]-y)<=fr);
+  const pos=n=>n===S?a:n===T?b:[x0+n%nx*cs,y0+Math.floor(n/nx)*cs];
+  const cut=(p,q)=>{let c=false;const at=u=>[p[0]+(q[0]-p[0])*u,p[1]+(q[1]-p[1])*u];
+    segEach(B,p[0],p[1],q[0],q[1],(n,u)=>{if(c||B.cat[n]!==20)return;const [x,y]=at(u);if(!barOpen(A.bar.s[B.ids[n]*6+5],x,y)&&!atEnd(x,y))c=true});
+    if(!c)segEach(G,p[0],p[1],q[0],q[1],(n,u)=>{if(c)return;const [x,y]=at(u);if(!edgeOpen(A.edge.s[G.ids[n]*6+5],G.cat[n],x,y)&&!atEnd(x,y))c=true});
+    return c};
+  // 0 not looked at, 1 free, 2 free but close to a barrier, 3 impassable
+  const kind=new Uint8Array(N+2),clr=GA_CLEAR/k,kindAt=(x,y)=>{if(!atEnd(x,y)&&resolve(x,y).cls==='blocked')return 3;
+    for(const I of [B,G]){const c=I.cell,i0=Math.max(0,Math.floor((x-clr-x0)/c)),i1=Math.min(I.nx-1,Math.floor((x+clr-x0)/c)),j0=Math.max(0,Math.floor((y-clr-y0)/c)),j1=Math.min(I.ny-1,Math.floor((y+clr-y0)/c));
+      for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++)for(const n of I.b[j*I.nx+i]||[]){if(I===B&&I.cat[n]!==20)continue;const o=n*4;if(segDist(x,y,I.seg[o],I.seg[o+1],I.seg[o+2],I.seg[o+3])<clr)return 2}}
+    return 1},K=n=>kind[n]||(kind[n]=kindAt(...pos(n)));
+  if(K(S)===3||K(T)===3)return null;
+  const near=(x,y)=>K(Math.max(0,Math.min(ny-1,Math.round((y-y0)/cs)))*nx+Math.max(0,Math.min(nx-1,Math.round((x-x0)/cs))));
+  // metres, with a good part more close to a barrier; Infinity when it crosses one
+  const cost=(p,q)=>{if(cut(p,q))return Infinity;const l=Math.hypot(q[0]-p[0],q[1]-p[1]),n=Math.max(1,Math.ceil(l/cs));let c=0;for(let i=0;i<n;i++){const x=p[0]+(q[0]-p[0])*(i+.5)/n,y=p[1]+(q[1]-p[1])*(i+.5)/n,z=near(x,y);if(z===3&&!atEnd(x,y)&&resolve(x,y).cls==='blocked')return Infinity;c+=z>1?1.6:1}return l*k*c/n};
+  const link=p=>{const o=[],i0=Math.round((p[0]-x0)/cs),j0=Math.round((p[1]-y0)/cs);for(let i=Math.max(0,i0-2);i<=Math.min(nx-1,i0+2);i++)for(let j=Math.max(0,j0-2);j<=Math.min(ny-1,j0+2);j++){const n=j*nx+i;if(K(n)<3){const c=cost(p,pos(n));if(c<Infinity)o.push([n,c])}}return o};
+  const out=link(a),into=new Map(link(b));if(!out.length||!into.size)return null;
+  const dist=new Float64Array(N+2).fill(Infinity),prev=new Int32Array(N+2).fill(-1),done=new Uint8Array(N+2),H=inHeap(),h=n=>{const p=pos(n);return Math.hypot(p[0]-b[0],p[1]-b[1])*k},go=(u,v,c)=>{const d=dist[u]+c;if(d<dist[v]){dist[v]=d;prev[v]=u;H.push(v,d+h(v))}};
+  let edge=false;dist[S]=0;done[S]=1;for(const [n,c] of out)go(S,n,c);
+  while(H.n){const u=H.pop();if(done[u])continue;done[u]=1;if(u===T)break;if(into.has(u))go(u,T,into.get(u));const i=u%nx,j=(u-i)/nx,p=pos(u);if(!i||!j||i===nx-1||j===ny-1)edge=true;
+    for(const [dx,dy] of ADIRS){const I=i+dx,J=j+dy;if(I<0||J<0||I>=nx||J>=ny)continue;const v=J*nx+I;if(done[v]||K(v)===3)continue;const l=Math.hypot(dx,dy)*cs*k;if(dist[u]+l>=dist[v])continue;const c=cost(p,pos(v));if(c<Infinity)go(u,v,c)}}
+  if(!done[T])return edge?null:'shut'; // shut: nowhere did it reach the edge of the part that was searched
+  let P=[];for(let n=T;n>=0;n=prev[n])P.push(pos(n));P.reverse();
+  // pulled tight, from both ends
+  for(let t=0;t<2;t++){const c=[0];for(let i=1;i<P.length;i++)c.push(c[i-1]+cost(P[i-1],P[i]));const o=[P[0]];let i=0;while(i<P.length-1){let q=i+1,miss=0;for(let j=i+2;j<P.length&&miss<40;j++){if(cost(P[i],P[j])<=c[j]-c[i]+.05){q=j;miss=0}else miss++}o.push(P[q]);i=q}P=o.reverse()}
+  return P}
+// the way from route point a to b: a list of points with both ends, or null
+async function gaFind(a,b){
+  if(!(inOn()||spOn()||mbOn()||skOn()))return gaWay(a,b);
+  const L=await autoRoutes({x:a[0],y:a[1]},{x:b[0],y:b[1]},null,legView?clsRun(courses[legView.k]):null);if(!L||!L.length)return null;
+  const P=L[0].pts.map(p=>[p[0],p[1]]);P[0]=a;P[P.length-1]=b;return P}
+const gaBars=P=>{const s=analyse({pts:P,net:0});return s?s.bars.length:0};
+// pieces (by their last point) of P that cross something. The whole line is looked at as well: following a line with crosses only shows there
+function gaPieces(P){const o=new Set(),k=AN.k;for(let i=1;i<P.length;i++)if(gaBad(P[i-1],P[i]))o.add(i);
+  const s=analyse({pts:P,net:0});if(s&&s.invalid)for(const b of s.bars){let c=0;for(let i=1;i<P.length;i++){const l=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1])*k;if(b.pos<=c+l+1e-6){o.add(i);break}c+=l}}
+  return [...o].sort((a,b)=>a-b)}
+async function gaRoute(P0){
+  let P=P0;const shut=p=>AN.ribs.some(r=>Math.hypot(r.x-p[0],r.y-p[1])*AN.k<SHUT_GAP);
+  for(let round=0;round<3;round++){
+    const bad=gaPieces(P);if(!bad.length)break;const out=[P[0]];let i=1,n=0;
+    while(i<P.length){
+      if(!bad.includes(i)){out.push(P[i++]);continue}
+      let j=i;while(bad.includes(j+1))j++;
+      // the points between two bad pieces: those found along a path go, those I set stay unless they stand on something impassable
+      const a=P[i-1],b=P[j],mid=P.slice(i,j).filter(p=>!p[2]&&!shut(p)&&(inOn()||spOn()||resolve(p[0],p[1]).cls!=='blocked')),join=async L=>{const o=[L[0]];for(let q=1;q<L.length;q++){const w=gaBad(L[q-1],L[q])||L.length===2?await gaFind(L[q-1],L[q]):[L[q-1],L[q]];if(!w)return null;o.push(...w.slice(1,-1).map(p=>[p[0],p[1],1]),L[q])}return o};
+      let w=mid.length?await join([a,...mid,b]):null;const d=mid.length&&w&&gaLen(w)<1.3*gaLen([a,...mid,b])+10?null:await join([a,b]);
+      if(d&&(!w||gaLen(w)>1.5*gaLen(d)+30))w=d; // a point just on the wrong side of a barrier would mean going all the way round to it and back
+      if(w){out.push(...w.slice(1));n++}else out.push(...P.slice(i,j+1));
+      i=j+1}
+    P=out;if(!n)break}
+  return P}
+async function goAround(i=curRoute){
+  const r=routes[i];if(!r||r.pts.length<2)return;if(autoBusy){toast('Wait until the route search is finished');return}
+  const was=r.pts,key=JSON.stringify(was),fk=fileKey;let P=null,n0=0,n1=0;autoBusy=true;
+  if(!(inOn()||spOn()))toast('Looking for a way around…',1500);await new Promise(q=>setTimeout(q,20));
+  try{buildAN();n0=gaBars(was);if(n0){P=await gaRoute(was);n1=gaBars(P)}}catch(e){console.error(e);P=null;toast('That did not work: '+(e&&e.message||e),4000);n0=-1}finally{autoBusy=false}
+  if(n0<0||fk!==fileKey||!routes.includes(r)||r.pts!==was||JSON.stringify(r.pts)!==key)return;
+  if(!n0){toast('This route crosses nothing impassable.');return}
+  if(!P||n1>=n0){toast('No way around was found. The line may start or end inside something impassable.',4500);return}
+  r.pts=P;r.auto=false;r.chk='';regroup();recompute(r.key);updateLabel();buildList();drawOv();
+  toast(n1?'Part of the route goes around now. '+plural(n1,'place')+' can still not be passed.':'The route goes around now, the shortest way. Drag a point to change it, or press Undo.',4500);
+}
+$('aGo').onclick=()=>goAround();
 let autoBusy=false;
 function autoMsg(t){const m=$('msg'),o=$('autoX');if(o&&m.classList.contains('on')){m.firstChild.firstChild.textContent=t;return} // keep the button: a new one on every leg could swallow a tap
   m.innerHTML='<div style="text-align:center"><span>'+esc(t)+'</span><div style="margin-top:12px"><button class="chip" id="autoX">Cancel</button></div></div>';m.classList.add('on');
@@ -2678,7 +2762,7 @@ function recompute(key){ // key: only the routes of this leg changed
   for(const R of routes)if(key===undefined||R.key===key||!R.sts)R.sts={};
   useRuns(true);
   if(MOD)try{findModlob()}catch(e){console.error(e)}
-  buildListSoon();drawOv();if(edOn)edRefresh();
+  buildListSoon();drawOv();gaShow();if(edOn)edRefresh();
 }
 // All routes of a leg start and end at the same controls, so they share one net height change.
 // Up/down read from contour slope lines can be off by a contour here and there, which makes
@@ -2696,7 +2780,7 @@ function buildListSoon(){if(anOn&&tab==='a'){const l=$('list');const st=l.scroll
 
 function screenToMap(sx,sy){const k=view.w/W;const q=fromS(view.x+sx*k,view.y+sy*k);return {x:q[0],y:flipSum-q[1]}}
 // editing a finished route: taps insert points where they fit best, points can be dragged, Undo undoes the last change
-let editR=null,dragV=null;
+let editR=null,dragV=null,ptFine=false; // ptFine: the last press was with a mouse, which needs less room than a finger
 const isEditing=r=>!!r&&r===editR;
 function mapToScreen(x,y){const k=view.w/W;const [X,Y]=toS(x,flipSum-y);return {x:(X-view.x)/k,y:(Y-view.y)/k}}
 // ---- undo in the Routes tab: what the routes, heights, classes and OK marks were before each change ----
@@ -2734,7 +2818,7 @@ function undoAny(re){
   else if(edOn){if(re?edFut.length:edHist.length||oDraft())edUndo(re);else toast('Nothing to '+(re?'redo':'undo')+' in the courses')}
   else if(!rtUndo(re))toast('Nothing to '+(re?'redo':'undo')+' in the routes'+(!re&&edHist.length?'. Course changes are undone in the Courses tab':''))}
 function snapCtl(p){
-  const px=view.w/W;let best=null,bd=22*px;
+  const px=view.w/W;let best=null,bd=(ptFine?12:22)*px;
   const vis=new Set();active.forEach(k=>courses[k].seq.forEach(c=>vis.add(c)));
   if(legView)courses[legView.k].seq.forEach(c=>vis.add(c));
   const pool=!edHides()?Object.keys(controls):[...vis];
@@ -2743,7 +2827,7 @@ function snapCtl(p){
 }
 // index of a draggable point of route r under screen position (sx,sy), or -1. Ends that sit on a control stay put.
 function vertexAt(r,sx,sy){
-  let bi=-1,bd=24;
+  let bi=-1,bd=ptFine?11:24;
   r.pts.forEach((p,j)=>{
     if((j===0||j===r.pts.length-1)&&r.pts.length>1&&ctlAt(p))return;
     const q=mapToScreen(p[0],p[1]);const d=Math.hypot(q.x-sx,q.y-sy);if(d<bd){bd=d;bi=j}
@@ -2807,9 +2891,11 @@ function onCourse(r){return legView?r.key===legKey():(!r.key||activeLegKeys().ha
 function updateLabel(){
   rtNote();
   const r=routes[curRoute];
-  $('alabel').classList.toggle('idle',!r);
+  $('alabel').classList.toggle('idle',!r);$('stage').classList.toggle('pen',!!r);gaShow();
   $('alabel').textContent=r?((legView?'Leg '+(legView.i+1)+' · ':'')+r.name+(isEditing(r)&&r.ok?' · editing':' · tap map')):'Press Route to draw one';
 }
+// the button is there only while the route being drawn or edited crosses something
+function gaShow(){const r=routes[curRoute];$('aGo').style.display=r&&r.st&&r.st.invalid&&r.pts.length>1?'':'none'}
 function setAnalysis(on,after){
   anOn=on;$('tglA').classList.toggle('on',on);$('atools').classList.toggle('on',on);
   if(on){
@@ -2853,7 +2939,7 @@ function editRoute(i){
     // on a phone the list covers the map: hide it and show the whole route
     if(!wide()&&$('sheet').classList.contains('open'))tgl();
     updateLabel();buildList();if(r.pts.length>1&&!legView)fitRoute(r);drawOv();
-    toast(r.ok?'Drag a point to move it, tap the map to add a point, drop a point on its neighbour to remove it.':'Tap the map to continue the route.');
+    toast(r.ok?'Drag a point to move it, tap the map to add a point, drop a point on its neighbour to remove it. Zoom in to place it exactly.':'Tap the map to continue the route.');
   }
 function delRoute(i){const r=routes[i];if(editR===r)editR=null;routes.splice(i,1);curRoute=curRoute===i?-1:(curRoute>i?curRoute-1:curRoute);regroup();updateLabel();buildList();drawOv()}
 function routeCard(r,group,fastest,shortD,minV){
@@ -2863,7 +2949,7 @@ function routeCard(r,group,fastest,shortD,minV){
   let h='<div class="rh"><span class="sw" style="background:'+r.color+'"></span><span>'+(r.key&&!legView?'Route ':'')+r.name+'</span>';
   if(r.auto)h+='<span class="bd" style="background:#eee;color:#555">auto</span>';
   if(r.chk)h+='<span class="bd bad" title="'+esc(r.chk)+'">Check</span>';
-  if(st&&st.invalid)h+='<span class="bd bad">Not passable</span>';
+  if(st&&st.invalid)h+='<span class="bd bad">Not passable</span><button class="chip" data-a="go">Go around</button>';
   else if(st&&fastest!==null&&multi&&r.ok){h+=st.time===fastest?'<span class="bd">Fastest</span>':'<span class="bd bad">+'+fmtT(st.time-fastest)+'</span>'}
   h+='</div>';
   if(!st){h+='<div class="note" style="padding:0">Tap the map to add points'+(r.to?', and finish on the control.':'.')+'</div>'}
@@ -2897,7 +2983,7 @@ function routeCard(r,group,fastest,shortD,minV){
   d.innerHTML=h;
   const pb=d.querySelector('[data-a=prof]');if(pb)pb.replaceWith(routeProfile(r,'Height profile',!legView));
   d.querySelector('[data-a=edit]').onclick=()=>editRoute(i);
-  d.querySelector('[data-a=zoom]').onclick=()=>{fitRoute(r)};
+  d.querySelector('[data-a=zoom]').onclick=()=>{fitRoute(r)};{const b=d.querySelector('[data-a=go]');if(b)b.onclick=()=>goAround(i)}
   d.querySelector('[data-a=del]').onclick=()=>delRoute(i);
   const cb=d.querySelector('[data-a=chk]');if(cb)cb.onclick=()=>{r.chk='';autosave();buildList()};
   const ub=d.querySelector('[data-a=use]');if(ub)ub.onclick=()=>{const on=!r.use;routes.forEach(q=>{if(q.key===r.key)q.use=false});r.use=on;autosave();buildListSoon()};
@@ -3079,7 +3165,8 @@ function drawLabels(g,px,labels){
 function drawRoutes(g,px){
   if(!routes.length)return;
   const labels=[];
-  const lw=Math.max(60,3*px);
+  // while a route is drawn or edited, lines and points keep their size on the screen, so that zooming in gives room to place them exactly
+  const pen=!!routes[curRoute],lw=pen?3*px:Math.max(60,3*px);
   routes.forEach((r,i)=>{
     if(r.pts.length<1||!shown(r))return;
     const pts=r.pts.map(p=>p[0]+','+(flipSum-p[1])).join(' ');
@@ -3091,12 +3178,13 @@ function drawRoutes(g,px){
       el('polyline',{points:pts,fill:'none',stroke:'#fff','stroke-width':lw*1.6,'stroke-linejoin':'round','stroke-linecap':'round',opacity:.35},g);
       el('polyline',{points:pts,fill:'none',stroke:r.color,'stroke-width':lw,'stroke-linejoin':'round','stroke-linecap':'round',opacity:i===curRoute?.75:.6},g);
     }
-    if(i===curRoute){const ed=isEditing(r);r.pts.forEach((p,j)=>(!p[2]||ed)&&el('circle',{cx:p[0],cy:flipSum-p[1],r:lw*(ed?(p[2]?0.8:1.3):0.9),fill:dragV&&dragV.j===j?r.color:'#fff',stroke:r.color,'stroke-width':lw*0.5},g))}
+    if(i===curRoute){const ed=isEditing(r);r.pts.forEach((p,j)=>(!p[2]||ed)&&el('circle',{cx:p[0],cy:flipSum-p[1],r:px*(p[2]?2.4:3.6),fill:dragV&&dragV.j===j?r.color:'#fff',stroke:r.color,'stroke-width':px*1.4,class:'rpt'},g));
+      if(dragV&&dragV.bad)for(const j of dragV.bad)el('line',{x1:r.pts[j-1][0],y1:flipSum-r.pts[j-1][1],x2:r.pts[j][0],y2:flipSum-r.pts[j][1],stroke:'#d50000','stroke-width':3*px,'stroke-dasharray':6*px+' '+4*px,class:'rbad'},g)}
     else el('circle',{cx:r.pts[0][0],cy:flipSum-r.pts[0][1],r:lw*0.9,fill:r.color,stroke:'#fff','stroke-width':lw*0.35},g);
-    if(r.st)for(const b of r.st.bars){
-      const X=b.x,Y=flipSum-b.y,s=px*8;
+    if(r.st&&!(i===curRoute&&dragV))for(const b of r.st.bars){
+      const X=b.x,Y=flipSum-b.y,s=px*(i===curRoute?5:8);
       el('circle',{cx:X,cy:Y,r:s*1.25,fill:'#b3261e',stroke:'#fff','stroke-width':px*2},g);
-      const t=el('text',{x:X,y:Y+s*0.55,'text-anchor':'middle','font-size':s*1.6,fill:'#fff','font-weight':'800','font-family':'Arial,sans-serif'},g);t.textContent='!';
+      const t=el('text',{x:X,y:Y+s*0.55,'text-anchor':'middle','font-size':s*1.6,fill:'#fff','font-weight':'800','font-family':'Arial,sans-serif',...upr(X,Y)},g);t.textContent='!';
     }
     if(r.st&&r.pts.length>1&&!(edOn&&!legView)&&(legView||i===curRoute||routes.length<=6))labels.push(r);
   });
@@ -4087,7 +4175,7 @@ $('lNext').onclick=()=>legView&&gotoLeg(legView.i+1);
 $('lExit').onclick=()=>exitLeg(true);
 // ================= KEYBOARD SHORTCUTS =================
 const KEYS=[['Right button','Hold it down: a round menu with tools. Let go on a tool to choose it. On a phone: hold a finger still'],['Left button','Drag a thing to move it, or drag a box around what should be selected (Map and Courses). In Courses, drag a number to place it. Shift adds to it'],['Drag a line','Put a control between two others: let go on a control to use it, or on an empty place to make a new one. On a phone, tap the line first (Courses)'],['Scroll button','Drag to move the map, turn to zoom'],['X','Cut a circle or a line: tap, or drag along it (Courses)'],['K','Bend a line: drag it to the side. Drag the point back onto the line to remove it (Courses)'],['← →','Previous / next leg'],['↑ ↓','Previous / next course in leg view'],['Home End','First / last leg'],['L','Leg by leg on / off'],['Space','Play / pause the same-time dots'],[', .','Same-time dots 5 seconds back / forward'],['B','Dots to when the fastest route arrives'],
-  ['T','Find fastest routes for this leg'],['N','New route'],['Ctrl+Z Ctrl+Y','Undo / redo in the open tab. Z and Shift+Z do the same'],['Enter','Finish the route'],['C','Choose courses'],['M','Measure length and area, in every tab. A short right click is Done'],['U','Write a note to yourself (Courses and Routes)'],['S','Symbols (Map and Courses)'],['H','Hide / show forbidden areas, symbols, lines and comments (Courses)'],['O','Hide / show the controls that are not on the course (Courses and Routes)'],['D','Dim the map, so that courses and routes stand out (Courses and Routes)'],['R','Routes on / off'],['A','Analyse on / off'],['P','Hide / show the panel on the right'],['+ −','Zoom'],['Ctrl+S Ctrl+O','Save / open'],['F','Fit the leg or the map'],['1 2 3','Map, Courses and Routes tab'],['E','Course setting on / off (Courses and Routes)'],['Delete','Remove what is selected'],['Map tab: D E H','Draw / select / move the map'],['G','Draw with 90° and 45°'],['N','Snap on and off'],['Drawing','Click for a corner, press and drag for a curve. Double click or right click to finish'],['Enter while drawing','Finish and close it, back to the first point. With 90° 45° the last corners are right angles'],['Q','Freehand'],['K','Trace a background by tapping it'],['R O','Rectangle / circle'],['T I','Rotate / resize'],['L','Edit line: drag a side to move it, click it to make it curved or straight'],['Shift or Ctrl + click','Select several objects'],['Ctrl while moving','Move only horizontally, vertically or at 45°'],['Ctrl + click on a point','Delete the point (Select and Edit line)'],['A','Fill with a colour'],['X C J','Direction of a line / change symbol / connect'],['M','Measure. Right click: done'],['Ctrl while drawing','Only 0°, 45° and 90° from the piece before. The first piece: horizontal, vertical and 45°'],['Shift while drawing','Snap, and join with a line or an area of the same symbol'],['Ctrl + click before drawing','Take the direction of a line, an edge or a turned symbol'],['W','Hide / show the map from the file'],['F2 F3','Hatch areas / baseline view (Map)'],['F4','Overprint'],['F10','Hide / show the backgrounds (Map)'],['Esc','Close a menu, stop drawing, leave leg view'],['?','This list']];
+  ['T','Find fastest routes for this leg'],['N','New route'],['Ctrl+Z Ctrl+Y','Undo / redo in the open tab. Z and Shift+Z do the same'],['Enter','Finish the route'],['G','Lead the route you draw around impassable things (Routes)'],['C','Choose courses'],['M','Measure length and area, in every tab. A short right click is Done'],['U','Write a note to yourself (Courses and Routes)'],['S','Symbols (Map and Courses)'],['H','Hide / show forbidden areas, symbols, lines and comments (Courses)'],['O','Hide / show the controls that are not on the course (Courses and Routes)'],['D','Dim the map, so that courses and routes stand out (Courses and Routes)'],['R','Routes on / off'],['A','Analyse on / off'],['P','Hide / show the panel on the right'],['+ −','Zoom'],['Ctrl+S Ctrl+O','Save / open'],['F','Fit the leg or the map'],['1 2 3','Map, Courses and Routes tab'],['E','Course setting on / off (Courses and Routes)'],['Delete','Remove what is selected'],['Map tab: D E H','Draw / select / move the map'],['G','Draw with 90° and 45°'],['N','Snap on and off'],['Drawing','Click for a corner, press and drag for a curve. Double click or right click to finish'],['Enter while drawing','Finish and close it, back to the first point. With 90° 45° the last corners are right angles'],['Q','Freehand'],['K','Trace a background by tapping it'],['R O','Rectangle / circle'],['T I','Rotate / resize'],['L','Edit line: drag a side to move it, click it to make it curved or straight'],['Shift or Ctrl + click','Select several objects'],['Ctrl while moving','Move only horizontally, vertically or at 45°'],['Ctrl + click on a point','Delete the point (Select and Edit line)'],['A','Fill with a colour'],['X C J','Direction of a line / change symbol / connect'],['M','Measure. Right click: done'],['Ctrl while drawing','Only 0°, 45° and 90° from the piece before. The first piece: horizontal, vertical and 45°'],['Shift while drawing','Snap, and join with a line or an area of the same symbol'],['Ctrl + click before drawing','Take the direction of a line, an edge or a turned symbol'],['W','Hide / show the map from the file'],['F2 F3','Hatch areas / baseline view (Map)'],['F4','Overprint'],['F10','Hide / show the backgrounds (Map)'],['Esc','Close a menu, stop drawing, leave leg view'],['?','This list']];
 // where map data can be fetched. Laz2omap and MapMagic are made by others; both open in a new tab, and nothing is sent to them from here
 const DATA_AT={laz:'https://github.com/laz2omap/laz2omap',cover:'https://laz2omap.github.io/laz2omap/',mm:'https://mapmagic.dk/'},dataLink=(k,t)=>'<a href="'+DATA_AT[k]+'" target="_blank" rel="noopener" style="color:var(--acc)">'+t+'</a>';
 function openData(){$('mbox').innerHTML='<h3>Where to find map data</h3><p style="margin:0 0 10px"><b>Laser data (.laz): '+dataLink('laz','Laz2omap')+'</b><br>A free program for Windows, for non-commercial use. Choose your area, and it downloads the laser data. It does so for Denmark and more than ten other countries, and tells you where to get it in others. '+dataLink('cover','See the countries')+'.</p><p style="margin:0 0 10px"><b>All other data: '+dataLink('mm','MapMagic')+'</b><br>Denmark only. Aerial photos, contours, terrain shading, tree heights and map data (roads, buildings, water). It is free for non-commercial use. You need an account, which you ask for on the website.</p><p style="margin:0">Add the laser data in Generate, and everything else in Generate or under Background. The files stay on your device.</p><div class="rb" style="margin-top:12px"><button class="btn" id="dt_ok" style="margin-left:auto;padding:10px 20px">Done</button></div>';$('modal').classList.add('on');$('dt_ok').onclick=()=>$('modal').classList.remove('on')}
@@ -4108,7 +4196,7 @@ addEventListener('keydown',e=>{
   const vis=id=>$(id).offsetParent!==null,press=id=>{if(vis(id)&&!$(id).disabled)$(id).click()},go=id=>{if($(id).style.display!=='none')$(id).click()},n=legView?courses[legView.k].seq.length-2:0;
   const act={ArrowRight:()=>legView&&press('lNext'),ArrowLeft:()=>legView&&press('lPrev'),ArrowDown:()=>stepCourse(1),ArrowUp:()=>stepCourse(-1),Home:()=>legView&&gotoLeg(0),End:()=>legView&&gotoLeg(n),
     l:()=>go('legc'),' ':()=>press('gPlay'),b:()=>press('gBest'),',':()=>ghostState()&&ghostSet(ghostT-5),'.':()=>ghostState()&&ghostSet(ghostT+5),
-    t:()=>legView&&autoLegs([[legView.k,legView.i]],false),n:()=>go('aNew'),z:()=>undoAny(e.shiftKey),Enter:()=>curRoute>=0&&press('aDone'),
+    t:()=>legView&&autoLegs([[legView.k,legView.i]],false),n:()=>go('aNew'),g:()=>curRoute>=0&&goAround(),z:()=>undoAny(e.shiftKey),Enter:()=>curRoute>=0&&press('aDone'),
     c:()=>go('crsb'),m:()=>go('msb'),u:nNew,s:()=>edOn&&go('symb'),h:()=>{if(edOn){toggleSyms();symMenu();drawOv()}},r:()=>go('rtc'),a:()=>go('tglA'),p:()=>wide()&&setPanel($('stage').classList.contains('nop')),
     o:()=>courses.length&&edOnlySet(),d:()=>{dimTgl();toast(dimOn?'The map is dimmed. Press D again for full strength':'The map has full strength',1800)},
     '+':()=>press('zi'),'=':()=>press('zi'),'-':()=>press('zo'),f:()=>press('zf'),'?':openKeys,
@@ -4129,9 +4217,9 @@ $('gRange').addEventListener('change',e=>e.target.blur());
 // the same for a list, a box to tick and a slider in the panel. With the Tab key they keep it
 {let mouse=false;addEventListener('pointerdown',()=>{mouse=true;if(!document.hasFocus())focus()},true);addEventListener('keydown',()=>{mouse=false},true);
   $('stage').addEventListener('change',e=>{if(mouse&&e.target.matches('select,[type=checkbox],[type=range]'))e.target.blur()})}
-for(const [id,t] of [['lPrev','Previous leg (←)'],['lNext','Next leg (→)'],['lExit','Leave leg view (Esc)'],['gPlay','Play (Space)'],['gBest','Jump to when the fastest route reaches the control (B)'],['crsb','C'],['legc','L'],['rtc','R'],['tglA','A'],['symb','Show or hide symbols (S)'],['aNew','N'],['aUndo','Ctrl+Z'],['aDone','Enter'],['zf','F'],['zi','+'],['zo','−']])$(id).title=t.length>2&&!/^(Enter|Ctrl.*)$/.test(t)?t:'Shortcut: '+t;
+for(const [id,t] of [['lPrev','Previous leg (←)'],['lNext','Next leg (→)'],['lExit','Leave leg view (Esc)'],['gPlay','Play (Space)'],['gBest','Jump to when the fastest route reaches the control (B)'],['crsb','C'],['legc','L'],['rtc','R'],['tglA','A'],['symb','Show or hide symbols (S)'],['aNew','N'],['aUndo','Ctrl+Z'],['aDone','Enter'],['aGo','G'],['zf','F'],['zi','+'],['zo','−']])$(id).title=t.length>2&&!/^(Enter|Ctrl.*)$/.test(t)?t:'Shortcut: '+t;
 // screen position of a control (used by automated tests)
-window.__wcdTest={noAt:()=>numL.map(q=>({...q,s:mapToScreen(q.bx,flipSum-q.by),pw:q.w*W/view.w,ph:q.h*W/view.w})),np:()=>courses.map(c=>c.np||null),ct:(x,y,d)=>{ctFeats();const q={x,y},s=ctSnap(q,d),o=ctLook(q,d);return {x:s.x,y:s.y,k:AN.k,s:o.s,n:o.n,say:ctSay(o,q),alt:(o.alt||[]).map(a=>a.n)}},rl:i=>{const B=rlBuild(relays[i]);return {rl:relays[i],err:B.err,teams:B.teams,far:B.far,len:B.len,vars:B.vars&&[...B.vars].map(([k,v])=>[k,v.name,v.seq,v.made]),grp:B.grp&&B.grp.map(g=>({alt:g.alt,by:g.by||null,as:g.as?B.grp.indexOf(g.as):-1}))}},rlAdd:q=>edDo(()=>{relays=rlClean([...relays,q])},true),rlMake:i=>rlMake(relays[i]),rlOpen:i=>rlDialog(i),rlJobs:o=>rlJobs(o).map(({co,...j})=>({...j,co:co.name})),rlUnits:()=>sgUnits(courses.map((c,k)=>k)).length,lyT:(t,j)=>lyText({scale:mapScale},{k:'text',text:t},{...j,co:courses.find(c=>c.name===j.co)}),bkRel:r=>{relays=rlClean(r)},bends:()=>JSON.parse(JSON.stringify(bends)),gaps:()=>JSON.parse(JSON.stringify(gaps)),len:(a,z)=>legLen(a,z),bend:(k,P)=>bdTo(k,P),objs:()=>JSON.parse(JSON.stringify({areas,bounds,sel:edObj,tool:edTool})),mod:()=>MOD&&MOD.list.map(m=>({ctl:m.ctl,rare:m.rare,ok:m.ok,len:m.len,slow:[m.A.slow,m.B.slow],legs:[m.A.key,m.B.key],ways:[m.A.name,m.B.name],alts:m.alts.length})),load:t=>{if(t)ldTab=t;openLoad()},peaks:()=>[...ldPeaks().M.values()],nums:()=>courses.map(co=>[co.name,ldOf(co),clsOf(co).map(c=>ldNum(co,c))]),setNum:(k,c,n)=>{ldSet(courses[k],c,n);autosave()},goAt:(k,o)=>ldPut(courses[k],o),clean:c=>clsClean(c),parts:()=>courses.map(c=>({n:c.name,fl:c.fl||null,p:coParts(c).map(p=>({part:p.part||0,no0:p.no0||0,seq:p.seq,rows:dsRows(p).map(r=>r.ins?r.s:r.fin?'fin':r.a)}))})),flip:(k,i,t)=>{let r;edDo(()=>{flSet(courses[k],i,t);r=flAt(courses[k],i)},true);return r},take:(k,i)=>{edC=k;edDo(()=>edTakeOut(i))},undo:()=>edUndo(),layouts:n=>openLayouts(n),mp:()=>mpAll(),dgAt:(x,y)=>dgFind({x,y,type:0}).map(o=>o.d),rough:s=>ctFeats().filter(f=>f.s===s).map(f=>({x:f.rings[0][0][0],y:f.rings[0][0][1],dia:Math.hypot(f.x1-f.x0,f.y1-f.y0)*AN.k})),fsNow:()=>fsNow(true),files:()=>openFiles(),fsEdit:(x,y)=>edDo(()=>{edNew(0,x,y);return []}),fs:()=>({st:fsSt,pend:fsPend,fresh:fsFresh.length,err:fsErr,dev:fsDev,root:fsRoot&&fsRoot.name}),fitAt:(x,y,d)=>dgFit({x,y,type:0},d),put:(c,x,y,d)=>edDo(()=>{edMove(c,x,y);if(d)controls[c].d=d}),pts:()=>{const o=ctFeats().filter(f=>f.t==='P'&&CT_SAY[f.s]).map(f=>({D:CT_SAY[f.s],s:f.s,x:f.x,y:f.y}));for(const r of AN.sgr)if(r.len<100)o.push({D:r.o<0?'1.9':'1.12',x:r.x,y:r.y});return o},check:()=>{tab='x';if(!$('sheet').classList.contains('open')&&!wide())tgl();buildList()},move:(c,x,y)=>edDo(()=>edMove(c,controls[c].x+x/AN.k,controls[c].y+y/AN.k)),fit:(c,x,y,d)=>{const q=controls[c];return dgFit({x:q.x+(x||0)/AN.k,y:q.y+(y||0)/AN.k,type:q.type},d||q.d)},pick:c=>edSelect(c,-1),course:k=>{tab='e';edC=k;active=new Set(k<0?[]:[k]);if(!$('sheet').classList.contains('open')&&!wide())tgl();edRefresh()},dg:code=>{ctFeats();return dgFind(controls[code]).map(o=>({...o,s:dscText(o.d)}))},dsc:d=>dscText(d),raster:()=>buildAN().sp,lyBox:()=>window.__lyBox,setCls:(k,cls)=>{clsSet(courses[k],{cls});edRefresh()},lay:()=>({L:layouts,jobs:courses.filter(c=>c.seq.length>1).flatMap(lyJobs).map(j=>{const f=lyFrame(j.lay,j);return {co:j.co.name,cls:j.cls,lay:lyName(j.lay),pw:f.pw,ph:f.ph,l:f.l,t:f.t,mw:f.mw,mh:f.mh,x0:f.x-f.l/f.k,y0:f.y-f.t/f.k,out:f.out,k:f.k}})}),pdf:async(o)=>{const r=await prBuild({num:'n',by:'own',what:'maps',cs:courses.filter(c=>c.seq.length>1),...o},()=>{});return {d:r.data,note:[...r.note]}},mode:()=>mode,ver:()=>({at:verAt,dirty:verDirty(),list:verList.map(v=>({...v,state:0}))}),cls:()=>courses.map(co=>({n:co.name,cls:clsOf(co),run:clsRun(co),txt:runText(co)})),sts:()=>routes.map(r=>({key:r.key,st:r.st&&r.st.time,all:Object.fromEntries(Object.entries(r.sts||{}).map(([a,b])=>[a,b&&b.time]))})),base:n=>clsBase(n),show:n=>clsName(n),btn:()=>courses.map((c,k)=>clsBtn(k).textContent),total:k=>courseTotal(k).time,ed:()=>({on:edOn,c:edC,sel:edSel,at:edAt,tool:edTool,left:edQueue.size+(edBusy?1:0),map:mapQ.size,refind:refind.length,hist:edHist.length,edited,prev:!!edPrev,cross:edCross}),xml:()=>edXml(),out:()=>mapOut(),zip:zipOne,setDL:d=>{DL=d},old:()=>symOld,full:()=>fileObj(),prof:()=>routes.map(r=>r.st&&heightPts(r.st)),tot:k=>{const T=courseTotal(k);return {all:T.all,legs:T.legs.map(r=>r&&routes.indexOf(r)),net:T.net}},state:()=>stateObj(),ctls:()=>controls,seqs:()=>courses.map(c=>[c.name,c.seq]),ctl:code=>{const c=controls[code];if(!c)return null;const [X,Y]=toS(c.x,flipSum-c.y),k=view.w/W;return {x:(X-view.x)/k,y:(Y-view.y)/k}},auto:(k,i)=>autoLegs([[k,i]],false),enter:(k,i)=>enterLeg(k,i),cond:()=>({areas,bounds,lines,marks}),set:(k,v)=>{settings[k]=v},an:(P,run)=>{const s=withRun(run||null,()=>analyse({pts:P,net:0}));return {t:s.time,inv:s.invalid,streams:s.streams,streamPen:s.streamPen,bars:s.bars.map(b=>b.why),d:s.dist}},find:(a,b)=>{buildAN();buildPNet();return autoRoutes(a,b)},sym:(a)=>resolve(a[0],a[1]),grid:()=>AN,zoom:(x,y,w)=>zoomTo(x,y,w),dbg:()=>routes.filter(r=>r.st).map(r=>({n:r.name,bars:r.st.bars.map(b=>[b.why,Math.round(b.pos)]),by:r.st.by})),courses:()=>courses.map(c=>c.name+':'+(c.seq.length-1)),busy:()=>!!autoBusy,routes:()=>routes.map(r=>({auto:!!r.auto,time:r.st&&r.st.time,dist:r.st&&r.st.dist,invalid:r.st&&r.st.invalid,name:r.name,pts:r.pts,nC:r.st&&r.st.nC,nF:r.st&&r.st.nF,V:r.st&&r.st.V,key:r.key})),leg:()=>legView&&{a:courses[legView.k].seq[legView.i],b:courses[legView.k].seq[legView.i+1],n:courses[legView.k].seq.length-1}};
+window.__wcdTest={go:i=>goAround(i),noAt:()=>numL.map(q=>({...q,s:mapToScreen(q.bx,flipSum-q.by),pw:q.w*W/view.w,ph:q.h*W/view.w})),np:()=>courses.map(c=>c.np||null),ct:(x,y,d)=>{ctFeats();const q={x,y},s=ctSnap(q,d),o=ctLook(q,d);return {x:s.x,y:s.y,k:AN.k,s:o.s,n:o.n,say:ctSay(o,q),alt:(o.alt||[]).map(a=>a.n)}},rl:i=>{const B=rlBuild(relays[i]);return {rl:relays[i],err:B.err,teams:B.teams,far:B.far,len:B.len,vars:B.vars&&[...B.vars].map(([k,v])=>[k,v.name,v.seq,v.made]),grp:B.grp&&B.grp.map(g=>({alt:g.alt,by:g.by||null,as:g.as?B.grp.indexOf(g.as):-1}))}},rlAdd:q=>edDo(()=>{relays=rlClean([...relays,q])},true),rlMake:i=>rlMake(relays[i]),rlOpen:i=>rlDialog(i),rlJobs:o=>rlJobs(o).map(({co,...j})=>({...j,co:co.name})),rlUnits:()=>sgUnits(courses.map((c,k)=>k)).length,lyT:(t,j)=>lyText({scale:mapScale},{k:'text',text:t},{...j,co:courses.find(c=>c.name===j.co)}),bkRel:r=>{relays=rlClean(r)},bends:()=>JSON.parse(JSON.stringify(bends)),gaps:()=>JSON.parse(JSON.stringify(gaps)),len:(a,z)=>legLen(a,z),bend:(k,P)=>bdTo(k,P),objs:()=>JSON.parse(JSON.stringify({areas,bounds,sel:edObj,tool:edTool})),mod:()=>MOD&&MOD.list.map(m=>({ctl:m.ctl,rare:m.rare,ok:m.ok,len:m.len,slow:[m.A.slow,m.B.slow],legs:[m.A.key,m.B.key],ways:[m.A.name,m.B.name],alts:m.alts.length})),load:t=>{if(t)ldTab=t;openLoad()},peaks:()=>[...ldPeaks().M.values()],nums:()=>courses.map(co=>[co.name,ldOf(co),clsOf(co).map(c=>ldNum(co,c))]),setNum:(k,c,n)=>{ldSet(courses[k],c,n);autosave()},goAt:(k,o)=>ldPut(courses[k],o),clean:c=>clsClean(c),parts:()=>courses.map(c=>({n:c.name,fl:c.fl||null,p:coParts(c).map(p=>({part:p.part||0,no0:p.no0||0,seq:p.seq,rows:dsRows(p).map(r=>r.ins?r.s:r.fin?'fin':r.a)}))})),flip:(k,i,t)=>{let r;edDo(()=>{flSet(courses[k],i,t);r=flAt(courses[k],i)},true);return r},take:(k,i)=>{edC=k;edDo(()=>edTakeOut(i))},undo:()=>edUndo(),layouts:n=>openLayouts(n),mp:()=>mpAll(),dgAt:(x,y)=>dgFind({x,y,type:0}).map(o=>o.d),rough:s=>ctFeats().filter(f=>f.s===s).map(f=>({x:f.rings[0][0][0],y:f.rings[0][0][1],dia:Math.hypot(f.x1-f.x0,f.y1-f.y0)*AN.k})),fsNow:()=>fsNow(true),files:()=>openFiles(),fsEdit:(x,y)=>edDo(()=>{edNew(0,x,y);return []}),fs:()=>({st:fsSt,pend:fsPend,fresh:fsFresh.length,err:fsErr,dev:fsDev,root:fsRoot&&fsRoot.name}),fitAt:(x,y,d)=>dgFit({x,y,type:0},d),put:(c,x,y,d)=>edDo(()=>{edMove(c,x,y);if(d)controls[c].d=d}),pts:()=>{const o=ctFeats().filter(f=>f.t==='P'&&CT_SAY[f.s]).map(f=>({D:CT_SAY[f.s],s:f.s,x:f.x,y:f.y}));for(const r of AN.sgr)if(r.len<100)o.push({D:r.o<0?'1.9':'1.12',x:r.x,y:r.y});return o},check:()=>{tab='x';if(!$('sheet').classList.contains('open')&&!wide())tgl();buildList()},move:(c,x,y)=>edDo(()=>edMove(c,controls[c].x+x/AN.k,controls[c].y+y/AN.k)),fit:(c,x,y,d)=>{const q=controls[c];return dgFit({x:q.x+(x||0)/AN.k,y:q.y+(y||0)/AN.k,type:q.type},d||q.d)},pick:c=>edSelect(c,-1),course:k=>{tab='e';edC=k;active=new Set(k<0?[]:[k]);if(!$('sheet').classList.contains('open')&&!wide())tgl();edRefresh()},dg:code=>{ctFeats();return dgFind(controls[code]).map(o=>({...o,s:dscText(o.d)}))},dsc:d=>dscText(d),raster:()=>buildAN().sp,lyBox:()=>window.__lyBox,setCls:(k,cls)=>{clsSet(courses[k],{cls});edRefresh()},lay:()=>({L:layouts,jobs:courses.filter(c=>c.seq.length>1).flatMap(lyJobs).map(j=>{const f=lyFrame(j.lay,j);return {co:j.co.name,cls:j.cls,lay:lyName(j.lay),pw:f.pw,ph:f.ph,l:f.l,t:f.t,mw:f.mw,mh:f.mh,x0:f.x-f.l/f.k,y0:f.y-f.t/f.k,out:f.out,k:f.k}})}),pdf:async(o)=>{const r=await prBuild({num:'n',by:'own',what:'maps',cs:courses.filter(c=>c.seq.length>1),...o},()=>{});return {d:r.data,note:[...r.note]}},mode:()=>mode,ver:()=>({at:verAt,dirty:verDirty(),list:verList.map(v=>({...v,state:0}))}),cls:()=>courses.map(co=>({n:co.name,cls:clsOf(co),run:clsRun(co),txt:runText(co)})),sts:()=>routes.map(r=>({key:r.key,st:r.st&&r.st.time,all:Object.fromEntries(Object.entries(r.sts||{}).map(([a,b])=>[a,b&&b.time]))})),base:n=>clsBase(n),show:n=>clsName(n),btn:()=>courses.map((c,k)=>clsBtn(k).textContent),total:k=>courseTotal(k).time,ed:()=>({on:edOn,c:edC,sel:edSel,at:edAt,tool:edTool,left:edQueue.size+(edBusy?1:0),map:mapQ.size,refind:refind.length,hist:edHist.length,edited,prev:!!edPrev,cross:edCross}),xml:()=>edXml(),out:()=>mapOut(),zip:zipOne,setDL:d=>{DL=d},old:()=>symOld,full:()=>fileObj(),prof:()=>routes.map(r=>r.st&&heightPts(r.st)),tot:k=>{const T=courseTotal(k);return {all:T.all,legs:T.legs.map(r=>r&&routes.indexOf(r)),net:T.net}},state:()=>stateObj(),ctls:()=>controls,seqs:()=>courses.map(c=>[c.name,c.seq]),ctl:code=>{const c=controls[code];if(!c)return null;const [X,Y]=toS(c.x,flipSum-c.y),k=view.w/W;return {x:(X-view.x)/k,y:(Y-view.y)/k}},auto:(k,i)=>autoLegs([[k,i]],false),enter:(k,i)=>enterLeg(k,i),cond:()=>({areas,bounds,lines,marks}),set:(k,v)=>{settings[k]=v},an:(P,run)=>{const s=withRun(run||null,()=>analyse({pts:P,net:0}));return {t:s.time,inv:s.invalid,streams:s.streams,streamPen:s.streamPen,bars:s.bars.map(b=>b.why),d:s.dist}},find:(a,b)=>{buildAN();buildPNet();return autoRoutes(a,b)},sym:(a)=>resolve(a[0],a[1]),grid:()=>AN,zoom:(x,y,w)=>zoomTo(x,y,w),dbg:()=>routes.filter(r=>r.st).map(r=>({n:r.name,bars:r.st.bars.map(b=>[b.why,Math.round(b.pos)]),by:r.st.by})),courses:()=>courses.map(c=>c.name+':'+(c.seq.length-1)),busy:()=>!!autoBusy,routes:()=>routes.map(r=>({auto:!!r.auto,time:r.st&&r.st.time,dist:r.st&&r.st.dist,invalid:r.st&&r.st.invalid,name:r.name,pts:r.pts,nC:r.st&&r.st.nC,nF:r.st&&r.st.nF,V:r.st&&r.st.V,key:r.key})),leg:()=>legView&&{a:courses[legView.k].seq[legView.i],b:courses[legView.k].seq[legView.i+1],n:courses[legView.k].seq.length-1}};
 
 // ================= COURSE EDITING =================
 // Controls and courses can be changed in the app. The file itself is never changed: the edited set is kept next to it in
@@ -4875,7 +4963,7 @@ function gpDrop(e){const d=dragC;if(e.type!=='pointerup'){gpStop();return}dragC=
 const gpText=g=>{const s=gpSpan(g);return 'Gap, '+Math.round((s?s.b-s.a:2*g.r)*AN_k())+' m '+(s?'long':'wide')};
 let gpR=0; // the size that was last used
 // ---- icons of our own, 24 x 24: [drawing, purple] ----
-const IC={heat:['<path d="M12 21C7.500 21 5 18 5 14.500 5 10.500 9 9 9.500 3 13 5 15 8 14.500 11 15.800 10.500 16.300 9.500 16.500 8.500 18.300 10.500 19 12.500 19 14.500 19 18 16.500 21 12 21Z"/>'],stair:['<path d="M3.5 20.5H8V15.500H12.500V10.500H17V5.500H20.500"/>'],mirror:['<path stroke-dasharray="2.500 2.500" d="M12 3V21"/><path d="M9 6V18L2.500 18ZM15 6V18L21.500 18Z"/>'],big:['<path d="M9.500 9.500L3.500 3.500M3.500 8V3.500H8M14.500 14.500L20.500 20.500M20.500 16V20.500H16M14.500 9.500L20.500 3.500M16 3.500H20.500V8M9.500 14.500L3.500 20.500M3.500 16V20.500H8"/>'],small:['<path d="M3.500 3.500L9.500 9.500M9.500 5V9.500H5M20.500 20.500L14.500 14.500M14.500 19V14.500H19M20.500 3.500L14.500 9.500M14.500 5V9.500H19M3.500 20.500L9.500 14.500M5 14.500H9.500V19"/>'],relay:['<path d="M2.500 12H21.500M6 12C10 12 9.500 5 14 5H21.500M6 12C10 12 9.500 19 14 19H21.500"/>'],bend:['<path d="M3.500 19L11 6L20.500 14"/><rect x="8.700" y="3.700" width="4.600" height="4.600" fill="#fff"/>',1],dim:['<path d="M3 5L9 3V19L3 21Z"/><path opacity=".55" d="M9 3L15 5V21L9 19"/><path opacity=".3" d="M15 5L21 3V19L15 21"/>'],num:['<path d="M9 3L6.500 21M17.500 3L15 21M4 8.500H20.500M3.500 15.500H20"/>'],only:['<circle cx="8.500" cy="14.500" r="6"/><path stroke-width="1.5" stroke-dasharray="2 2.200" d="M12 6.200A5 5 0 1 1 17.500 12.900"/><path d="M12.500 2.500L22 12"/>',1],note:['<path d="M4 4H20V14L14 20H4Z"/><path d="M20 14H14V20M8 9H16M8 13H11"/>'],bg:['<path d="M3 4H21V20H3ZM3 9.500H10V4M10 13V20M14 9.500H21M10 13H15"/>'],trace:['<path stroke-dasharray="2 3" d="M3 19C6 9 10 20 13 11S19 6 21 4"/><path d="M13 21L14 17.500L19.500 12L22 14.500L16.500 20Z"/>'],sel:['<path d="M7 3V19L11 15L14 21L16.5 19.8L13.6 14H19Z"/>'],pan:['<path d="M12 2.500V21.500M2.500 12H21.500M9 5.500L12 2.500L15 5.500M9 18.500L12 21.500L15 18.500M5.500 9L2.500 12L5.500 15M18.500 9L21.500 12L18.500 15"/>'],cut:['<path d="M8.6 15.6L16.4 3M15.4 15.6L7.6 3"/><circle cx="7" cy="18.4" r="3"/><circle cx="17" cy="18.4" r="3"/>'],join:['<path d="M2 12H9M15 12H22M9 8V16M15 8V16"/><path d="M11.4 12H12.6"/>'],
+const IC={around:['<path d="M9.500 13H14.500V20.500H9.500Z"/><path d="M3.500 20.500V13C3.500 7.500 7 4.500 12 4.500S20.500 7.500 20.500 13V20"/><path d="M17.300 17L20.500 20.500L23.500 17"/>'],heat:['<path d="M12 21C7.500 21 5 18 5 14.500 5 10.500 9 9 9.500 3 13 5 15 8 14.500 11 15.800 10.500 16.300 9.500 16.500 8.500 18.300 10.500 19 12.500 19 14.500 19 18 16.500 21 12 21Z"/>'],stair:['<path d="M3.5 20.5H8V15.500H12.500V10.500H17V5.500H20.500"/>'],mirror:['<path stroke-dasharray="2.500 2.500" d="M12 3V21"/><path d="M9 6V18L2.500 18ZM15 6V18L21.500 18Z"/>'],big:['<path d="M9.500 9.500L3.500 3.500M3.500 8V3.500H8M14.500 14.500L20.500 20.500M20.500 16V20.500H16M14.500 9.500L20.500 3.500M16 3.500H20.500V8M9.500 14.500L3.500 20.500M3.500 16V20.500H8"/>'],small:['<path d="M3.500 3.500L9.500 9.500M9.500 5V9.500H5M20.500 20.500L14.500 14.500M14.500 19V14.500H19M20.500 3.500L14.500 9.500M14.500 5V9.500H19M3.500 20.500L9.500 14.500M5 14.500H9.500V19"/>'],relay:['<path d="M2.500 12H21.500M6 12C10 12 9.500 5 14 5H21.500M6 12C10 12 9.500 19 14 19H21.500"/>'],bend:['<path d="M3.500 19L11 6L20.500 14"/><rect x="8.700" y="3.700" width="4.600" height="4.600" fill="#fff"/>',1],dim:['<path d="M3 5L9 3V19L3 21Z"/><path opacity=".55" d="M9 3L15 5V21L9 19"/><path opacity=".3" d="M15 5L21 3V19L15 21"/>'],num:['<path d="M9 3L6.500 21M17.500 3L15 21M4 8.500H20.500M3.500 15.500H20"/>'],only:['<circle cx="8.500" cy="14.500" r="6"/><path stroke-width="1.5" stroke-dasharray="2 2.200" d="M12 6.200A5 5 0 1 1 17.500 12.900"/><path d="M12.500 2.500L22 12"/>',1],note:['<path d="M4 4H20V14L14 20H4Z"/><path d="M20 14H14V20M8 9H16M8 13H11"/>'],bg:['<path d="M3 4H21V20H3ZM3 9.500H10V4M10 13V20M14 9.500H21M10 13H15"/>'],trace:['<path stroke-dasharray="2 3" d="M3 19C6 9 10 20 13 11S19 6 21 4"/><path d="M13 21L14 17.500L19.500 12L22 14.500L16.500 20Z"/>'],sel:['<path d="M7 3V19L11 15L14 21L16.5 19.8L13.6 14H19Z"/>'],pan:['<path d="M12 2.500V21.500M2.500 12H21.500M9 5.500L12 2.500L15 5.500M9 18.500L12 21.500L15 18.500M5.500 9L2.500 12L5.500 15M18.500 9L21.500 12L18.500 15"/>'],cut:['<path d="M8.6 15.6L16.4 3M15.4 15.6L7.6 3"/><circle cx="7" cy="18.4" r="3"/><circle cx="17" cy="18.4" r="3"/>'],join:['<path d="M2 12H9M15 12H22M9 8V16M15 8V16"/><path d="M11.4 12H12.6"/>'],
   del:['<path d="M4 6H20M9 6V3.5H15V6M6 6L7 21H17L18 6M10 10V17M14 10V17"/>'],undo:['<path d="M4 9H14A5.5 5.5 0 0 1 14 20H8M8 4.5L3.5 9L8 13.5"/>'],copy:['<path d="M8 8H20V21H8ZM16 8V3H4V16H8"/>'],back:['<path d="M20 12H5M11 5.5L4.5 12L11 18.5"/>'],ok:['<path d="M4 13L10 19L20 5"/>'],
   draw:['<path d="M4 20L5.5 15L16 4.5L19.5 8L9 18.5ZM14 6.5L17.5 10"/>'],same:['<path d="M3 19C6 11 9 21 12 14"/><path d="M12 13L18 5L21 7.5L15 15.5L11.5 16.5Z"/>'],syms:['<circle cx="7" cy="7" r="3.5"/><path d="M14 10L17.5 3.5L21 10ZM3.5 14H10.5V20.5H3.5ZM14 14L21 21M21 14L14 21"/>'],hole:['<path d="M3 5L20 3L21 19L5 21Z"/><circle cx="12" cy="12" r="4"/>'],
   route:['<circle cx="5" cy="19" r="2.6"/><circle cx="19" cy="5" r="2.6"/><path d="M7 17C15 17 6 9 17 6.5"/>'],fast:['<path d="M13.5 2.5L5 14H11L9.5 21.5L19 9.5H12.5Z"/>'],leg:['<circle cx="12" cy="4.5" r="2.6"/><circle cx="12" cy="19.5" r="2.6"/><path d="M12 7.5V16.5"/><path d="M4 9L4 4L8 4M20 15V20H16"/>'],
@@ -8454,31 +8542,34 @@ st.addEventListener('pointerdown',e=>{
   if(e.target.closest('#msg,#rail,#sheet,#zoom,#crow,.fly,#modal,#legbar,#ghost,#toast,#ebar,#heatL,#mbar,#gnMini,#dock,#pshow,#mdrop,#icp'))return;
   foldCourses(false);foldSyms(false);foldRail(false);
   st.setPointerCapture(e.pointerId);
-  qmHold(e);const rt=qmRight(e);
+  ptFine=e.pointerType==='mouse';qmHold(e);const rt=qmRight(e);
   if(edOn&&!rt&&!msOn&&edDown(e))return;
   if(mode==='m'&&mapTab.down&&!(rt&&e.button===0)&&mapTab.down(e))return;
   // drag a point of the route being edited
   const er=routes[curRoute];
   if(rt){if(!ptrs.size&&!dragV&&!dragC){const can=!((mode==='m'&&!edOn||oDraw())&&!(mapTab.hold&&mapTab.hold()));const fin=can&&(msOn||mode==='m'&&!edOn&&!!mapTab.fin&&mapTab.fin());qmR={id:e.pointerId,x:e.clientX,y:e.clientY,can,fin};if(fin)qmR.t=setTimeout(qmGo,350);else if(can)qmOpen(e.clientX,e.clientY,false)}return} // the right button never moves the map
   if(ptrs.size===0&&!rt&&!msOn&&isEditing(er)){const rect=st.getBoundingClientRect();const j=vertexAt(er,e.clientX-rect.left,e.clientY-rect.top);
-    if(j>=0){dragV={id:e.pointerId,j,moved:false};return}}
+    if(j>=0){const s=mapToScreen(er.pts[j][0],er.pts[j][1]),x=e.clientX-rect.left,y=e.clientY-rect.top;dragV={id:e.pointerId,j,moved:false,x,y,dx:s.x-x,dy:s.y-y,p0:er.pts[j]};return}}
   if(dragV)return;
   ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
   g0={...pinfo(),v:{...view}};moved=false;
 });
 st.addEventListener('pointermove',qmOff,true);st.addEventListener('pointerup',qmOff,true);st.addEventListener('pointercancel',qmOff,true);
+// The point keeps its distance to the finger or mouse, so it does not jump when it is taken hold of, and a finger beside it does not cover it.
+// It is shown where it would land (on a path, on a control), and pieces that would cross something impassable are red (dragV.bad)
+function dragAt(e){const rect=st.getBoundingClientRect(),p=screenToMap(e.clientX-rect.left+dragV.dx,e.clientY-rect.top+dragV.dy),b=snapCtl(p);return b?{x:b.x,y:b.y}:snapToPath(p)}
 function dragMove(e){
-  const r=routes[curRoute];if(!r)return;const rect=st.getBoundingClientRect();
-  const p=screenToMap(e.clientX-rect.left,e.clientY-rect.top);r.pts[dragV.j]=[p.x,p.y];dragV.moved=true;drawOv();
+  const r=routes[curRoute],d=dragV;if(!r)return;const rect=st.getBoundingClientRect();
+  if(!d.moved&&Math.hypot(e.clientX-rect.left-d.x,e.clientY-rect.top-d.y)<3)return;
+  const p=dragAt(e);r.pts[d.j]=[p.x,p.y];d.moved=true;d.bad=[];
+  for(const j of [d.j,d.j+1])if(j>0&&j<r.pts.length&&gaBad(r.pts[j-1],r.pts[j]))d.bad.push(j);
+  drawOv();
 }
 function dragEnd(e){
-  const r=routes[curRoute],d=dragV;dragV=null;if(!r||!d.moved){drawOv();return}
-  const rect=st.getBoundingClientRect();let p=screenToMap(e.clientX-rect.left,e.clientY-rect.top);
-  const b=snapCtl(p);p=b?{x:b.x,y:b.y}:snapToPath(p);
-  r.pts[d.j]=[p.x,p.y];
-  // dropped on a neighbouring point: remove it
-  const s=mapToScreen(p.x,p.y);
-  for(const n of [d.j-1,d.j+1]){const q=r.pts[n];if(!q)continue;const t=mapToScreen(q[0],q[1]);if(Math.hypot(t.x-s.x,t.y-s.y)<16){r.pts.splice(d.j,1);break}}
+  const r=routes[curRoute],d=dragV;if(d&&d.moved&&r&&e.type==='pointerup'){const p=dragAt(e);r.pts[d.j]=[p.x,p.y]}dragV=null;if(!r||!d.moved){drawOv();return}
+  // dropped on a neighbouring point: remove it. A point that already was close to its neighbour must come closer for that
+  const at=q=>mapToScreen(q[0],q[1]),D=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),s=at(r.pts[d.j]),lim=ptFine?8:14;
+  for(const n of [d.j-1,d.j+1]){const q=r.pts[n];if(!q)continue;const t=at(q),l=D(s,t);if(l<lim&&(l<4||D(at(d.p0),t)>=lim)){r.pts.splice(d.j,1);break}}
   regroup();recomputeSoon();drawOv();updateLabel();
 }
 st.addEventListener('pointermove',e=>{
