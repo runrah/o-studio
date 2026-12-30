@@ -6212,13 +6212,14 @@ function lyText(l,q,j){ // the text of an item, with {fields} filled in
   const cls=j.relay?[]:(j.cls||[]).map(clsName),V={event:mapName(fileName),course:j.name,part:j.co.part?j.co.part+' of '+j.co.parts:'',class:j.relay?j.rcls||'':cls.join(', '),team:j.team||'',leg:j.leg||'',teamname:j.tname||'',length:courseKm(coAll(j.co)),climb:/\{climb\}/i.test(q.text||'')?dsClimb(j.co):'',controls:String(coAll(j.co).seq.filter(c=>controls[c].type===0).length),scale:prSc(l.scale),contours:ivl()+' m',date:localDay(Date.now())};
   if(q.text)return q.text.replace(/\{(\w+)\}/g,(m,k)=>V[k.toLowerCase()]??m);
   return q.k==='title'?V.event:q.k==='scale'?'Scale '+V.scale+(inOn()?'':' · contours '+V.contours):q.k==='info'?[...(cls.length?[V.class]:[]),...(cls.length===1&&(cls[0]===j.name||j.cls[0]===j.name)?[]:[j.name]),V.length,...(j.co.part?['Part '+V.part]:[])].join(' · '):''}
-// The O-Studio logo with name and address, so that others can see what the map was printed with. The drawing is icon.svg, on the About page (#logoArt). w: width in mm
-const MARK_W=32,MARK_H=7,MARK_URL='o-studio.app';let markArt='';
+// The O-Studio logo with the address, which is also the name, so that others can see what the map was printed with. The drawing is icon.svg, on the About page (#logoArt). w: width in mm
+const MARK_W=32,MARK_H=7,MARK_T=[['O-','#0f3d33',1],['S','#ff6a13',1],['tudio','#0f3d33',1],['.app','#0f3d33',0]];let markArt='';
 function markDraw(P,x,y,w){
   if(!markArt){const e=document.getElementById('logoArt');markArt=svgPdf([e],e,{gs:new Map(),im:[]},null)}
-  const u=w/MARK_W,s=5.6*u,X=x+.7*u,Y=y+.7*u,tx=X+s+1.1*u,tw=x+w-.7*u-tx,fit=(t,f,q)=>f*Math.min(1,tw/P.wide(t,f,q)),n=v=>+v.toFixed(4),r=14,k=r*.4477;
+  const u=w/MARK_W,s=5.6*u,X=x+.7*u,Y=y+.7*u,tx=X+s+1.1*u,tw=x+w-.7*u-tx,n=v=>+v.toFixed(4),r=14,k=r*.4477;
   P.raw('q '+[s*PR_MM/64,0,0,-s*PR_MM/64,X*PR_MM,P.up(Y)].map(n).join(' ')+' cm '+r+' 0 m '+(64-r)+' 0 l '+[64-k,0,64,k,64,r].map(n).join(' ')+' c 64 '+(64-r)+' l '+[64,64-k,64-k,64,64-r,64].map(n).join(' ')+' c '+r+' 64 l '+[k,64,0,64-k,0,64-r].map(n).join(' ')+' c 0 '+r+' l '+[0,k,k,0,r,0].map(n).join(' ')+' c h W n');P.raw(markArt);P.raw('Q');
-  const a={font:'h',b:true},b={font:'h'};P.ink('#0f3d33');P.txt('O-Studio',tx,Y+2.95*u,fit('O-Studio',3.7*u,a),a);P.txt(MARK_URL,tx,Y+5.1*u,fit(MARK_URL,2.1*u,b),b);P.ink()}
+  const st=b=>({font:'h',b:!!b}),W=f=>MARK_T.reduce((a,q)=>a+P.wide(q[0],f,st(q[2])),0),fs=4.4*u*Math.min(1,tw/W(4.4*u));let at=tx;
+  for(const [t,c,b] of MARK_T){P.ink(c);P.txt(t,at,Y+s/2+fs*.36,fs,st(b));at+=P.wide(t,fs,st(b))}P.ink()}
 // Its place when nobody has chosen one: a corner of the map, the lower ones first, away from the course and from avoid ([x, y, w, h])
 const markAt=(f,w,h,used,avoid)=>{const g={...f,l:f.l+1,t:f.t+1,mw:f.mw-2,mh:f.mh-2},y=g.t+g.mh-h;return prSheetAt(g,{w,h},used,[...avoid,...used.box.map(b=>[b[0],b[1],b[2]-b[0],b[3]-b[1]])],true,[[g.l,y],[g.l+g.mw-w,y]])};
 function lyItems(l,f,j){ // every item with its box and how to draw it
