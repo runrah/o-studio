@@ -1,4 +1,4 @@
-# The landscape of the film on the About page: invented, and placed in the open North Sea, so that nothing in it is a real place.
+# The landscape of the film on the About page: fictional, and placed in the open North Sea, so that nothing in it is a real place.
 # Writes 'Foxglove Hill.laz' and 'roads and paths.json' (same form as OpenStreetMap data, but made up) in the current folder.
 #   pip install numpy scipy laspy lazrs pyproj && python3 world.py
 import numpy as np, laspy, json, pyproj

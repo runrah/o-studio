@@ -2,9 +2,9 @@
 // frame, 15 a second, in fr/. After `npm run build` and `npm run generator`, in an empty folder:
 //   python3 <repo>/tools/film/world.py && node <repo>/tools/film/record.mjs
 //   ffmpeg -framerate 15 -i fr/%05d.jpg -c:v libx264 -preset slow -crf 27 -tune animation -pix_fmt yuv420p -movflags +faststart <repo>/site/about/film.mp4
-//   ffmpeg -ss 47.2 -i <repo>/site/about/film.mp4 -frames:v 1 -q:v 9 <repo>/site/about/film.jpg
+//   ffmpeg -ss 46 -i <repo>/site/about/film.mp4 -frames:v 1 -q:v 9 <repo>/site/about/film.jpg
 // Places on the map are given in window coordinates: look at the pictures again when the layout of the app has changed. Only ever film this
-// invented place, never a real map or course. If the length changes, change it on the About page too.
+// fictional place, never a real map or course. If the length changes, change it on the About page too.
 import {chromium} from 'playwright-core';import fs from 'node:fs';import {createServer} from 'node:http';import {extname,join} from 'node:path';import {fileURLToPath} from 'node:url'
 const REPO=fileURLToPath(new URL('../../',import.meta.url)),TYPES={'.html':'text/html','.mjs':'text/javascript','.wasm':'application/wasm','.json':'application/json'}
 const serve=root=>new Promise(r=>{const s=createServer((q,a)=>{const p=join(root,decodeURI(q.url.split('?')[0]).replace(/\/$/,'/index.html'));if(!fs.existsSync(p)){a.writeHead(404);return a.end()}a.writeHead(200,{'content-type':TYPES[extname(p)]||'application/octet-stream'});fs.createReadStream(p).pipe(a)}).listen(0,()=>r(s))})
@@ -25,7 +25,7 @@ const el=async(q,h=.35)=>{const l=f.locator(q).first();await l.scrollIntoViewIfN
 const cap=(t,m='')=>p.evaluate(([t,m])=>{document.querySelector('#cap span').textContent=t;document.querySelector('#cap small').textContent=m},[t,m])
 const card=(a,b,c)=>p.evaluate(([a,b,c])=>{const k=document.querySelector('#card');k.style.display=a?'':'none';if(a){k.querySelector('b').textContent=a;k.querySelector('span').textContent=b;k.querySelector('i').textContent=c}},[a,b,c])
 const mark=t=>console.log(t,(n/FPS).toFixed(1)+' s')
-await card('O-Studio','Maps, courses and route choices in your browser','The place in this film is invented');await hold(2.6);await card()
+await card('O-Studio','Maps, courses and route choices in your browser','The place in this film is fictional');await hold(2.6);await card()
 await cap('1. Make a draft map from laser data')
 await hold(.5);await el('#nwNew',.5);await el('#nw_g',.4)
 {const q=f.locator('#gnSide button:has-text("Choose files")'),r=await q.boundingBox();await move(r.x+r.width/2,r.y+r.height/2);const [ch]=await Promise.all([p.waitForEvent('filechooser'),press()]);await ch.setFiles(['Foxglove Hill.laz','roads and paths.json'])}

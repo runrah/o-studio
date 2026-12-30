@@ -125,8 +125,8 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1
 #abo .ab{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;outline:0;-webkit-user-select:text;user-select:text}
 #abo .ab>div{max-width:720px;margin:0 auto;padding:18px 16px calc(32px + env(safe-area-inset-bottom))}
 #abo h2{font-size:19px;line-height:1.25;margin:26px 0 6px}#abo p{margin:0 0 10px}#abo a{color:var(--acc)}@media (prefers-color-scheme:dark){#abo a{color:var(--pu)}}
-#abo figure{margin:14px 0 0}#abW{position:relative}#abP{appearance:none;position:absolute;inset:0;width:100%;border:0;border-radius:12px;background:#0003;cursor:pointer}#abP span{display:inline-block;background:#fff;color:#0f3d33;font:700 17px system-ui;padding:12px 22px;border-radius:999px;box-shadow:0 2px 12px #0006}#abP:focus-visible{outline:3px solid var(--acc);outline-offset:2px}#abo video{display:block;width:100%;aspect-ratio:1280/866;border-radius:12px;background:#0f3d33}#abo figcaption,#abo small{font-size:13px;color:var(--mut)}#abo figcaption{padding-top:6px}
-#abo ol{margin:0;padding-left:22px}#abo li{margin:0 0 8px}
+#abo figure{margin:14px 0 0}#abW{position:relative}#abP{appearance:none;position:absolute;inset:0;width:100%;border:0;border-radius:12px;background:#0003;cursor:pointer}#abP span{display:inline-block;background:#fff;color:#0f3d33;font:700 17px system-ui;padding:12px 22px;border-radius:999px;box-shadow:0 2px 12px #0006}#abP:focus-visible{outline:3px solid var(--acc);outline-offset:2px}#abo video{display:block;width:100%;aspect-ratio:1280/866;border-radius:12px;background:#0f3d33}#abo small,#abN{font-size:13px;color:var(--mut)}#abo #abN{margin:0}
+#abo h3{font-size:16px;line-height:1.3;margin:14px 0 4px}#abo ol,#abo ul{margin:0 0 10px;padding-left:22px}#abo ol li{margin:0 0 8px}#abo ul li{margin:0 0 4px}
 #abC{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);margin:0 0 10px}#abT{flex:1 1 260px;min-width:0;overflow-wrap:anywhere}
 #gen{position:fixed;inset:0;z-index:12;background:var(--bg);display:none;flex-direction:column}
 #gen.on{display:flex}
@@ -341,27 +341,61 @@ new ResizeObserver(()=>{if(!on)draw(END)}).observe(home); // a turned phone, and
 }
 </script>
 <div id="abo" role="dialog" aria-modal="true" aria-label="About O-Studio"><header><svg id="logoArt" width="28" height="28" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><clipPath id="logoClip"><rect width="64" height="64" rx="14"/></clipPath></defs><g clip-path="url(#logoClip)"><rect width="64" height="64" fill="#0f3d33"/><circle cx="32" cy="32" r="22.5" fill="none" stroke="#ffffff" stroke-width="7"/><path d="M72 -2C60 4 52 12 42 16.5 33 20.5 23 19 23 25.5 23 32 41 31.5 41 38.5 41 45 31 43.5 22 47.5 12 52 4 60 -8 66" fill="none" stroke="#0f3d33" stroke-width="12.5"/><path d="M72 -2C60 4 52 12 42 16.5 33 20.5 23 19 23 25.5 23 32 41 31.5 41 38.5 41 45 31 43.5 22 47.5 12 52 4 60 -8 66" fill="none" stroke="#ff6a13" stroke-width="7"/></g></svg><b>About O-Studio</b><button class="chip" id="abX">Close</button></header><div class="ab" tabindex="-1"><div>
-  <p>O-Studio is a free program for orienteering. Draw the map, set the courses and compare the route choices, on a phone or a computer. It opens and saves files from Condes, OCAD and OpenOrienteering Mapper, and opens courses from Purple Pen. Until December 2026 it was called RouteLab, and files made then still open.</p>
-  <p>There is nothing to install and no account. Your maps and courses stay on your own device.</p>
-  <figure><div id="abW"><video id="abV" muted playsinline preload="none" aria-label="Film of O-Studio: a draft map is made from laser data, a path and boulders are drawn, a course is set, and two route choices are compared on a leg"></video><button id="abP" aria-label="Play the film"><span>▶&#xFE0E; Play</span></button></div><figcaption id="abN">54 seconds, no sound. The place in the film is invented.</figcaption></figure>
-  <h2>How to use it</h2>
+  <p>O-Studio is a free program for orienteering. Draw maps, set courses and compare route choices on your phone or computer. It opens and saves files from Condes, OCAD and OpenOrienteering Mapper, and opens courses from Purple Pen.</p>
+  <p>There is nothing to install and no account is needed. Your maps and courses stay on your own device.</p>
+  <figure><div id="abW"><video id="abV" muted playsinline preload="none" aria-label="Film of O-Studio on a fictional map: a draft map is made from laser data, a path and boulders are drawn, a course is set, and two route choices are compared on a leg"></video><button id="abP" aria-label="Play the film"><span>▶&#xFE0E; Play</span></button></div><p id="abN" hidden></p></figure>
+  <h2>Getting started</h2>
   <ol>
-    <li><b>Get a map.</b> Press Open files, or New map to draw one yourself. New map can also make a draft from laser data (.laz), best on a computer. Such a draft must be checked in the forest.</li>
-    <li><b>Correct it in Map.</b> Choose a symbol and draw. Undo takes back the last step.</li>
-    <li><b>Set courses in Courses.</b> Choose Edit &gt; New course, then tap the map: first the start, then the controls in order. Choose Finish and tap where it goes.</li>
-    <li><b>Compare routes in Routes.</b> Press Legs to go leg by leg. O-Studio finds routes for you, or you draw your own with Route. Press play to see them run against each other.</li>
-    <li><b>Save and print.</b> File &gt; Save gives you a file to keep. The work is also kept in this browser, but it is lost if you clear the browser's data. File &gt; Print layouts sets paper and scale. If you change the file in Condes, open it again here and your routes come along.</li>
+    <li><b>Open or create a map.</b> Press Open files, and select both files if the map and the courses are separate. Press New map to start an empty map or make a draft from laser data (.laz).</li>
+    <li><b>Draw in Map.</b> Choose a symbol and draw on the map.</li>
+    <li><b>Set courses in Courses.</b> Choose Edit &gt; New course. Tap the map to place the start and then the controls in order. Choose Finish and tap to place it.</li>
+    <li><b>Compare routes in Routes.</b> Press Legs to go through the course leg by leg. Let <span style="white-space:nowrap">O-Studio</span> find routes, or draw your own.</li>
+    <li><b>Save and print.</b> Choose File &gt; Save to get a file, and File &gt; Print layouts to set up the printed map. Work that is not saved to a file or a folder is kept only in this browser, and clearing browser data can delete it.</li>
   </ol>
-  <p><small>On a computer: hold the right mouse button down on the map for tools, and press ? for all shortcuts. On a phone: hold a finger still on the map, and press Menu for the rest.</small></p>
-  <h2>How far to trust it</h2>
-  <p>Times are estimates. In forest they are fitted on GPS tracks and leg times from four Danish races in 2026. Sprint is a beta, fitted on one race. Mountain bike, ski and indoor are betas with guessed speeds: do not trust those routes yet.</p>
-  <h2>How to cite O-Studio</h2>
-  <p>In a report, an article or a thesis:</p>
+  <p><small>For quick access to tools, hold the right mouse button down on the map, or hold a finger still on it. On a computer, press ? to see all keyboard shortcuts.</small></p>
+  <h2>Features</h2>
+  <h3>Map</h3>
+  <ul>
+    <li>Forest, sprint, mountain bike, ski and indoor maps with IOF symbols</li>
+    <li>Draft maps from laser data, to be checked in the terrain</li>
+    <li>Pictures, PDF, DXF and SHP files as backgrounds to draw from</li>
+    <li>Field sheets to print</li>
+  </ul>
+  <h3>Courses</h3>
+  <ul>
+    <li>Control descriptions, with suggestions based on the map</li>
+    <li>Map flips, map exchanges and relays with forked courses</li>
+    <li>Course check for counterflow, crowded controls and shared legs</li>
+    <li>Expected runners per class and the load on each control</li>
+    <li>Print layouts for each course or class, saved as PDF</li>
+  </ul>
+  <h3>Routes</h3>
+  <ul>
+    <li>Suggested routes, and routes you draw yourself</li>
+    <li>Length, climb, height profile and estimated time for each route</li>
+    <li>Animated comparison of the routes on a leg</li>
+    <li>Running speeds by class</li>
+    <li>Indoor routes that use stairs between floors, and heat maps of a course (beta)</li>
+  </ul>
+  <h3>Files</h3>
+  <ul>
+    <li>Earlier versions of a map and its courses</li>
+    <li>Maps kept in a folder you choose, in Chrome and Edge on a computer</li>
+  </ul>
+  <h2>About route predictions</h2>
+  <p>Suggested routes and times are estimates. They depend on how the map is drawn, and climb is worked out from the contours unless you add a height model.</p>
+  <ul>
+    <li><b>Forest:</b> based on GPS tracks and leg times from four Danish races in 2026.</li>
+    <li><b>Sprint (beta):</b> based on leg times from one race. Check the routes before you use them.</li>
+    <li><b>Mountain bike, ski and indoor (beta):</b> based on estimated speeds that have not been tested against races. Do not rely on these routes yet.</li>
+  </ul>
+  <h2>Citing O-Studio</h2>
+  <p>In a report, article or thesis:</p>
   <div id="abC"><span id="abT"></span><button class="chip" id="abK">Copy</button></div>
-  <p>On a map: printed maps carry the O-Studio logo with the web address, unless you switch it off. Elsewhere, write "Made with O-Studio, o-studio.app". If the map uses data from OpenStreetMap, also write "Map data © OpenStreetMap contributors".</p>
-  <h2>Licence and credits</h2>
-  <p>O-Studio is open source under the GNU AGPL, version 3 or later. You may use, change and share it for free. What you make with it is yours.<!--ABOUT-LINKS--></p>
-  <p>It builds on ocad2geojson, the symbol sets of OpenOrienteering Mapper, the control description drawings of Purple Pen, and the control description standard of the International Orienteering Federation (CC BY 4.0).</p>
+  <p>Printed maps carry the O-Studio logo and web address, unless you turn it off. Elsewhere, write "Made with O-Studio, o-studio.app". If the map uses data from OpenStreetMap, also write "Map data © OpenStreetMap contributors".</p>
+  <h2>Open source and credits</h2>
+  <p>O-Studio is open source under the GNU AGPL, version 3 or later. You may use, change and share it for free. The maps and courses you make are yours.<!--ABOUT-LINKS--></p>
+  <p>O-Studio uses ocad2geojson, map symbols from OpenOrienteering Mapper, control description symbols from Purple Pen, and the control description standard of the International Orienteering Federation (CC BY 4.0).</p>
 </div></div></div>
 <div id="gen" role="dialog" aria-label="Make a map from laser data"><header><b>Make a map from laser data</b><button class="chip" id="gnX">Close</button></header>
   <div class="gb"><div id="gnMap"><canvas id="gnC"></canvas><div id="gnTip"></div></div><div id="gnSide"></div></div></div>
@@ -11007,14 +11041,14 @@ async function nwOcd(){
   finally{iofAll='';iofF=0;[MD,FW,ocadFile,mapKind,mapRaw,symOld,mtDefN,mtDefs.n0,iofLib,iofGen]=was;df.replaceChildren(...kids);mtIcon.clear();mtCols.clear();for(const [k,v] of ic)mtIcon.set(k,v);for(const [k,v] of co)mtCols.set(k,v)}}
 // ================= ABOUT O-STUDIO =================
 // Reached from the start screen, the Help menu and the address ending in #about. The film lies beside the page (site/about/) and is
-// fetched only when somebody looks at it. It is made by tools/film/, of an invented place.
+// fetched only when somebody looks at it. It is made by tools/film/, of a fictional place.
 const AB_BUILT='',AB_DAY=AB_BUILT?new Date(AB_BUILT+'T12:00:00Z'):null,abDay=d=>d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}); // build.mjs fills in the day
 const abCite=()=>'O-Studio ('+(AB_DAY||new Date()).getFullYear()+'). Maps, courses and route choices for orienteering [Web application]. '+(AB_DAY?'Version of '+abDay(AB_DAY):'Used '+abDay(new Date()))+'. https://o-studio.app';
 let abFrom=null;
 function abOpen(){
   const v=$('abV');abFrom=document.activeElement;$('abT').textContent=abCite();$('abK').textContent='Copy';$('abo').classList.add('on');$('abo').querySelector('.ab').scrollTop=0;$('abX').focus();
   if(!v.dataset.on){v.dataset.on=1;const at=n=>new URL('about/'+n,document.baseURI).href;let again=false;v.poster=at('film.jpg');v.onplay=()=>{v.controls=true;$('abP').style.display='none'};$('abP').onclick=()=>{v.play().catch(()=>{});v.focus()};
-    v.onerror=async()=>{if(again){$('abW').style.display='none';$('abN').textContent='The film could not be loaded here. It is on o-studio.app.';return}again=true; // some frames only play a film that the page has fetched itself
+    v.onerror=async()=>{if(again){$('abW').style.display='none';$('abN').hidden=false;$('abN').textContent='The film could not be loaded here. It is on o-studio.app.';return}again=true; // some frames only play a film that the page has fetched itself
       try{const r=await fetch(at('film.mp4'));if(!r.ok)throw 0;const p=v.controls;v.src=URL.createObjectURL(await r.blob());if(p)v.play().catch(()=>{})}catch(e){v.onerror()}};
     v.src=at('film.mp4')}
   // it starts by itself only where the browser says that the connection is fast and free

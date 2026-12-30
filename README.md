@@ -47,7 +47,7 @@ adds `dist/site/gen/`, the part that makes maps from laser data. It needs Git an
 | `site/` | Files only the website needs: icons and the web app manifest |
 | `.github/workflows/website.yml` | Puts the website online |
 | `tools/build_generator.sh` | Fetches a fixed version of [AutOmap](https://github.com/runrah/automap), which makes draft maps from laser data, and builds it for the website |
-| `site/about/`, `tools/film/` | The film on the About page, and the scripts that make it. The place in it is invented |
+| `site/about/`, `tools/film/` | The film on the About page, and the scripts that make it. The place in it is fictional |
 | `docs/WEBSITE.md` | How the website goes online, also for your own copy |
 | `docs/DEVELOPMENT.md` | How the app works inside, and the file formats |
 | `tests/map-tab/` | Browser tests of the Map tab |

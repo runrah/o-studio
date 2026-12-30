@@ -114,9 +114,9 @@ The program was called RouteLab until December 2026. The new name is what people
 
 ## About page
 
-- `#abo`, block "ABOUT O-STUDIO": opened from the start screen, Help > About O-Studio and the address ending in `#about`. What O-Studio is, a film, a short guide, how far to trust it, how to cite, licence.
+- `#abo`, block "ABOUT O-STUDIO": opened from the start screen, Help > About O-Studio and the address ending in `#about`. What O-Studio is, a film (no caption; `#abN` only shows when the film cannot be loaded), getting started, features, route predictions, how to cite, licence. The old name is not mentioned there, at the owner's wish. Write "fictional", not "invented".
 - The film (`site/about/film.mp4`, picture `film.jpg`) is copied to `dist/about/` and `dist/site/about/`. It is fetched only when it is played. It starts by itself only when the browser reports a fast connection that is not mobile data, without data saving or reduced motion; other browsers wait for Play. If the page may not play its own file directly, the film is fetched and played from memory.
-- `tools/film/world.py` makes the invented landscape and `tools/film/record.mjs` films the app with it. Never film a real map or course.
+- `tools/film/world.py` makes the fictional landscape and `tools/film/record.mjs` films the app with it. Never film a real map or course.
 - `build.mjs` writes the day of the build into `AB_BUILT`, for the citation. It also puts in the links to the public source and the licences, on the front page and on About (`links`). Change the text when betas or fitted speeds change.
 - `tools/licences_page.mjs` makes the short `licences.html` out of `licences.txt` (and the same in `gen/`): a line for each package, with its full licence folded under it. The texts must stay on the site: most of the licences ask for that. A new package gets a line by itself; add it to `APP` or `GEN` there to say what it does.
 - Test: `node tests/map-tab/t54.js`.
