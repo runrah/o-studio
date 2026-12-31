@@ -1,5 +1,6 @@
 """Invented floor plans for t95.js: a school with three floors, two staircases and a lift, drawn like plans are drawn.
 plans.pdf      three pages, 1:200, walls filled, with frame, title, measurement lines, doors, windows, furniture and room names
+plans colours.pdf  the same floors with a colour for each layer. It says 1:200 but is 1:100
 plans one.png  the three floors on one picture, 40 dots per metre, without any scale on it
 plans.dxf      the ground floor with walls as two lines, in layers
 truth2.json.txt what is really there, in metres, y up
@@ -105,6 +106,33 @@ for n, f in enumerate(F):
     for x, y, s in rooms(f): c.drawString(*q(x, y), s)
     for x in range(0, f['w'], 10): c.drawString(*q(x + 4.5, -1.8), '10000')
     c.setFont('Helvetica-Bold', 20); c.drawString(296 * mm, 34 * mm, NAME[n]); c.setFont('Helvetica', 10); c.drawString(296 * mm, 20 * mm, 'Eksempelskolen   1:200'); c.showPage()
+c.save()
+
+# the same in colours, as from a CAD program: one colour for each layer, light ones for the walls, desks with chairs, and printed twice as large as the scale on it says
+c = pdf.Canvas(P('plans colours.pdf'), pagesize=(841 * mm, 594 * mm)); k = 10 * mm
+q = lambda x, y: (100 * mm + x * k, 160 * mm + y * k)
+line = lambda *t: c.line(*q(*t[:2]), *q(*t[2:]))
+for n, f in enumerate(F):
+    c.setStrokeColorRGB(.8, .8, .8); c.setLineWidth(.2 * mm); c.rect(20 * mm, 20 * mm, 801 * mm, 554 * mm)
+    for x0, y0, x1, y1 in rects(f):
+        thick = min(x1 - x0, y1 - y0) > .3
+        if thick: c.setFillColorRGB(.5, 1, .75); c.setStrokeColorRGB(1, 1, 0); c.rect(*q(x0, y0), (x1 - x0) * k, (y1 - y0) * k, fill=1, stroke=1)
+        else: c.setStrokeColorRGB(0, .87, 0); c.rect(*q(x0, y0), (x1 - x0) * k, (y1 - y0) * k, fill=0, stroke=1)
+    c.setFillColorRGB(1, .5, 0)
+    for x, y in f['pillars']: c.circle(*q(x, y), .2 * k, fill=1, stroke=0)
+    for t in thin(f):
+        if t[0] == 'a': c.setStrokeColorRGB(.87, .43, .43); x, y = q(*t[1:3]); r = t[3] * k; c.arc(x - r, y - r, x + r, y + r, t[4], t[5] - t[4]); continue
+        m = ((t[1] + t[3]) / 2, (t[2] + t[4]) / 2); on = lambda b: b[0] - .1 <= m[0] <= b[2] + .1 and b[1] - .1 <= m[1] <= b[3] + .1
+        c.setStrokeColorRGB(*((.6, .6, .6) if any(on(b) for b in f['tables']) else (1, .75, .5) if any(on(b) for b in f['stairs']) or on(f['lift']) else (1, 0, 1) if m[0] < -.3 or m[1] < -.3 else (.87, .43, .43) if math.dist(t[1:3], t[3:]) < 1.3 else (.5, .75, 1))); line(*t[1:])
+    c.setStrokeColorRGB(.33, .33, .33)
+    for x0, y0, x1, y1 in f['tables']:                       # chairs, and scribbles in red like notes
+        for x in (x0 + .1, x0 + .8): c.roundRect(*q(x, y1 + .1), .45 * k, .45 * k, .1 * k)
+    c.setStrokeColorRGB(1, 0, 0)
+    for x0, y0, x1, y1 in f['tables']:
+        for i in range(8): line(x0 + i * .15, y0 - .5, x0 + i * .15 + (.12 if i % 2 else 0), y0 - .3)
+    c.setFillColorRGB(0, 0, 0); c.setFont('Helvetica', 14)
+    for x, y, t in rooms(f): c.drawString(*q(x, y), t)
+    c.setFont('Helvetica-Bold', 40); c.drawString(600 * mm, 80 * mm, NAME[n]); c.setFont('Helvetica', 20); c.drawString(600 * mm, 40 * mm, 'Eksempelskolen   1:200'); c.showPage()
 c.save()
 
 # one picture with all floors
