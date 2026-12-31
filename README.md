@@ -7,7 +7,7 @@ Use it at **https://o-studio.app**.
 O-Studio opens Condes `.wcd`, OCAD `.ocd` and OpenOrienteering Mapper `.omap` files, also a map and its courses in two files. Courses from Purple Pen (`.ppen`) open together with their map. It has three tabs:
 
 - **Map:** start an empty map (forest, sprint, mountain bike, ski or indoor), draw and correct the map, lay pictures, PDF, DXF, SHP and other files under it and trace them (with help finding walls in floor plans), print field sheets, trace scans, and make a draft map from laser data (`.laz`). [Laz2omap](https://github.com/laz2omap/laz2omap) can download laser data for Denmark and more countries, and [MapMagic](https://mapmagic.dk/) has aerial photos, contours and map data for Denmark.
-- **Courses:** set courses, control descriptions, relays, printing, and a check for counterflow, crowded controls and shared legs.
+- **Courses:** set courses, control descriptions, relays, printing, a `.kmz` file for O-Track, and a check for counterflow, crowded controls and shared legs.
 - **Routes:** draw or find route choices leg by leg, with length, climb, estimated time and height profile.
 
 Everything runs in the browser. Files are opened and kept on the user's own device.
