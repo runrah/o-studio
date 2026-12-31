@@ -11141,11 +11141,11 @@ function bgTidy(G,short){
     for(const [v,q] of at){if(q.length!==2||q[0]===q[1])continue;const [e,f]=q;if(e.a===e.b||f.a===f.b||e.dead||f.dead)continue;const P=e.b===v?e.p:e.p.slice().reverse(),R=f.a===v?f.p:f.p.slice().reverse(),a=e.b===v?e.a:e.b,b=f.a===v?f.b:f.a,m={a,b,p:P.slice(0,-1).concat(R.slice(P.length>2&&R.length>2?1:0))};e.dead=f.dead=true;E.push(m);for(const k of [a,b]){const z=at.get(k);if(z)for(let i=0;i<z.length;i++)if(z[i]===e||z[i]===f){z[i]=m;break}}}
     E=E.filter(e=>!e.dead)}
   return {V:G.V,E}}
-// pieces that go straight on through a junction become one line. Returns lists of points
-function bgRuns(E,look,maxA){
+// pieces that go straight on through a junction become one line. thick gives how thick a piece is, or 0: those as thick as each other go first. Returns lists of points
+function bgRuns(E,look,maxA,thick){
   const at=new Map(),I=E.map(e=>({e,u:false})),dir=(P,end)=>{const Q=end?P.slice().reverse():P;let i=1;while(i<Q.length-1&&Math.hypot(Q[i][0]-Q[0][0],Q[i][1]-Q[0][1])<look)i++;return Math.atan2(Q[i][1]-Q[0][1],Q[i][0]-Q[0][0])};
   I.forEach(o=>{for(const end of [0,1]){const v=end?o.e.b:o.e.a;(at.get(v)||at.set(v,[]).get(v)).push({o,end,d:dir(o.e.p,end)})}});const mate=new Map(),key=q=>q;
-  for(const L of at.values()){const C=[];for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){if(L[i].o===L[j].o)continue;let d=Math.abs(Math.abs(L[i].d-L[j].d)-Math.PI);if(d<maxA||L.length===2)C.push([d,L[i],L[j]])}C.sort((a,b)=>a[0]-b[0]);const u=new Set();for(const [,a,b] of C){if(u.has(a)||u.has(b))continue;u.add(a);u.add(b);mate.set(a,b);mate.set(b,a)}}
+  for(const L of at.values()){const C=[];for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){if(L[i].o===L[j].o)continue;let d=Math.abs(Math.abs(L[i].d-L[j].d)-Math.PI);if(d<maxA||L.length===2){const a=thick&&thick(L[i].o.e),b=thick&&thick(L[j].o.e);C.push([a&&b?d+.4*Math.abs(Math.log(a/b)):d,L[i],L[j]])}}C.sort((a,b)=>a[0]-b[0]);const u=new Set();for(const [,a,b] of C){if(u.has(a)||u.has(b))continue;u.add(a);u.add(b);mate.set(a,b);mate.set(b,a)}}
   const ends=new Map();for(const L of at.values())for(const q of L){(ends.get(q.o)||ends.set(q.o,[]).get(q.o))[q.end]=q}const out=[];
   for(const o of I){if(o.u)continue;o.u=true;let P=o.e.p.slice();for(let s=0;s<2;s++){let q=ends.get(o)[s?0:1];if(s)P.reverse();for(;;){const m=mate.get(q);if(!m||m.o.u)break;m.o.u=true;const R=m.end?m.o.e.p.slice().reverse():m.o.e.p;P=P.concat(R.slice(1));q=ends.get(m.o)[m.end?0:1]}}out.push(P)}
   return out}
@@ -11289,7 +11289,15 @@ function rvSmall(L,w,h,q){
   const min={1:1.1,2:1,3:1.5,4:1.2,5:.8,6:.6,7:.5,8:.8,9:2,10:.8,11:.3};for(let pass=0;pass<2;pass++)for(let c=1;c<12;c++){const M=new Uint8Array(w*h);let any=0;for(let i=0;i<M.length;i++)if(L[i]===c){M[i]=1;any++}if(!any)continue;const lim=min[c]*q*q,J=[];
     bgPieces(M,w,h,1,false,(P,k,b,edge)=>{if(k>=lim)return;const N=new Uint32Array(12);for(let j=0;j<k;j++){const i=P[j],x=i%w;if(x)N[L[i-1]]++;if(x<w-1)N[L[i+1]]++;if(i>=w)N[L[i-w]]++;if(i<w*h-w)N[L[i+w]]++}N[c]=N[11]=0;let t=0;for(let j=1;j<12;j++)if(N[j]>N[t])t=j;if(t)J.push([P.slice(0,k),t])});for(const [P,t] of J)for(const i of P)L[i]=t}}
 // ---- the inks on top. 1 black, 2 brown, 3 blue, 4 purple ----
-function rvInk(D,L,w,h){
+// how soft a picture is: how much of the way from light to dark an edge takes in one step, for the middle one of all clear edges. About .65 is sharp, .4 blurred
+function rvEdges(D,w,h){const V=[],g=i=>D[4*i]+D[4*i+1]+D[4*i+2];for(let y=4;y<h-4;y+=3)for(let x=4;x<w-4;x+=2){const i=y*w+x;for(const s of [1,w]){const d=Math.abs(g(i+s)-g(i));if(d<60||Math.abs(g(i)-g(i-s))>d||Math.abs(g(i+2*s)-g(i+s))>d)continue;let a=765,b=0;for(let k=-3;k<5;k++){const v=g(i+k*s);if(v<a)a=v;if(v>b)b=v}if(b-a>200)V.push(d/(b-a))}}V.sort((a,b)=>a-b);return V.length>200?V[V.length>>1]:.65}
+// the picture made sharper, so that lines close beside each other stay apart; the softer it is, the more
+function rvSharp(D,w,h){const n=w*h,a=Math.max(1.2,Math.min(2.4,1.2+(.62-rvEdges(D,w,h))*5)),G=[1,4,6,4,1],T=new Float32Array(n);
+  for(let c=0;c<3;c++){for(let y=0;y<h;y++)for(let x=0;x<w;x++){let s=0;for(let k=-2;k<3;k++)s+=G[k+2]*D[4*(y*w+Math.max(0,Math.min(w-1,x+k)))+c];T[y*w+x]=s/16}
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){let s=0;for(let k=-2;k<3;k++)s+=G[k+2]*T[Math.max(0,Math.min(h-1,y+k))*w+x];const p=4*(y*w+x)+c;D[p]=D[p]*(1+a)-s/16*a}}}
+// the dots of dark red ink, if there are enough of them. They are found before the picture is sharpened, which makes brown as dark; what colour they have is looked up after
+function rvRed(D,n){const P=[];for(let i=0;i<n;i++){const r=D[4*i],g=D[4*i+1],b=D[4*i+2],m=Math.max(g,b);if(r>85&&r<200&&r-m>70&&m<75&&Math.abs(g-b)<35)P.push(4*i)}return P.length>.002*n?P:null}
+function rvInk(D,L,w,h,red0){
   const n=w*h,sum=new Float64Array(48),P=[];
   // the plain colour of every area: the brightness most of its dots have, so that lines and hatching on it do not count, and the mean of the dots near that
   const HL=Array.from({length:12},()=>new Float64Array(100));for(let i=0;i<n;i+=3){const c=L[i],p=4*i;if(c&&c!==11&&Math.max(D[p],D[p+1],D[p+2])>=110)HL[c][(D[p]+D[p+1]+D[p+2])>>3]++}
@@ -11299,31 +11307,35 @@ function rvInk(D,L,w,h){
   const ink=(ok,def)=>{const V=[];for(let i=0;i<n&&V.length<60000;i++){if(L[i]!==1)continue;const p=4*i;if(ok(D[p],D[p+1],D[p+2]))V.push(p)}if(V.length<200)return def;V.sort((a,b)=>D[a]+D[a+1]+D[a+2]-D[b]-D[b+1]-D[b+2]);const Q=V.slice(V.length*.05|0,Math.max(20,V.length*.4|0));return [0,1,2].map(k=>Q.reduce((s,p)=>s+D[p+k],0)/Q.length)};
   const K=[ink((r,g,b)=>Math.max(r,g,b)<75,[25,25,25]),ink((r,g,b)=>r>110&&r-b>80&&g<r-35&&g>b+12,[205,95,20]),ink((r,g,b)=>b>140&&b-r>90&&g>r+20,[0,150,240]),ink((r,g,b)=>Math.min(r,b)-g>55,[166,38,235]),P[6][0]<200?P[6]:P[5][0]<200?P[5]:[60,190,70]]; // the last one: thin green lines, which are not drawn
   const MX=P.map(p=>{const q=K[3].map((v,j)=>v*p[j]/255);return Math.max(...q)<105?q:null}),T=[];
-  // dark red, as in the net over a forbidden area, is an ink of its own
-  {const s=[0,0,0,0];for(let i=0;i<n;i++){const r=D[4*i],g=D[4*i+1],b=D[4*i+2];if(r>85&&r<200&&r-Math.max(g,b)>70&&Math.max(g,b)<75&&Math.abs(g-b)<35){s[0]+=r;s[1]+=g;s[2]+=b;s[3]++}}K.push(s[3]>.002*n?s.slice(0,3).map(v=>v/s[3]):null)}
+  K.push(red0&&[0,1,2].map(k=>red0.reduce((s,p)=>s+D[p+k],0)/red0.length)); // dark red, as in the net over a forbidden area, is an ink of its own
   // small patches of yellow and hatching are not always seen as areas: there, a dot may also be plain yellow, or a green line on it
   const cnt=new Uint32Array(12);for(let i=0;i<n;i+=3)cnt[L[i]]++;const yel=[2,3].filter(c=>cnt[c]>.001*n);
   for(let c=0;c<12;c++){const L=[],put=(B,k,v,m)=>{const d=v.map((v,j)=>v-B[j]),l=d[0]*d[0]+d[1]*d[1]+d[2]*d[2];if(l>45*45)L.push([k,...d,l,m,...B])};
     for(let k=0;k<6;k++){if(!K[k]||k===2&&c===7)continue;const t=[K[k]];if(k)t.push(K[k].map((v,j)=>v*P[c][j]/255));for(const q of t)put(P[c],k<5?k+1:8,q,q!==t[0]&&Math.max(...q)<105)}
     if(c>0&&c<6)for(const y of yel)if(y!==c){put(P[c],9,P[y],false);put(P[y],5,K[4],false)}T.push(L)}
+  // brown under purple shows as dark red: U, so that contours can be followed under the course
+  const U=new Uint8Array(n),BP=K[1].map((v,j)=>v*K[3][j]/255),PP=P.map(p=>p.map((v,j)=>v*K[3][j]/255));
   const red=new Uint8Array(n),I=new Uint8Array(n),F=new Uint8Array(n);for(let i=0;i<n;i++){const c=L[i];if(c===11)continue;const p=4*i,b=P[c],x=D[p]-b[0],y=D[p+1]-b[1],z=D[p+2]-b[2],m=x*x+y*y+z*z;if(m<900)continue;let e=1e9,k=0,al=0,dk=false;for(const t of T[c]){const x=D[p]-t[6],y=D[p+1]-t[7],z=D[p+2]-t[8];let a=(x*t[1]+y*t[2]+z*t[3])/t[4];if(a<.22)continue;if(a>1.25)a=1.25;const X=x-a*t[1],Y=y-a*t[2],Z=z-a*t[3],r=(X*X+Y*Y+Z*Z)/(a*a*.6+.4);if(r<e){e=r;k=t[0];al=a;dk=t[5]}}
-    if(k===8&&al>.5)red[i]=1;if(k===5&&al>.4)F[i]=1;if(k&&k<5&&e<Math.max(m*.3,1600)){if(MX[c]&&(k===4&&dk||k===1)){const u=Math.hypot(D[p]-K[0][0],D[p+1]-K[0][1],D[p+2]-K[0][2]),v=Math.hypot(D[p]-MX[c][0],D[p+1]-MX[c][1],D[p+2]-MX[c][2]);k=u<32&&u<.67*v?1:v<32&&v<.67*u?4:9}I[i]=k;F[i]=Math.min(255,al*200)}}
+    if(k===8&&al>.5)red[i]=1;if(k===5&&al>.4)F[i]=1;if(k&&k<5&&e<Math.max(m*.3,1600)){if(MX[c]&&(k===4&&dk||k===1)){const u=Math.hypot(D[p]-K[0][0],D[p+1]-K[0][1],D[p+2]-K[0][2]),v=Math.hypot(D[p]-MX[c][0],D[p+1]-MX[c][1],D[p+2]-MX[c][2]);k=u<32&&u<.67*v?1:v<32&&v<.67*u?4:9}I[i]=k;F[i]=Math.min(255,al*200);if(k===4&&al>.6){const to=q=>Math.hypot(D[p]-q[0],D[p+1]-q[1],D[p+2]-q[2]);if(to(BP)<Math.min(to(K[3]),to(PP[c])))U[i]=F[i]}}}
     // the edges of dark red lines look brown
     if(K[5]){const R=new Float32Array(n);for(let i=0;i<n;i++)if(red[i])R[i]=1;rvBox(R,w,h,2);for(let i=0;i<n;i++)if((I[i]===2||I[i]===4)&&R[i]>4)I[i]=9}
     // purple printed on dark green is nearly black: what is neither quite the one nor the other is what it touches
     bgPieces(I.slice(),w,h,9,true,(P,c)=>{let a=0,b=0;for(let j=0;j<c;j++){const x=P[j]%w;for(let v=-w;v<=w;v+=w)for(let u=-1;u<2;u++){const t=P[j]+v+u;if(t<0||t>=n||x+u<0||x+u>=w)continue;if(I[t]===4)a++;else if(I[t]===1)b++}}const k=a>b?4:1;for(let j=0;j<c;j++)I[P[j]]=k});
-  return {I,F,P,K}}
+  return {I,F,P,K,U}}
 // ---- lines of one ink: the middle, joined where something else crosses them ----
 function rvTrace(I,F,ink,w,h,q,o){
-  const n=w*h,M=new Uint8Array(n),B=new Float32Array(n);for(let i=0;i<n;i++)B[i]=I[i]===ink?F[i]:0;
+  const n=w*h,M=new Uint8Array(n),B=new Float32Array(n);for(let i=0;i<n;i++)B[i]=I[i]===ink?F[i]:o.also?o.also[i]:0;
   // lines close beside each other: only what is darker than its surroundings is line, so that they do not run together
-  const br=Math.max(2,Math.round(.35*q)),bn=.95/(2*br+1)**2;rvBox(B,w,h,br);for(let i=0;i<n;i++)if(I[i]===ink&&F[i]>=(o.min||85)&&F[i]>=bn*B[i])M[i]=1;
+  const br=Math.max(2,Math.round(.35*q)),bn=.95/(2*br+1)**2;rvBox(B,w,h,br);for(let i=0;i<n;i++)if((I[i]===ink||o.also&&o.also[i])&&F[i]>=(o.min||85)&&F[i]>=bn*B[i])M[i]=1;
   // single missing dots along a line are filled
   for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x;if(!M[i]&&(M[i-1]&&M[i+1]||M[i-w]&&M[i+w]))M[i]=2}for(let i=0;i<n;i++)if(M[i])M[i]=1;
   if(o.no)for(let i=0;i<n;i++)if(o.no[i])M[i]=0;
   const wide=bgDist(M,w,h,true),S=bgThin(M,w,h,true),G=bgTidy(bgGraph(S,w,h),()=>.45*q),R=bgRuns(G.E,Math.max(4,.7*q),.75).flatMap(P=>o.under?rvKinks(P,.7*q):[P]).filter(P=>P.length>2&&bgLen(P)>.3*q);
   let Q=R.map(P=>{const V=[];for(let i=1;i<P.length-1;i++)V.push(Math.sqrt(wide[Math.round(P[i][1])*w+Math.round(P[i][0])]||0));V.sort((a,b)=>a-b);return {p:P,l:bgLen(P),wd:V.length?2*V[V.length>>1]-1:1}});
-  Q=rvJoin(Q,q,o.under?{...o,gap:.5}:o);if(o.under)Q=rvWhole(Q,w,h,q,i=>I[i]===ink?.1:I[i]?.35:F[i]?.7:1.3);return Q.filter(r=>r.l>=(o.len||2)*q).map(r=>({...r,z:r.z||Math.hypot(r.p[0][0]-r.p[r.p.length-1][0],r.p[0][1]-r.p[r.p.length-1][1])<.6*q&&r.l>2.5*q}))}
+  Q=rvJoin(Q,q,o.under?{...o,gap:.5}:o);if(o.under)Q=rvWhole(Q,w,h,q,i=>I[i]===ink||o.also&&o.also[i]?.1:I[i]?.35:F[i]?.7:1.3);
+  // the edge of a road can look brown: a line that follows black nearly all the way is no contour
+  if(ink===2){const B=new Uint8Array(n);for(let i=0;i<n;i++)if(I[i]!==1||F[i]<=120)B[i]=1;const D=bgDist(B,w,h,false),r2=(.25*q)**2;Q=Q.filter(r=>{const V=rvDense(r.p,1);return V.filter(p=>D[Math.min(h-1,Math.round(p[1]))*w+Math.min(w-1,Math.round(p[0]))]<=r2).length<.7*V.length})}
+  return Q.filter(r=>r.l>=(o.len||2)*q).map(r=>({...r,z:r.z||Math.hypot(r.p[0][0]-r.p[r.p.length-1][0],r.p[0][1]-r.p[r.p.length-1][1])<.6*q&&r.l>2.5*q}))}
 const rvEnd=(P,e,look)=>{const n=P.length,at=i=>P[e?n-1-i:i];let i=1;while(i<n-1&&Math.hypot(at(i)[0]-at(0)[0],at(i)[1]-at(0)[1])<look)i++;const l=Math.hypot(at(i)[0]-at(0)[0],at(i)[1]-at(0)[1])||1;return {x:at(0)[0],y:at(0)[1],dx:(at(0)[0]-at(i)[0])/l,dy:(at(0)[1]-at(i)[1])/l}};
 function rvJoin(Q,q,o){
   const max=(o.gap||1.3)*q,c=max,L=Q.map(r=>({...r}));for(let pass=0;pass<2;pass++){const lim=pass?max:max*.5,E=[],B=new Map();L.forEach((r,i)=>{if(r.dead||r.z)return;for(const e of [0,1]){const v={...rvEnd(r.p,e,.8*q),i,e};E.push(v);const k=Math.floor(v.x/c)+','+Math.floor(v.y/c);(B.get(k)||B.set(k,[]).get(k)).push(v)}});
@@ -11375,12 +11387,14 @@ function rvCourse(I,w,h,q){
   const f=Math.max(1,q/4),a=Math.ceil(w/f),b=Math.ceil(h/f),u=q/f,C=new Float32Array(a*b);for(let y=0;y<h;y++){const Y=Math.min(b-1,y/f|0);for(let x=0;x<w;x++)if(M[y*w+x])C[Y*a+Math.min(a-1,x/f|0)]++}
   const m=new Uint8Array(a*b),X=[];for(let i=0;i<C.length;i++)if(C[i]>=.28*f*f){m[i]=1;X.push(i)}if(X.length<40*u*.3)return null;if(X.length>.12*a*b)return {why:'Too much of the picture has the colour of a course'};
   const fat=new Uint8Array(a*b);for(const i of X){const x=i%a,y=(i-x)/a;for(let j=-1;j<2;j++)for(let k=-1;k<2;k++)if((!j||!k)&&x+k>=0&&x+k<a&&y+j>=0&&y+j<b)fat[i+j*a+k]=1}
-  const at=(G,x,y)=>{x=Math.round(x);y=Math.round(y);return x>=0&&y>=0&&x<a&&y<b&&G[y*a+x]?1:0},cir=[...Array(64)].map((_,i)=>[Math.cos(i*Math.PI/32),Math.sin(i*Math.PI/32)]),cov=(G,x,y,r)=>{let s=0;for(const [c,d] of cir)s+=at(G,x+c*r,y+d*r);return s/64};
+  const at=(G,x,y)=>{x=Math.round(x);y=Math.round(y);return x>=0&&y>=0&&x<a&&y<b&&G[y*a+x]?1:0},cir=[...Array(64)].map((_,i)=>[Math.cos(i*Math.PI/32),Math.sin(i*Math.PI/32)]),cov=(G,x,y,r)=>{let s=0;for(const [c,d] of cir)s+=at(G,x+c*r,y+d*r);return s/64},
+    // how much of a circle is on the picture: one that the edge cuts through is judged by the rest
+    inn=(x,y,r)=>{if(x>=r&&y>=r&&x<a-r&&y<b-r)return 1;let s=0;for(const [c,d] of cir){const X=Math.round(x+c*r),Y=Math.round(y+d*r);if(X>=0&&Y>=0&&X<a&&Y<b)s++}return s<36?1:s/64};
   // a hatched area or letters are full of lines where a real circle is empty
-  const full=(x,y,r0,r1)=>{let s=0,n=0;for(let j=-Math.ceil(r1);j<=r1;j++)for(let k=-Math.ceil(r1);k<=r1;k++){const d=Math.hypot(j,k);if(d>r1||d<r0)continue;n++;s+=at(m,x+k,y+j)}return n?s/n:0};
+  const full=(x,y,r0,r1)=>{let s=0,n=0;for(let j=-Math.ceil(r1);j<=r1;j++)for(let k=-Math.ceil(r1);k<=r1;k++){const d=Math.hypot(j,k);if(d>r1||d<r0||x+k<0||y+j<0||x+k>=a||y+j>=b)continue;n++;s+=at(m,x+k,y+j)}return n?s/n:0};
   // votes for the middle of a circle of one radius
   const seek=(r,min)=>{const V=new Uint16Array(a*b),O=new Set();for(let i=0,k=Math.ceil(r*9);i<k;i++)O.add(Math.round(Math.cos(i*6.2832/k)*r)+','+Math.round(Math.sin(i*6.2832/k)*r));const R=[...O].map(s=>s.split(',').map(Number)),lim=R.length*min*.8;for(const i of X){const x=i%a,y=(i-x)/a;for(const [c,d] of R){const s=x+c,t=y+d;if(s>=0&&t>=0&&s<a&&t<b)V[t*a+s]++}}
-    const L=[];for(let i=0;i<V.length;i++)if(V[i]>=lim){const x=i%a,y=(i-x)/a,c=cov(fat,x,y,r);if(c>=min&&cov(m,x,y,r*.68)<.3)L.push([c+V[i]/R.length*.4,x,y,c])}L.sort((p,q)=>q[0]-p[0]);const K=[];for(const p of L)if(K.every(z=>Math.hypot(z[1]-p[1],z[2]-p[2])>r*.7))K.push(p);return K};
+    const L=[];for(let i=0;i<V.length;i++)if(V[i]>=lim*.56){const x=i%a,y=(i-x)/a,e=inn(x,y,r);if(V[i]<lim*e)continue;const c=cov(fat,x,y,r)/e;if(c>=min&&cov(m,x,y,r*.68)<.3)L.push([c+V[i]/R.length*.4,x,y,c])}L.sort((p,q)=>q[0]-p[0]);const K=[];for(const p of L)if(K.every(z=>Math.hypot(z[1]-p[1],z[2]-p[2])>r*.7))K.push(p);return K};
   const empty=(x,y,r)=>full(x,y,0,r*.82)<.14&&full(x,y,r*1.25,r*1.7)<.24;let r0=0,bs=0;for(let r=1.5*u;r<=5.6*u;r*=1.045){const s=seek(r,.8).filter(p=>empty(p[1],p[2],r)).reduce((s,p)=>s+(p[3]-.7)*p[0],0);if(s>bs){bs=s;r0=r}}if(!r0)return null;
   // the exact place in the full picture: how far the middle of the line is from the centre, all the way round
   const fine=(x,y,r)=>{let X=x*f+(f-1)/2,Y=y*f+(f-1)/2,Q=r*f;for(let t=0;t<5;t++){const A=[],B=[],win=t<2?.24:.14;for(let k=0;k<120;k++){const c=Math.cos(k*Math.PI/60),d=Math.sin(k*Math.PI/60);let s=0,g=0;for(let z=Q*(1-win);z<=Q*(1+win);z+=.5){const i=Math.round(X+c*z),j=Math.round(Y+d*z);if(i>=0&&j>=0&&i<w&&j<h&&M[j*w+i]){s+=z;g++}}if(g>1){A.push([c,d,1]);B.push(s/g)}}
@@ -11389,7 +11403,7 @@ function rvCourse(I,w,h,q){
   // two circles in one another: the finish
   const P=[],away=(x,y,d)=>P.every(p=>Math.hypot(p.lx-x,p.ly-y)>d);{const F=[];for(let r=r0*.72;r<=r0*1.45;r*=1.06)for(const p of seek(r,.66)){let best=null;for(let s=r*1.24;s<=r*1.62;s*=1.04){const c=cov(fat,p[1],p[2],s),g=cov(m,p[1],p[2],(r+s)/2);if(c>.78&&g<.35&&full(p[1],p[2],0,r*.8)<.12&&full(p[1],p[2],s*1.2,s*1.6)<.2&&(!best||c-g>best[0]))best=[c-g,s]}if(best)F.push([p[3]+best[0],p[1],p[2],best[1]])}
     F.sort((p,q)=>q[0]-p[0]);for(const p of F)if(away(p[1],p[2],r0)){const z=fine(p[1],p[2],p[3]);P.push({t:4,x:z[0],y:z[1],r:z[2],lx:p[1],ly:p[2],s:p[0]/2})}P.sort((p,q)=>q.s-p.s);while(P.length>1&&P[P.length-1].s<Math.max(.85,P[0].s-.06))P.pop()}
-  for(const p of seek(r0,.62))if(away(p[1],p[2],r0*.8)&&(p[3]>.95||empty(p[1],p[2],r0))){const z=fine(p[1],p[2],r0);if(Math.abs(z[2]/f/r0-1)<.12)P.push({t:0,x:z[0],y:z[1],r:z[2],lx:p[1],ly:p[2],s:p[3]})}
+  for(const p of seek(r0,.62))if(away(p[1],p[2],r0*.8)&&(p[3]>.95&&inn(p[1],p[2],r0)===1||empty(p[1],p[2],r0)&&(p[3]>.8||inn(p[1],p[2],r0)===1))){const z=fine(p[1],p[2],r0);if(Math.abs(z[2]/f/r0-1)<.12)P.push({t:0,x:z[0],y:z[1],r:z[2],lx:p[1],ly:p[2],s:p[3]})}
   // the start: three equal sides
   const T=[],rest=new Uint8Array(fat);for(const p of P)for(let j=-Math.ceil(p.r/f);j<=p.r/f;j++)for(let k=-Math.ceil(p.r/f);k<=p.r/f;k++)if(j*j+k*k<=(p.r/f)**2*1.0){const x=Math.round(p.lx)+k,y=Math.round(p.ly)+j;if(x>=0&&y>=0&&x<a&&y<b)rest[y*a+x]=0}
   const F=[];for(const i of X)if(rest[i])F.push(i); // one of the first two marks lies on a purple dot
@@ -11425,6 +11439,7 @@ function rvOrder(P,M,w,h,q,r0){
 // Gives {P points, L lines}: each with the symbol number n and ok, which is false for a find that a person has to approve
 function rvBlack(I,F,L,w,h,q,f,sp){
   const n=w*h,u=q*f,M=new Uint8Array(n),pts=[],out=[];for(let i=0;i<n;i++)if(I[i]===1&&F[i]>=85)M[i]=1;
+  rvWords(M,I,L,w,h,u);
   // buildings and the dots along them
   const B=new Uint8Array(n);let bl=0;for(let i=0;i<n;i++)if(L[i]===11){B[i]=1;bl++}if(bl){const D=bgDist(bgNot(B),w,h,false),r=(.12*q+1)**2;for(let i=0;i<n;i++)if(D[i]<=r){M[i]=0;B[i]=1}}
   // round spots
@@ -11434,13 +11449,30 @@ function rvBlack(I,F,L,w,h,q,f,sp){
   for(const s of S){const dot=near(s,sp==='issprom'?.85:.75).filter(t=>t.d<s.d*1.4&&t.d>s.d*.7);if(s.d<.34&&(dot.length||s.d<.3)){if(s.d>.12&&dot.length)for(const i of s.P)M[i]=0;continue}if(s.fill<.8)continue;for(const i of s.P)M[i]=0;if(s.fill>1.13&&s.d>.42){pts.push({x:s.x,y:s.y,d:s.d,n:'521',ok:s.fill>1.17,p:rvBoxOf(s.P,w)});continue}const k=sp==='issprom'?s.d>.75?'205':'204':s.d>.5?'205':'204',lim=sp==='issprom'?1.1:.8;pts.push({x:s.x,y:s.y,d:s.d,n:k,ok:s.d>(sp==='issprom'?.45:.345)&&s.d<lim&&s.fill>.85&&!dot.length})}
   // the lines, joined over the gaps between dashes
   for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x;if(!M[i]&&!B[i]&&(M[i-1]&&M[i+1]||M[i-w]&&M[i+w]))M[i]=2}for(let i=0;i<n;i++)if(M[i])M[i]=1;
-  rvNorth(M,I,F,w,h,u);const wide=bgDist(M,w,h,true),G=bgTidy(bgGraph(bgThin(M,w,h,true),w,h),()=>.8*u),R=bgRuns(G.E,Math.max(4,.7*q),.6).filter(P=>P.length>2&&bgLen(P)>.25*q);
+  rvNorth(M,I,F,w,h,u);const wide=bgDist(M,w,h,true),G=bgTidy(bgGraph(bgThin(M,w,h,true),w,h),()=>.8*u),fat=e=>{if(e.t===undefined){const V=e.p.map(([x,y])=>2*Math.sqrt(wide[Math.round(y)*w+Math.round(x)]||0)-1).sort((a,b)=>a-b);e.t=V.length>.8*u?Math.max(1,V[V.length>>1]):0}return e.t},R=bgRuns(rvCross(G.E,u),Math.max(4,.7*q),.6,fat).filter(P=>P.length>2&&bgLen(P)>.25*q);
   // the bank line round a lake is not a path
   const pond=p=>{let x0=1e9,x1=0,y0=1e9,y1=0,n=0,b=0;for(const [x,y] of p){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}for(let i=1;i<12;i++)for(let j=1;j<12;j++){const x=x0+(x1-x0)*i/12,y=y0+(y1-y0)*j/12;if(!bgIn(p,x,y))continue;n++;const k=Math.round(y)*w+Math.round(x);if(L[k]===7||I[k]===3)b++}return n>0&&b>.45*n};
-  const cost=i=>I[i]===1?.1:I[i]===4?.3:B[i]?.6:1.1,Q=rvWhole(rvJoin(R.map(P=>{const V=[];for(let i=1;i<P.length-1;i++)V.push(Math.sqrt(wide[Math.round(P[i][1])*w+Math.round(P[i][0])]||0));V.sort((a,b)=>a-b);return {p:P,l:bgLen(P),wd:V.length?2*V[V.length>>1]-1:1}}),q,{gap:.6*f}),w,h,u,cost,{far:3,lim:[.5,.9,1.3,1.7],wd:1.5}).filter(r=>r.l>.8*u&&!(r.z&&pond(r.p)));
+  const wet=bgDist(L.map(c=>c===7?0:1),w,h,false),bank=p=>{const V=rvDense(p,1);return V.filter(([x,y])=>wet[Math.min(h-1,Math.round(y))*w+Math.min(w-1,Math.round(x))]<=(.3*u+1)**2).length>.6*V.length};
+  const cost=i=>I[i]===1?.1:I[i]===4?.3:B[i]?.6:1.1,Q=rvWhole(rvJoin(R.map(P=>{const V=[];for(let i=1;i<P.length-1;i++)V.push(Math.sqrt(wide[Math.round(P[i][1])*w+Math.round(P[i][0])]||0));V.sort((a,b)=>a-b);return {p:P,l:bgLen(P),wd:V.length?2*V[V.length>>1]-1:1}}),q,{gap:.6*f}),w,h,u,cost,{far:3,lim:[.5,.9,1.3,1.7],wd:1.5}).filter(r=>r.l>.8*u&&!(r.z&&pond(r.p))&&!bank(r.p));
   const val=(x,y)=>{const i=Math.round(y)*w+Math.round(x);if(x<0||y<0||x>w-1||y>h-1)return 0;return I[i]===1&&!B[i]?Math.min(1,F[i]/200):I[i]===4?-1:0};
   for(const r of Q)out.push(...rvStyle({...r,...rvMeasure(r.p,val,u)},sp));
   return {P:pts,L:rvMend(out,u,sp,w,h,cost)}}
+// where several paths cross close beside each other, short pieces lie between the crossings. They go, and the crossings count as one, so that every path can go straight on
+function rvCross(E,max){
+  const deg=new Map(),own=new Map(),root=v=>{while(own.has(v))v=own.get(v);return v};for(const e of E)for(const v of [e.a,e.b])deg.set(v,(deg.get(v)||0)+1);
+  const out=[];for(const e of E){if(e.a!==e.b&&deg.get(e.a)>2&&deg.get(e.b)>2&&bgLen(e.p)<max){const a=root(e.a),b=root(e.b);if(a!==b)own.set(a,b)}else out.push(e)}
+  return out.map(e=>({...e,a:root(e.a),b:root(e.b)}))}
+// printed words, such as a title or a credit, are not paths: letters in a row on plain white, with nothing of the map close by.
+// A row is what hangs together once small gaps to the side are closed; its height is that of the letters
+function rvWords(M,I,L,w,h,u){
+  const C=M.slice(),g=Math.round(1.1*u),W=[];for(let y=0;y<h;y++){let l=-1e9;for(let x=0;x<w;x++)if(M[y*w+x]){if(x-l>1&&x-l<=g)C.fill(1,y*w+l+1,y*w+x);l=x}}
+  bgPieces(C,w,h,1,true,(P,c,b,e)=>{const a=b[2]-b[0]+1,z=b[3]-b[1]+1;if(e||z<.9*u||z>9*u||a<4*u||a<1.6*z)return;
+    let on=0,runs=0,rows=0;for(let y=b[1];y<=b[3];y++){let p=0,r=0;for(let x=b[0];x<=b[2];x++){const v=M[y*w+x];if(v){on++;if(!p)r++}p=v}if(r){runs+=r;rows++}}
+    const lines=Math.max(1,z/(2.6*u));if(on/(a*z)<.1||on/(a*z)>.65||runs/rows<Math.max(3,.45*a/(z/lines)))return;
+    // the ring round it, a little away from the letters, whose edges can have a tint
+    const m=Math.round(.9*u),k=Math.round(.3*u),x0=Math.max(0,b[0]-m),x1=Math.min(w-1,b[2]+m),y0=Math.max(0,b[1]-m),y1=Math.min(h-1,b[3]+m);let far=0,all=0;for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){if(x>b[0]-k&&x<b[2]+k&&y>b[1]-k&&y<b[3]+k)continue;const i=y*w+x;all++;if(I[i]>1&&I[i]<4||L[i]>1&&L[i]!==11)far++}
+    if(far<.04*all)W.push(P.slice())});
+  for(const P of W)for(const i of P)M[i]=0;return W.length}
 // the smallest rectangle round some dots
 function rvBoxOf(P,w){let b=null;for(let g=0;g<90;g+=3){const c=Math.cos(g*Math.PI/180),d=Math.sin(g*Math.PI/180);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const i of P){const x=i%w,y=(i-x)/w,u=x*c+y*d,v=y*c-x*d;x0=Math.min(x0,u);x1=Math.max(x1,u);y0=Math.min(y0,v);y1=Math.max(y1,v)}const a=(x1-x0+1)*(y1-y0+1);if(!b||a<b.a-.5)b={a,p:[[x0-.5,y0-.5],[x1+.5,y0-.5],[x1+.5,y1+.5],[x0-.5,y1+.5]].map(([u,v])=>[u*c-v*d,u*d+v*c])}}return b.p}
 // north lines: thin, quite straight, and many times as long as anything else. They are taken away where nothing else lies on them
@@ -11493,7 +11525,7 @@ function rvMend(L,u,sp,w,h,cost){
   // a path does not stop half way: a doubtful piece that goes on from a sure one is path too, and so is a short piece that fills a hole between two
   for(let g=0;g<4;g++){const S=new Map(),c=.8*u;let any=0;L.forEach((r,i)=>{if(r.ok&&RV_PATH.test(r.n))rvDense(r.p,.25*u).forEach(p=>{const k=Math.floor(p[0]/c)+','+Math.floor(p[1]/c);(S.get(k)||S.set(k,[]).get(k)).push([p[0],p[1],r])})});
     const at=p=>{let b=null;for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const t of S.get(Math.floor(p[0]/c)+i+','+(Math.floor(p[1]/c)+j))||[]){const d=Math.hypot(t[0]-p[0],t[1]-p[1]);if(d<c&&(!b||d<b.d))b={d,r:t[2]}}return b&&b.r};
-    for(const r of L){if(r.ok||r.z)continue;const a=at(r.p[0]),b=at(r.p[r.p.length-1]);if(!a&&!b)continue;const like=q=>q&&Math.abs(Math.log(r.w/q.w))<.6;if(RV_PATH.test(r.n)){if(a&&b||r.len>3&&(like(a)||like(b))){r.ok=true;any++}}else if(a&&b&&a!==b&&(like(a)||like(b))&&r.len<9){r.n=like(a)?a.n:b.n;r.ok=true;any++}
+    for(const r of L){if(r.ok||r.z)continue;const a=at(r.p[0]),b=at(r.p[r.p.length-1]);if(!a&&!b)continue;const like=q=>q&&Math.abs(Math.log(r.w/q.w))<.6;if(RV_PATH.test(r.n)){if(a&&b||r.len>3&&(like(a)||like(b))){r.ok=true;any++}}else if(a&&b&&a!==b&&(like(a)||like(b))&&r.len<5&&!/^51/.test(r.n)){r.n=like(a)?a.n:b.n;r.ok=true;any++}
         else if((a||b)&&!(a&&b)&&like(a||b)&&!(r.t>.2)&&/^(202|516|518|)$/.test(r.n)&&r.len>1.5){const e=a?0:1,v=rvEnd(r.p,e,.8*u),q=a||b,go=[0,1].some(k=>{const z=rvEnd(q.p,k,.8*u);return Math.hypot(z.x-v.x,z.y-v.y)<1.2*u&&z.dx*v.dx+z.dy*v.dy<-.7});if(go){r.n=q.n;r.ok=true;any++}}}if(!any)break}
   // loose ends of paths once more, now that what is no path is out of the way
   {const A=L.filter(r=>RV_PATH.test(r.n)&&!r.z),J=rvWhole(A.map((r,i)=>({p:r.p,l:bgLen(r.p),wd:r.w*u,z:false,m:[i]})),w,h,u,cost,{far:4,lim:[1,1.6,2.2],wd:1.2}),gone=new Set(),add=[];
@@ -11503,7 +11535,7 @@ function rvMend(L,u,sp,w,h,cost){
       for(let i=1;i<R.length-1;i++){const a=R[i-1],b=R[i+1],q=R[i];if(a.n!==b.n||q.len>a.len+b.len)continue;a.len+=q.len+b.len;a.G.push(...q.G,...b.G);if(b.top.len>a.top.len)a.top=b.top;R.splice(i,2);i=0}
       R.forEach((q,i)=>{const p=R.length>1?j.p.slice(i?q.a:0,i<R.length-1?R[i+1].a+1:j.p.length):j.p;if(p.length>1)add.push({...q.top,p,z:j.z&&R.length===1,len:bgLen(p)/u,nd:q.G.reduce((s,r)=>s+r.nd,0),ok:q.G.some(r=>r.ok)})})}L=L.filter(r=>!gone.has(r)).concat(add)}
   // and straight over a crossing with another path, one symbol at a time
-  for(const n of new Set(L.filter(r=>RV_PATH.test(r.n)).map(r=>r.n))){const A=L.filter(r=>r.n===n&&!r.z),J=rvWhole(A.map((r,i)=>({p:r.p,l:bgLen(r.p),wd:r.w*u,z:false,m:[i]})),w,h,u,cost,{far:2.2,lim:[.6,1.1],cross:true}),gone=new Set(),add=[];
+  for(const n of new Set(L.filter(r=>RV_PATH.test(r.n)).map(r=>r.n))){const A=L.filter(r=>r.n===n&&!r.z),J=rvWhole(A.map((r,i)=>({p:r.p,l:bgLen(r.p),wd:r.w*u,z:false,m:[i]})),w,h,u,cost,{far:5,lim:[.6,1.1,1.5],cross:true}),gone=new Set(),add=[];
     for(const j of J){if(j.m.length<2)continue;const G=j.m.map(i=>A[i]);for(const r of G)gone.add(r);add.push({...G.reduce((a,b)=>b.len>a.len?b:a),p:j.p,z:j.z,len:j.l/u,nd:G.reduce((s,r)=>s+r.nd,0),ok:G.some(r=>r.ok)})}L=L.filter(r=>!gone.has(r)).concat(add)}
   // the middle of a dash is a little off near its ends: paths are made even over half a mm
   for(const r of L)if(RV_PATH.test(r.n)&&!r.z){const P=rvDense(r.p,.2*u),n=P.length;if(n>5)r.p=P.map((p,i)=>{const k=Math.min(3,i,n-1-i);let x=0,y=0;for(let j=-k;j<=k;j++){x+=P[i+j][0];y+=P[i+j][1]}return [x/(2*k+1),y/(2*k+1)]})}
@@ -11552,7 +11584,7 @@ function rvVec(V,s,mm,L,K,marsh,w,h,q,f,sp){
   let seen=0;for(let i=0;i<L.length;i++)if(L[i]>1&&L[i]<11)seen++;seen*=(s.w/w)*(s.h/h);if(R.length&&got>.55*seen)out.A={L:R};
   // ---- contours and water: the pieces are chained, then joined over small gaps ----
   const chain=(use,gap)=>{const by=new Map();for(const o of Z)if(o.S&&!o.F&&use(o)){const k=Math.round(o.w*100)+'|'+(o.d?1:0);(by.get(k)||by.set(k,{w:o.w,d:!!o.d,r:[]}).get(k)).r.push(...o.p)}const Q=[];for(const {w,d,r} of by.values()){const J=bgChain(r,.02*u).map(r=>{const p=pts(r),z=p.length>3&&Math.hypot(p[0][0]-p[p.length-1][0],p[0][1]-p[p.length-1][1])<.03*u;if(z)p.pop();return {p,z,l:bgLen(p),wd:w*u,m:[1]}}).filter(r=>r.p.length>1&&r.l>.05*u);for(const j of rvJoin(J,u,{gap}))Q.push({p:j.p,z:j.z,l:j.l/u,w,d,n:j.m.length})}return Q};
-  const con=chain(o=>o.S.i===2&&o.w>.05&&o.w<.6,.55*f).filter(r=>r.l>(r.z?1.2:2.2)*Math.min(f,1.3)),len=L=>L.reduce((s,r)=>s+r.l,0),cr=rvTrace(K.I,K.F,2,w,h,q,{under:true,len:2.2});out.cr=cr;
+  const con=chain(o=>o.S.i===2&&o.w>.05&&o.w<.6,.55*f).filter(r=>r.l>(r.z?1.2:2.2)*Math.min(f,1.3)),len=L=>L.reduce((s,r)=>s+r.l,0),cr=rvTrace(K.I,K.F,2,w,h,q,{under:true,len:2.2,also:K.U});out.cr=cr;
   if(len(con)>.6*cr.reduce((s,r)=>s+r.l,0)/q){const W=con.slice().sort((a,b)=>a.w-b.w),all=len(W);let t=0,m=.14*f;for(const r of W){t+=r.l;if(t>all*.4){m=r.w;break}}out.C=con.map(r=>{const k=r.w/m,broken=r.d||r.n>2&&r.l/r.n<3*f;return {...r,n:broken&&k<1.1?'103':k>1.45?'102':k>1.15?'104':'101',ok:!(k>1.15&&k<=1.45)}})}
   const wet=chain(o=>o.S.i===3&&o.w>.07&&!(o.p.length===1&&o.p[0].length===4&&Math.abs(o.p[0][1]-o.p[0][3])<.02*Math.abs(o.p[0][0]-o.p[0][2])),.45*f).filter(r=>{if(r.l<3*f)return false;if(!marsh)return true;let c=0;for(const p of r.p)c+=marsh[Math.min(h-1,Math.max(0,Math.round(p[1]*h/s.h)))*w+Math.min(w-1,Math.max(0,Math.round(p[0]*w/s.w)))];return c<.6*r.p.length}),wr=rvTrace(K.I,K.F,3,w,h,q,{gap:1.6,len:4,no:marsh});
   if(wet.length&&len(wet)>.5*wr.reduce((s,r)=>s+r.l,0)/q)out.W=wet.map(r=>({...r,n:r.w>.24*f&&!r.d?'304':r.d||r.n>2&&r.l/r.n<2.5*f?'306':'305'}));
@@ -11566,7 +11598,7 @@ function rvVec(V,s,mm,L,K,marsh,w,h,q,f,sp){
 // ---- from dots to objects of the open map, shown first and added when they look right. While they are shown, bgW is {s,rv} ----
 const rvSym=(t,...no)=>{const sp=MD.iof&&MD.iof.spec||'isom';for(const n of no){const k=iofOwn(sp+':'+n);if(MD.by[k]&&MD.by[k].t===t)return k}return ''};
 const RV_PAL={2:'#ffdd9a',3:'#ffba35',4:'#c5ffb9',5:'#8bff74',6:'#3dff17',7:'#00aaff',8:'#b0b0b0',9:'#e8a774',10:'#a0a028',11:'#222'};
-async function rvPix(s,want){const b=await createImageBitmap(s.blob),k0=b.width/s.w,k=Math.min(k0*1.5,want,k0*Math.sqrt((wide()?14e6:7e6)/b.width/b.height)),c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true});c.width=Math.max(1,Math.round(s.w*k));c.height=Math.max(1,Math.round(s.h*k));x.imageSmoothingQuality='high';x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(b,0,0,c.width,c.height);b.close();const o={w:c.width,h:c.height,k,k0,D:x.getImageData(0,0,c.width,c.height).data};c.width=1;return o}
+async function rvPix(s,want,low=want){const b=await createImageBitmap(s.blob),k0=b.width/s.w,k=Math.min(Math.max(k0,Math.min(k0*1.5,low)),want,k0*Math.sqrt((wide()?14e6:7e6)/b.width/b.height)),c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true});c.width=Math.max(1,Math.round(s.w*k));c.height=Math.max(1,Math.round(s.h*k));x.imageSmoothingQuality='high';x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(b,0,0,c.width,c.height);b.close();const o={w:c.width,h:c.height,k,k0,D:x.getImageData(0,0,c.width,c.height).data};c.width=1;return o}
 function rvAsk(s){
   $('toast').classList.remove('on');const ind=bgIndoor();if(ind&&!(s.v&&s.v.R)){toast(s.v?'Remove this file and add it again first, so that its lines can be read.':'Indoors this needs a PDF with lines. For a picture of a floor plan, use “Make the indoor map from these plans…”.',7000);return}if(!s.ok){toast('First say how big it is. Then try again.',5000);bgSize([s]);return}
   const m=$('mbox'),shut=()=>$('modal').classList.remove('on'),o=rvAsk.o=rvAsk.o||{a:true,l:true,b:true,c:true};if(!wide()&&$('sheet').classList.contains('open'))tgl();
@@ -11583,18 +11615,20 @@ async function rvRun(s,o,sc){
     // the symbols are drawn larger on a map in a larger scale
     const sp=MD.iof&&MD.iof.spec||'isom',f=Math.max(sp==='issprom'?.8:1,Math.min(3,(sp==='issprom'?4000:15000)/(T.k*AN_k()/mm*1000)));
     // a PDF with lines and areas: a coarser picture is enough to check them against. When they are not the whole map, the picture is read again with all its dots
-    for(const fine of vec?[6.5,10]:[10]){I=await rvPix(s,fine*mm);q=I.k/mm;({w,h}=I);mu=T.k/I.k;const D=I.D;if(q<2.5||Math.min(w,h)<100)throw new Error('the picture is too coarse, or its size is wrong. A scan needs about 200 dots per inch');
-      rvBars(D,w,h);rvWhite(D,w*h);await say('Finding the colours…');L=rvAreas(q>6?rvSoft(D,w,h):D,w,h,q,sp==='ismtbom'?f*1.4:f);await say('Telling the lines apart…');K=rvInk(D,L,w,h);marsh=rvMarsh(K.I,w,h,q);
-      if(vec){await say('Reading the lines in the PDF…');V=rvVec(s.v.R,s,mm,L,K,marsh,w,h,q,f,sp);if(V.A&&V.C&&V.B)break}}R.coarse=q<5.5&&!(V&&V.A&&V.C&&V.B);R.vec=!!V&&!!(V.A||V.C||V.B);
+    for(const fine of vec?[6.5,10]:[14,12]){I=await rvPix(s,fine*mm,10*mm);q=I.k/mm;({w,h}=I);mu=T.k/I.k;const D=I.D;if(q<2.5||Math.min(w,h)<100)throw new Error('the picture is too coarse, or its size is wrong. A scan needs about 200 dots per inch');
+      rvBars(D,w,h);rvWhite(D,w*h);if(fine>12&&q>12.2&&(w*h>5e6||rvEdges(D,w,h)<.5))continue; // so many dots only help a small and sharp picture
+      await say('Finding the colours…');L=rvAreas(q>6?rvSoft(D,w,h):D,w,h,q,sp==='ismtbom'?f*1.4:f);await say('Telling the lines apart…');const red=rvRed(D,w*h),soft=o.l||o.c?rvInk(D,L,w,h,red):null;rvSharp(D,w,h);K=rvInk(D,L,w,h,red);K.soft=soft||K; // how thick a line is, and its gaps, are read from the picture as it was
+      marsh=rvMarsh(K.I,w,h,q);
+      if(!vec)break;await say('Reading the lines in the PDF…');V=rvVec(s.v.R,s,mm,L,K,marsh,w,h,q,f,sp);if(V.A&&V.C&&V.B)break}R.coarse=q<5.5&&!(V&&V.A&&V.C&&V.B);R.vec=!!V&&!!(V.A||V.C||V.B);
     const at=p=>T.to(p[0],p[1]),line=(p,z,k,tol)=>{if(!k)return null;const P=p.slice();if(z)P.push(P[0].slice());const n=smooth(P,tol,z);return n.length>(z?2:1)?mtRound({s:k,t:2,p:[{z:!!z,n}]}):null},soft=r=>r.p.map((p,i)=>{const n=r.p.length-1,a=r.p[r.z?(i+n)%(n+1):Math.max(0,i-1)],b=r.p[r.z?(i+1)%(n+1):Math.min(n,i+1)],e=!r.z&&(i===0||i===n);return e?[p[0]+.5,p[1]+.5]:[(a[0]+2*p[0]+b[0])/4+.5,(a[1]+2*p[1]+b[1])/4+.5]});
     if(o.a){await say('Drawing the areas…');R.A=rvShapes(L,marsh,w,h,q,to,mu,V&&V.A&&{L:V.A.L,at,mu:T.k*.03/mm,z:w/s.w})}
     if(o.l){await say('Following the lines…');const add=(r,k)=>{const x=line(soft(r).map(to),r.z,k,.8*mu);if(x)R.L.push(x)},fine=T.k*.02/mm,ex=(r,...no)=>{const x=line(r.p.map(at),r.z,rvSym(2,...no),fine);if(x)(r.ok===false?R.S:R.L).push(r.ok===false?{o:x}:x)};
-      if(V&&V.C){for(const r of V.C)ex(r,r.n,'101');R.nc=R.L.length}else{const C=V&&V.cr||rvTrace(K.I,K.F,2,w,h,q,{under:true,len:2.2}),H=C.map(r=>rvThick(r,K.I,K.F,2,w,h,q)),W=C.map((r,i)=>[H[i],r.l]).sort((a,b)=>a[0]-b[0]),all=W.reduce((s,a)=>s+a[1],0);let mid=1,on=0;for(const [a,l] of W){on+=l;mid=a;if(on>all/2)break}const c1=rvSym(2,'101'),c3=rvSym(2,'103')||c1,c2=rvSym(2,'102')||c1;C.forEach((r,i)=>add(r,H[i]>mid*1.35?c2:H[i]<mid*.87&&rvDips(r,K.I,K.F,w,h,q)*f>.1?c3:c1));R.nc=R.L.length}
+      if(V&&V.C){for(const r of V.C)ex(r,r.n,'101');R.nc=R.L.length}else{const C=V&&V.cr||rvTrace(K.I,K.F,2,w,h,q,{under:true,len:2.2,also:K.U}),H=C.map(r=>rvThick(r,K.soft.I,K.soft.F,2,w,h,q)),W=C.map((r,i)=>[H[i],r.l]).sort((a,b)=>a[0]-b[0]),all=W.reduce((s,a)=>s+a[1],0);let mid=1,on=0;for(const [a,l] of W){on+=l;mid=a;if(on>all/2)break}const c1=rvSym(2,'101'),c3=rvSym(2,'103')||c1,c2=rvSym(2,'102')||c1;C.forEach((r,i)=>add(r,H[i]>mid*1.35?c2:H[i]<mid*.87&&rvDips(r,K.soft.I,K.soft.F,w,h,q)*f>.1?c3:c1));R.nc=R.L.length}
       if(V&&V.W)for(const r of V.W)ex(r,r.n,'305','304');else{const b=rvSym(2,'305','304');for(const r of rvTrace(K.I,K.F,3,w,h,q,{gap:1.6,len:4,no:marsh}))add(r,b)}}
     if(o.b){await say('Looking for paths, boulders and cliffs…');const X=V&&V.B||{...rvBlack(K.I,K.F,L,w,h,q,f,sp),k:I.k},go=p=>T.to(p[0]/X.k,p[1]/X.k),m2=T.k/X.k,put=(x,ok)=>{if(x)(ok?R.B:R.S).push(ok?x:{o:x})};
       for(const p of X.P){if(p.n==='521'){const k=rvSym(3,'521');if(k)put(mtRound({s:k,t:3,p:[{z:true,n:bgNodes(p.p.map(p=>go([p[0]+.5,p[1]+.5])),true)}]}),p.ok);continue}const k=rvSym(1,p.n,'204'),a=go([p.x+.5,p.y+.5]);if(k)put(mtRound({s:k,t:1,x:a[0],y:a[1],a:0}),p.ok)}
       for(const r of X.L)if(r.n)put(line(soft(r).map(go),r.z,rvSym(2,r.n,...(RV_ALT[r.n]||[])),.7*m2),r.ok)}
-    if(o.c){await say('Looking for the course…');const C=rvCourse(V&&V.I||K.I,w,h,q);if(C&&!C.why&&C.P.length){R.C={...C,P:C.P.map(p=>{const a=to([p.x+.5,p.y+.5]);return {t:p.t,x:a[0],y:a[1],r:p.r*mu}})}}}
+    if(o.c){await say('Looking for the course…');const C=rvCourse(V&&V.I||K.soft.I,w,h,q);if(C&&!C.why&&C.P.length){R.C={...C,P:C.P.map(p=>{const a=to([p.x+.5,p.y+.5]);return {t:p.t,x:a[0],y:a[1],r:p.r*mu}})}}}
     bgW={s,rv:R,o:{}};bgZoom(s)}
   catch(e){console.error(e);bgW=null;toast('It did not work: '+e.message+'.',7000)}
   ms.classList.remove('on');ms.textContent='Reading map…';mtRefresh()}
@@ -12450,7 +12484,7 @@ window.__nw={open:nwOpen,scale:()=>mapScale,omap:nwOmap,ocd:nwOcd,utm:nwUtm,nort
 window.__gen={get s(){return GN},get q(){return GQ},clip:gqClip,known:gqKnown,cover:gqCover,tiles:gqTiles,open:gnOpen,files:gnFiles,make:gnMake,add:()=>gnAdd(GN.res),ll:gnLL,osmQ:gnOsmQ};
 setMapTab(mtTab);
 window.__ski={dbg:()=>{buildAN();const N=buildPNet();return {join:N.adj.some(e=>e.length>4)}},routes:(a,b)=>autoRoutes(a,b,()=>true),analyse:pts=>analyse({pts,net:0}),cls:SK_CLS,run:skRun};
-window.__rv={bars:rvBars,ri:riRead,ask:rvAsk,run:rvRun,tap:rvTap,get R(){return bgW&&bgW.rv}};
+window.__rv={course:rvCourse,bars:rvBars,words:rvWords,ri:riRead,ask:rvAsk,run:rvRun,tap:rvTap,get R(){return bgW&&bgW.rv}};
 window.__fp={go:fpGo,floor:fpFloor,level:fpLevel,add:fpAdd,ask:fpAsk,get W(){return bgW&&bgW.fp?bgW:null}};
 window.__bg={take:bgTake,add:bgAdd,read:bgRead,walls:bgWalls,find:bgFind,wadd:bgWAdd,start:bgStart,end:bgEnd,xy:bgXY,epsg:bgEpsg,ll:bgLL,en:bgEN,dxf:bgDxf,get P(){return bgP},get W(){return bgW},get list(){return bgAll()}};
 window.__mt={hits:(x,y,t)=>mtHits(x,y,t).map(h=>h[2]),symOfRef:r=>mtSK(mtGet(r)),kindOf:()=>mapKind,at:(x,y)=>setView({x:x-1000,y:flipSum-y-1000*H/W,w:2000},true),get hidS(){return [...mtSHid]},get proS(){return [...mtPro]},symMenu:mtSymMenu,symInfo:mtSeInfo,symShapes:seShapes,symMake:seMake,symEdit:mtSymEdit,setSe:se=>mtDo(()=>{FW.se=Object.keys(se).length?Object.fromEntries(Object.entries(se).map(([k,e])=>[k,{was:mtSeRaw(k).was,...e}])):undefined}),get dir(){return mtDirA},get pend(){return mtPend},region:mtRegion,plain:mtPlain,union:mtUnion,undo:()=>mtUndo(),geo:mtGeo,get k(){return AN_k()},area:o=>flatOf(o).area*AN_k()**2,scansDraw:()=>{mtDrawScans();mtRefresh()},kind:runKind,setFW:O=>{FW={...FW,objs:O,next:O.length+1};AN=null;mtSync()},iof:{get IOF(){return IOF},get:iofGet,list:iofList,plan:iofPlan,rec:iofRec,own:iofOwn},get MD(){return MD},get tool(){return {t:mtTool,how:mtHow(),meas:mtMeas,hid:[...mtColHid]}},get FW(){return FW},get sel(){return mtSel},set sel(v){mtSel=v;mtRefresh()},get draft(){return mtDraft},get scans(){return mtScans},get pairs(){return mtPairs},get msg(){return mtMsg},choose:mtChoose,bytes:()=>mapBytes(),out:()=>mapOut().data,scr:(x,y)=>mapToScreen(x,y),view:v=>setView(v,true),flat:flatOf,move:mtMove,unc:mtUncAll,info:()=>mtInfo,sheetPdf:mtSheetPdf,frame:f=>{mtFrame=f;mtRefresh()},frameBox:()=>mtFrameBox(),marks:mtFindMarks,flush:mtFlush,dirty:()=>mtDirty(),del:r=>{mtSel=r;mtDelSel()},art:o=>MD.art(o),flip:()=>flipSum,setMode,sum:()=>mtSum(),geoj:()=>mtGeoJson(),dem:()=>DEM,name:()=>fileName,rename:renameMap};
