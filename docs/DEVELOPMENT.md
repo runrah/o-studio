@@ -390,6 +390,18 @@ The block "BACKGROUNDS TO DRAW FROM" in `app.src.html` (functions `bg…`) lays 
 - **Not read:** control numbers, descriptions, bent legs, several courses in one picture, undergrowth (its thin green lines are ignored), knolls and other small symbols. Marsh is taken only when its lines are level in the picture. The scale must be right, because symbols are told apart by size.
 - **Tested** (`t86.js`, `make_picture.py`) on an invented map: clean, as a made-up scan and as a PDF. Never tried on a photo of a real paper map, or on a PDF made by OCAD.
 
+## A finished indoor map from a PDF
+
+The same button, "Turn into a map…", on an indoor map (functions `ri…`, called from `rvRun` when `bgIndoor()`). Only PDFs with lines: a picture or a scan of an indoor map is refused with a message.
+
+- `riRead` works on the raw list `v.R` in mm on paper. Colour (`RI_COL`: ISInOM 2027 and the older draft, told apart by the light brown floor), thickness and shape (`riShape`) decide the symbol. `f` is 500 / scale. If no wall has the thickness that goes with the scale, `f` comes from the thickest wall instead.
+- `bgPdfLines` keeps the clip shape of a filled piece as `o.q`, so hatched areas get their exact outline (`riHatch`). Objects wholly under a later opaque area are dropped. The frame, white boxes with a table, and the white box in a corner of the frame are left out.
+- **Course** (`riCourse`): exact circles and triangles, then `rvOrder`. `riNumbers` takes the order from the printed numbers and the codes from the description table. Legs that leave the sheet are guessed and dashed.
+- **Stairs:** `riLinks` adds a line (1299) for stairs that `inLinks` does not pair, by the same letter beside them (`riLetters`).
+- **Suggestions (orange):** old pink areas (1222) and old thick green lines (418).
+- **Not read:** texts, such as level names and stair letters; parts of a course on another page (read page by page). Older maps where the symbol had another origin land about 20 cm off for small things such as toilets.
+- Test: `t96.js pc|phone` draws an invented building with every kind of symbol and a course, prints it as a PDF, reads the PDF and compares.
+
 ## Indoor maps from floor plans
 
 The block "floor plans" in `app.src.html` (functions `fp…`) makes a whole indoor map from the plans that lie under it. New map > Indoor > "Make it from floor plans…", or the button in Backgrounds. `fpWant` waits until every plan has its size, then `fpGo` runs.
@@ -491,6 +503,7 @@ CHROME=/path/to/chrome node t2.js /path/to/map.wcd name
 - `t26.js pc|phone folder` backgrounds: every file type, placing, tracing, walls. `python3 make_bg.py folder` makes its made-up files first (needs Pillow, numpy, reportlab, ezdxf, pyshp and pyproj). It needs no map of your own.
 - `t26d.js pc|phone folder` where a DXF lies: systems, units, far away, no coordinates in the map. `t26p.js pc|phone folder` aerial photos of 108 million dots. Same folder as t26.
 - `t95.js pc|phone folder` an indoor map from floor plans. `python3 make_plans.py folder` makes the invented school first (needs Pillow, reportlab and ezdxf). It needs no map of your own.
+- `t96.js pc|phone` a finished indoor map with a course, printed as a PDF and read again. It needs no map of your own.
 - `t3.js` takes a `_RouteLab.zip` from AutOmap. `t4.js` makes a field sheet and reads it back from a simulated scan and photo, and needs `pdftoppm` and Python with Pillow and numpy.
 - `t15.js map.wcd pc|phone 1..6` routes after a map change. `t16.js map.wcd isom|issprom|ismtbom|isskiom|map|routes` impassable symbols and barriers.
 - `t22.js pc|phone` indoor routes on a made-up building with three floors: linking stairs, doors, corners, one-way passages, warnings, PDF (needs `pdftoppm`), saving. It needs no map of your own.
