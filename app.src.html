@@ -11322,6 +11322,53 @@ function rvInk(D,L,w,h,red0){
     // purple printed on dark green is nearly black: what is neither quite the one nor the other is what it touches
     bgPieces(I.slice(),w,h,9,true,(P,c)=>{let a=0,b=0;for(let j=0;j<c;j++){const x=P[j]%w;for(let v=-w;v<=w;v+=w)for(let u=-1;u<2;u++){const t=P[j]+v+u;if(t<0||t>=n||x+u<0||x+u>=w)continue;if(I[t]===4)a++;else if(I[t]===1)b++}}const k=a>b?4:1;for(let j=0;j<c;j++)I[P[j]]=k});
   return {I,F,P,K,U}}
+// ---- small symbols, found by their own drawing in the symbol set ----
+// how much of the strong green ink is in each dot, 0 to 1: the green of thick forest and of the symbols, not the lighter greens
+function rvGreen(D,L,K){const n=L.length,A=new Float32Array(n),g=p=>p[1]-(p[0]+p[2])/2,t=g(K.K[4]),B=K.P.map(p=>Math.max(0,g(p)));if(t<40)return A;for(let i=0;i<n;i++)if(L[i]!==11){const p=4*i,b=L[i]===6?0:Math.min(B[L[i]],.7*t),v=D[p+1]-(D[p]+D[p+2])/2-b;if(v>0)A[i]=Math.min(1,v/(t-b))}return A}
+// a point symbol as dots with how much ink each should have, 0 to 1, a little of what lies around it with it. u: dots of the picture per mm of the symbol, a: turned by a, big: how much larger the open map draws its symbols
+function rvStamp(k,u,a,big=1){
+  const G=MD.art({s:k,t:1,x:0,y:0,a:0}).map(q=>q[1]).join(''),P=[];for(const m of G.matchAll(/<(circle|path)([^>]*)>/g)){const g=n=>{const r=m[2].match(new RegExp('(?:^|\\s)'+n+'="([^"]*)"'));return r?r[1]:''},c=g('fill')==='none'||!g('fill')?g('stroke'):g('fill');if(!c||c==='none'||/255\s*,\s*255\s*,\s*255|#fff/.test(c))continue;
+    let p;if(m[1]==='circle'){p=new Path2D();p.arc(+g('cx')||0,+g('cy')||0,+g('r'),0,7)}else p=new Path2D(g('d'));P.push([p,g('fill')==='none'?+g('stroke-width'):0])}
+  if(!P.length)return null;const N=Math.ceil(1.1*u)+3,S=2*N+1,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d',{willReadFrequently:true});x.translate(S/2,S/2);x.rotate(a||0);x.scale(u/100/big,u/100/big);x.fillStyle=x.strokeStyle='#000';for(const [p,w] of P){if(w){x.lineWidth=w;x.stroke(p)}else x.fill(p,'evenodd')}
+  const D=x.getImageData(0,0,S,S).data,V=new Float32Array(S*S),M=new Uint8Array(S*S);for(let i=0;i<S*S;i++){V[i]=D[4*i+3]/255;M[i]=V[i]>.2?0:1}c.width=1;const E=bgDist(M,S,S,false),r1=Math.max(2.6,.2*u)**2,Q=[];rvBox(V,S,S,1);let R=0,on=0,X=0;for(let y=1;y<S-1;y++)for(let x=1;x<S-1;x++){const i=y*S+x;if(E[i]>r1)continue;const v=V[i]/9;Q.push([x-N,y-N,v]);X=Math.max(X,Math.abs(x-N),Math.abs(y-N));if(v>.5){on++;R=Math.max(R,Math.hypot(x-N,y-N))}}
+  if(on<6||X>=N)return null;const I=Q.filter(q=>q[2]>.4),side=k=>Math.max(...I.map(q=>q[k]))-Math.min(...I.map(q=>q[k]))+1;const mid=k=>Math.round((Math.max(...I.map(q=>q[k]))+Math.min(...I.map(q=>q[k])))/2);return {Q,on,R,X,W:side(0),H:side(1),mx:mid(0),my:mid(1)}}
+// the symbols of an open map can be drawn larger than for 1:15 000, as at 1:10 000: how much larger, from three round ones
+function rvGrown(){
+  const V=[['417',45],['109',25],['530',40]].map(([n,r])=>{const s=rvSym(1,n),m=s&&/<circle r="([\d.]+)"(?: fill="none"[^>]*stroke-width="([\d.]+)")?/.exec(MD.art({s,t:1,x:0,y:0,a:0}).map(q=>q[1]).join(''));return m?(+m[1]+(+m[2]||0)/2)/r:0}).filter(v=>v>.5&&v<4).sort((a,b)=>a-b);return V.length?V[V.length>>1]:1}
+// how well the ink of the picture fits a stamp: s is the correlation of the two. A: how much of the ink is in each dot, no: dots where something else lies on top
+// P: places to look at, the pieces of ink that stand alone; without them all of the picture is searched
+function rvSeek(A,no,B,w,h,T,P){
+  const C=[],Q=T.Q,k=Math.ceil(Q.length/(T.few||40)),fit=(x,y,k)=>{let n=0,a=0,v=0,aa=0,vv=0,av=0,on=0,hi=0,miss=0;for(let j=0;j<Q.length;j+=k){const q=Q[j],i=(y+q[1])*w+x+q[0];if(no[i]||T.few&&(x+q[0]<0||y+q[1]<0||x+q[0]>=w||y+q[1]>=h)){if(q[2]>.5)miss++;continue}const c=A[i],t=q[2];n++;a+=c;v+=t;aa+=c*c;vv+=t*t;av+=c*t;if(t>.5){on++;hi+=c}}if(on<3||miss>.6*on||hi<.33*on)return 0;const d=(aa-a*a/n)*(vv-v*v/n);return d>1e-6?(av-a*v/n)/Math.sqrt(d):0};
+  const put=(x,y)=>{if(x<T.X||y<T.X||x>=w-T.X||y>=h-T.X)return;const s=fit(x,y,1);if(s>(T.few?.62:.7))C.push({x,y,s})};
+  if(P){for(const p of P){if(p.n<.5*T.on||p.n>2*T.on||p.W<.7*T.W||p.W>1.4*T.W||p.H<.7*T.H||p.H>1.4*T.H)continue;for(let v=-2;v<3;v++)for(let u=-2;u<3;u++)put(p.x-T.mx+u,p.y-T.my+v)}}
+  else for(let y=T.X+1;y<h-T.X-1;y+=2)for(let x=T.X+1;x<w-T.X-1;x+=2)if(B[y*w+x]>=.3&&fit(x,y,k)>=(T.few?.45:.4))for(let v=0;v<2;v++)for(let u=0;u<2;u++)put(x+u,y+v);
+  C.sort((a,b)=>b.s-a.s);const O=[];for(const c of C)if(O.every(o=>Math.hypot(o.x-c.x,o.y-c.y)>.8*T.R+1))O.push(c);
+  // how much larger the piece of ink is than the symbol: 1 when it stands alone
+  for(const o of O){const seen=new Set(),S=[],lim=4*T.on;for(const q of Q)if(q[2]>.5){const i=(o.y+q[1])*w+o.x+q[0];if(A[i]>.4&&!seen.has(i)){seen.add(i);S.push(i)}}while(S.length&&seen.size<lim){const i=S.pop();for(const j of [i-1,i+1,i-w,i+w])if(A[j]>.4&&!seen.has(j)){seen.add(j);S.push(j)}}o.c=seen.size/T.on;let x0=1e9,x1=0,y0=1e9,y1=0;for(const i of seen){const x=i%w,y=(i-x)/w;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}o.b=[(x1-x0+1)/T.W,(y1-y0+1)/T.H];let a=0,m=0;const e=new Float32Array(16);for(const q of Q)if(q[2]>.5){const i=(o.y+q[1])*w+o.x+q[0],v=A[i];a+=v;m++;if(no[i])continue;const k=(Math.atan2(q[1]-T.my,q[0]-T.mx)/Math.PI*4+8.5|0)%8;e[k]+=v;e[k+8]++}o.h=a/m;o.q=1;for(let k=0;k<8;k++)if(e[k+8]>T.on/24)o.q=Math.min(o.q,e[k]/e[k+8]/o.h);o.m=A[o.y*w+o.x]/o.h}return O}
+const RV_MARK={isom:[['417',5],['418',5],['419',5],['109',2],['110',2,8],['111',2],['112',2],['113.1',2],['311',3],['312',3],['313',3],['530',1],['531',1],['525',1],['526',1],['527',1],['203.1',1]]};
+// what makes some of them sure: how well they fit, how dark they are, how even all round, and how much larger than drawn. Without these, dashes of form lines pass for knolls and green stripes for bushes
+const RV_FIT={'110':{s:.85,h:.74},'112':{s:.8,h:.5},'417':{m:.9},'418':{q:.6,h:.6,b:1.45,m:.995},'419':{q:.5},'526':{q:.6},'530':{q:.6,m:.9},'312':{s:.88},'313':{s:.88},'203.1':{s:.88},'531':{s:.82}};
+function rvMarks(K,G,w,h,q,f){
+  const I=K.I,F=K.F,n=w*h,sp=MD.iof&&MD.iof.spec||'isom',O=[],memo={},big=rvGrown(),look=k=>{const A=k===5?G:new Float32Array(n),N=new Uint8Array(n);for(let i=0;i<n;i++){if(k!==5&&I[i]===k)A[i]=Math.min(1,F[i]/200);N[i]=I[i]===4||I[i]===9||k!==1&&I[i]===1?1:0}
+    // near any of the ink at all
+    const B=A.map(v=>v>.4?1:0);rvBox(B,w,h,Math.ceil(.45*q*f));const P=[],lim=2*(q*f)**2;bgPieces(A.map(v=>v>.4?1:0),w,h,1,false,(p,c,b,e)=>{if(!e&&c<lim)P.push({n:c,W:b[2]-b[0]+1,H:b[3]-b[1]+1,x:b[0]+b[2]>>1,y:b[1]+b[3]>>1})});return {A,N,B,P}};
+  for(const [m,k,turn] of RV_MARK[sp]||RV_MARK.isom){const s=rvSym(1,m);if(!s)continue;const X=memo[k]||(memo[k]=look(k));
+    for(let t=0;t<(turn||1);t++){const a=t*Math.PI/(turn||1),T=rvStamp(s,q*f,a,big);if(T)for(const c of rvSeek(X.A,X.N,X.B,w,h,T,k===5?null:X.P)){const E=RV_FIT[m]||{},box=c.b.every(v=>v>.72&&v<(E.b||1.34)),h=E.h||(k===5?.42:.62),dip=c.m<(E.m||9)&&c.q>=(E.q||.35);c.ok=c.s>=(E.s||.78)&&c.c<2&&c.h>=h&&box&&dip;if(c.ok||c.s>=.8&&dip&&c.h>=h+.03&&k===5)O.push({...c,n:m,k:s,ink:k,a,r:T.R})}}}
+  O.sort((a,b)=>b.s-a.s);const U=[];for(const o of O)if(U.every(u=>u.ink!==o.ink||Math.hypot(u.x-o.x,u.y-o.y)>.7*Math.max(u.r,o.r)))U.push(o);return U}
+// undergrowth: thin upright green lines beside each other. -> 1 where they stand far apart (407), 2 where they stand close (409).
+// A: the strong green (rvGreen). C: dots where other things lie on top, which can hide a piece of a line
+function rvStripes(A,I,L,w,h,u){
+  const n=w*h,S=new Uint8Array(n),wide=Math.max(2,.3*u),cut=.27,min=.42*u;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const o=y*w;if(A[o+x]<cut)continue;let e=x,m=x;while(e+1<w&&A[o+e+1]>=cut){e++;if(A[o+e]>A[o+m])m=e}if(e-x+1<=wide&&x&&e<w-1)S[o+m]=1;x=e}
+  // follow each line down: the middle may move by one dot, and what lies on top may hide it for a while
+  const T=new Uint8Array(n),gap=Math.round(.45*u),V=new Uint8Array(n);for(let y=0;y<h;y++)for(let x=1;x<w-1;x++){let i=y*w+x;if(!S[i]||V[i])continue;const P=[i];V[i]=1;let X=x,at=y,on=1,x0=x,x1=x;for(let k=y+1;k<h&&k-at<=gap+1;k++){const o=k*w;const c=[X,X-1,X+1].find(c=>c>0&&c<w-1&&S[o+c]&&!V[o+c]);if(c===undefined){if(I[o+X]===0&&k-at>1.5)break;continue}
+      if(Math.max(x1,c)-Math.min(x0,c)>Math.max(2,.13*u))break;for(let j=at+1;j<k;j++)P.push(j*w+X);X=c;x0=Math.min(x0,c);x1=Math.max(x1,c);V[o+c]=1;P.push(o+c);on++;at=k}if(at-y+1>=min&&on>.5*(at-y+1))for(const j of P)T[j]=1}
+  const F=[new Float32Array(n),new Float32Array(n)],put=(k,o,a,b)=>{for(let x=Math.max(0,Math.round(a));x<=Math.min(w-1,Math.round(b));x++)F[k][o+x]=1};
+  for(let y=0;y<h;y++){const o=y*w,X=[];for(let x=0;x<w;x++)if(T[o+x])X.push(x);X.forEach((x,i)=>{const d=i<X.length-1?(X[i+1]-x)/u:9,p=i?(x-X[i-1])/u:9;if(d>.27&&d<.58)put(1,o,x,X[i+1]);else if(d>.68&&d<1)put(0,o,x,X[i+1]);const k=Math.min(d>.27?d:9,p>.27?p:9)<.58?1:0,s=(k?.21:d<1||p<1?.3:.25)*u;if(d>1)put(k,o,x,x+s);if(p>1)put(k,o,x-s,x)})}
+  const r=Math.max(1,Math.round(.22*u)),O=new Uint8Array(n),N=new Float32Array(n);for(let i=0;i<n;i++)N[i]=I[i]===1||I[i]===2||I[i]===4||I[i]===9?F[0][i]+F[1][i]?1:.15:1;const B=[...F,N].map(f=>{rvBox(f,w,h,r);rvBox(f,w,h,r);return f});for(let i=0;i<n;i++)if(B[0][i]+B[1][i]>.42*N[i]&&L[i]!==7&&L[i]!==11)O[i]=B[1][i]>B[0][i]?2:1;
+  // a narrow strip between two pieces belongs to them
+  const c2=(.5*u)**2,E=bgDist(O.map(v=>v?0:1),w,h,false),Z=new Uint8Array(n);for(let i=0;i<n;i++)Z[i]=E[i]<=c2?1:0;const X=bgDist(Z,w,h,false);for(let i=0;i<n;i++)if(!O[i]&&X[i]>c2&&L[i]!==7&&L[i]!==11&&I[i]!==3)O[i]=B[1][i]>B[0][i]?2:1;
+  for(const k of [1,2])bgPieces(O.slice(),w,h,k,false,(P,c)=>{if(c<.55*u*u)for(let j=0;j<c;j++)O[P[j]]=0});return O}
 // ---- lines of one ink: the middle, joined where something else crosses them ----
 function rvTrace(I,F,ink,w,h,q,o){
   const n=w*h,M=new Uint8Array(n),B=new Float32Array(n);for(let i=0;i<n;i++)B[i]=I[i]===ink?F[i]:o.also?o.also[i]:0;
@@ -11332,6 +11379,7 @@ function rvTrace(I,F,ink,w,h,q,o){
   if(o.no)for(let i=0;i<n;i++)if(o.no[i])M[i]=0;
   const wide=bgDist(M,w,h,true),S=bgThin(M,w,h,true),G=bgTidy(bgGraph(S,w,h),()=>.45*q),R=bgRuns(G.E,Math.max(4,.7*q),.75).flatMap(P=>o.under?rvKinks(P,.7*q):[P]).filter(P=>P.length>2&&bgLen(P)>.3*q);
   let Q=R.map(P=>{const V=[];for(let i=1;i<P.length-1;i++)V.push(Math.sqrt(wide[Math.round(P[i][1])*w+Math.round(P[i][0])]||0));V.sort((a,b)=>a-b);return {p:P,l:bgLen(P),wd:V.length?2*V[V.length>>1]-1:1}});
+  if(o.soft)for(const r of Q)r.th=rvThick(r,o.soft.I,o.soft.F,ink,w,h,q);
   Q=rvJoin(Q,q,o.under?{...o,gap:.5}:o);if(o.under)Q=rvWhole(Q,w,h,q,i=>I[i]===ink||o.also&&o.also[i]?.1:I[i]?.35:F[i]?.7:1.3);
   // the edge of a road can look brown: a line that follows black nearly all the way is no contour
   if(ink===2){const B=new Uint8Array(n);for(let i=0;i<n;i++)if(I[i]!==1||F[i]<=120)B[i]=1;const D=bgDist(B,w,h,false),r2=(.25*q)**2;Q=Q.filter(r=>{const V=rvDense(r.p,1);return V.filter(p=>D[Math.min(h-1,Math.round(p[1]))*w+Math.min(w-1,Math.round(p[0]))]<=r2).length<.7*V.length})}
@@ -11339,16 +11387,18 @@ function rvTrace(I,F,ink,w,h,q,o){
 const rvEnd=(P,e,look)=>{const n=P.length,at=i=>P[e?n-1-i:i];let i=1;while(i<n-1&&Math.hypot(at(i)[0]-at(0)[0],at(i)[1]-at(0)[1])<look)i++;const l=Math.hypot(at(i)[0]-at(0)[0],at(i)[1]-at(0)[1])||1;return {x:at(0)[0],y:at(0)[1],dx:(at(0)[0]-at(i)[0])/l,dy:(at(0)[1]-at(i)[1])/l}};
 function rvJoin(Q,q,o){
   const max=(o.gap||1.3)*q,c=max,L=Q.map(r=>({...r}));for(let pass=0;pass<2;pass++){const lim=pass?max:max*.5,E=[],B=new Map();L.forEach((r,i)=>{if(r.dead||r.z)return;for(const e of [0,1]){const v={...rvEnd(r.p,e,.8*q),i,e};E.push(v);const k=Math.floor(v.x/c)+','+Math.floor(v.y/c);(B.get(k)||B.set(k,[]).get(k)).push(v)}});
-    const C=[];for(const a of E){const X=Math.floor(a.x/c),Y=Math.floor(a.y/c);for(let j=-1;j<2;j++)for(let k=-1;k<2;k++)for(const b of B.get(X+j+','+(Y+k))||[]){if(b===a||a.i>b.i||a.i===b.i&&(a.e>=b.e||L[a.i].l<3*q))continue;const x=b.x-a.x,y=b.y-a.y,d=Math.hypot(x,y);if(d>lim)continue;const u=d>.25*q?(a.dx*x+a.dy*y)/d:1,v=d>.25*q?-(b.dx*x+b.dy*y)/d:1,s=-(a.dx*b.dx+a.dy*b.dy),t=d<.4*q?.3:.62;if(u<t||v<t||s<.35)continue;const wd=Math.abs(L[a.i].wd-L[b.i].wd)/q;C.push([d*(3.2-u-v-s*.7)+wd*2*q,a,b])}}
+    const C=[];for(const a of E){const X=Math.floor(a.x/c),Y=Math.floor(a.y/c);for(let j=-1;j<2;j++)for(let k=-1;k<2;k++)for(const b of B.get(X+j+','+(Y+k))||[]){if(b===a||a.i>b.i||a.i===b.i&&(a.e>=b.e||L[a.i].l<3*q))continue;const x=b.x-a.x,y=b.y-a.y,d=Math.hypot(x,y);if(d>lim)continue;const u=d>.25*q?(a.dx*x+a.dy*y)/d:1,v=d>.25*q?-(b.dx*x+b.dy*y)/d:1,s=-(a.dx*b.dx+a.dy*b.dy),t=d<.4*q?.3:.62;if(u<t||v<t||s<.35||rvOdd(L[a.i],L[b.i],q)>.18)continue;const wd=Math.abs(L[a.i].wd-L[b.i].wd)/q;C.push([d*(3.2-u-v-s*.7)+wd*2*q,a,b])}}
     C.sort((a,b)=>a[0]-b[0]);const used=new Set(),own=L.map((r,i)=>i),find=i=>{while(own[i]!==i)i=own[i]=own[own[i]];return i},ends=new Map();for(const e of E)ends.set(e.i+'|'+e.e,e);
     const pt=new Map();for(const [,a,b] of C){const ka=a.i+'|'+a.e,kb=b.i+'|'+b.e;if(used.has(ka)||used.has(kb))continue;used.add(ka);used.add(kb);pt.set(ka,kb);pt.set(kb,ka)}
     const done=new Set();for(let i=0;i<L.length;i++){if(L[i].dead||L[i].z||done.has(i))continue;if(!pt.has(i+'|0')&&!pt.has(i+'|1'))continue;
       // to one end of the chain, then along it
       let k=i,e=0,ring=false;for(let g=0;g<1e5;g++){const m=pt.get(k+'|'+e);if(!m)break;const [a,b]=m.split('|').map(Number);k=a;e=1-b;if(k===i&&e===0){ring=true;break}}
-      let P=[],m0=[],l=0,wd=0,z=false;const s=k;let f=e;for(;;){done.add(k);const r=L[k],V=f?r.p.slice().reverse():r.p;P=P.concat(V);if(r.m)m0=m0.concat(r.m);l+=r.l;wd+=r.wd*r.l;const m=pt.get(k+'|'+(1-f));if(k!==s)r.dead=true;if(!m)break;const [a,b]=m.split('|').map(Number);if(a===s&&b===f){z=true;break}if(done.has(a))break;k=a;f=b}
-      L[s]={p:P,l:bgLen(P),wd:wd/l,z,m:m0}}
+      let P=[],m0=[],l=0,wd=0,th=0,z=false;const s=k;let f=e;for(;;){done.add(k);const r=L[k],V=f?r.p.slice().reverse():r.p;P=P.concat(V);if(r.m)m0=m0.concat(r.m);l+=r.l;wd+=r.wd*r.l;th+=(r.th||0)*r.l;const m=pt.get(k+'|'+(1-f));if(k!==s)r.dead=true;if(!m)break;const [a,b]=m.split('|').map(Number);if(a===s&&b===f){z=true;break}if(done.has(a))break;k=a;f=b}
+      L[s]={p:P,l:bgLen(P),wd:wd/l,th:th/l,z,m:m0}}
     for(let i=L.length-1;i>=0;i--)if(L[i].dead)L.splice(i,1)}
   return L}
+// how unlike two pieces are in thickness: a thick contour does not go on as a thin one. Short pieces cannot be measured well
+const rvOdd=(a,b,q)=>a.th&&b.th?Math.max(0,Math.abs(Math.log(a.th/b.th))-.18)*Math.min(1,Math.min(a.l,b.l)/(2*q)):0;
 // a sharp turn is often two lines that meet at the edge of something. The line is cut there; when it is one line after all, rvWhole puts it together again
 function rvKinks(P,look){const o=[];let s=0,w=null;const dir=(i,e)=>{let j=i;while(j+e>=0&&j+e<P.length&&Math.hypot(P[j][0]-P[i][0],P[j][1]-P[i][1])<look)j+=e;const x=P[j][0]-P[i][0],y=P[j][1]-P[i][1],l=Math.hypot(x,y);return l<.6*look?null:[x/l,y/l]};
   for(let i=1;i<P.length-1;i++){const a=dir(i,-1),b=dir(i,1),c=a&&b?a[0]*b[0]+a[1]*b[1]:-1;if(c>.1){if(!w||c>w.c)w={c,i}}else if(w){o.push(P.slice(s,w.i+1));s=w.i;w=null}}if(w){o.push(P.slice(s,w.i+1));s=w.i}o.push(P.slice(s));return o}
@@ -11365,10 +11415,10 @@ function rvWhole(Q,w,h,q,cost,o={}){
   const price=(P,a,b,lim)=>{const ra=root(a.r.id),rb=root(b.r.id),A=P[0],B=P[P.length-1],near=.7*q;let s=0;for(let i=1;i<P.length;i++){const x0=P[i-1][0],y0=P[i-1][1],X=P[i][0]-x0,Y=P[i][1]-y0,l=Math.hypot(X,Y),n=Math.max(1,Math.ceil(l*1.4));for(let k=1;k<=n;k++){const u=x0+X*k/n,v=y0+Y*k/n,x=Math.round(u),y=Math.round(v);if(x<0||y<0||x>=w||y>=h)return 1e9;const j=y*w+x;s+=cost(j)*l/n/q;if(s>lim)return 1e9;const t=O[j];if(t&&!o.cross){const r=root(t-1),da=Math.hypot(u-A[0],v-A[1]),db=Math.hypot(u-B[0],v-B[1]);if(r===ra&&da<near||r===rb&&db<near||Math.min(da,db)<.15*q)continue;return 1e9}}}return s};
   for(const lim of o.lim||[.5,.9,1.4,2,2.6]){const E=[],G=new Map();for(const r of L)if(!r.dead&&!r.z)for(const e of r.E){const n=r.p.length,p=r.p[e.e?n-1:0];if(p[0]<edge||p[1]<edge||p[0]>w-1-edge||p[1]>h-1-edge)continue;e.x=p[0];e.y=p[1];e.V=tip(r,e.e);e.k=E.length;E.push(e);const g=Math.floor(p[0]/far)+','+Math.floor(p[1]/far);(G.get(g)||G.set(g,[]).get(g)).push(e)}
     const C=[];for(const a of E){const X=Math.floor(a.x/far),Y=Math.floor(a.y/far);for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const b of G.get(X+i+','+(Y+j))||[]){if(b.k<=a.k||a.r===b.r&&a.r.l<3*q||Math.hypot(a.x-b.x,a.y-b.y)>far)continue;let m=null;
-        for(const u of a.V)for(const v of b.V){const x=v.x-u.x,y=v.y-u.y,d=Math.hypot(x,y),f=d>.25*q?(u.dx*x+u.dy*y)/d:1,g=d>.25*q?-(v.dx*x+v.dy*y)/d:1,s=-(u.dx*v.dx+u.dy*v.dy);const no=d>1.3*q?.35:d>.5*q?.05:-.15;if(f<no||g<no)continue;let c=(o.turn||.9)*(2-f-g)*Math.min(1,d/(.8*q))+(o.bend||.3)*(1-s)+(u.i?.12:0)+(v.i?.12:0);if(a.r.wd&&b.r.wd)c+=(o.wd||.6)*Math.abs(a.r.wd-b.r.wd)/q;if(c>=lim||m&&c>=m.c)continue;const P=d>.05*q?curve(u,v):[[u.x,u.y],[v.x,v.y]];c+=price(P,a,b,lim-c);if(c<lim&&(!m||c<m.c))m={c,P,a,b,i:u.i,j:v.i}}if(m)C.push(m)}}
+        for(const u of a.V)for(const v of b.V){const x=v.x-u.x,y=v.y-u.y,d=Math.hypot(x,y),f=d>.25*q?(u.dx*x+u.dy*y)/d:1,g=d>.25*q?-(v.dx*x+v.dy*y)/d:1,s=-(u.dx*v.dx+u.dy*v.dy);const no=d>1.3*q?.35:d>.5*q?.05:-.15;if(f<no||g<no)continue;let c=(o.turn||.9)*(2-f-g)*Math.min(1,d/(.8*q))+(o.bend||.3)*(1-s)+(u.i?.12:0)+(v.i?.12:0);if(a.r.wd&&b.r.wd)c+=(o.wd||.6)*Math.abs(a.r.wd-b.r.wd)/q;c+=1.7*rvOdd(a.r,b.r,q);if(c>=lim||m&&c>=m.c)continue;const P=d>.05*q?curve(u,v):[[u.x,u.y],[v.x,v.y]];c+=price(P,a,b,lim-c);if(c<lim&&(!m||c<m.c))m={c,P,a,b,i:u.i,j:v.i}}if(m)C.push(m)}}
     C.sort((a,b)=>a.c-b.c);const used=new Set();for(const m of C){const {a,b}=m;if(used.has(a)||used.has(b)||price(m.P,a,b,1e8)>1e8)continue;used.add(a);used.add(b);const A=a.r,B=b.r,cut=(p,e,i)=>i?e?p.slice(0,p.length-i):p.slice(i):p,mid=m.P.slice(1,-1);if(A===B&&A.p.length<m.i+m.j+3)continue;mark(m.P,A.id+1);
       if(A===B){let p=cut(cut(A.p,a.e,m.i),b.e,m.j);A.p=a.e?p.concat(mid):p.concat(mid.reverse());A.z=true;A.l=bgLen(A.p);continue}
-      let p=cut(A.p,a.e,m.i),s=cut(B.p,b.e,m.j);if(!a.e)p=p.slice().reverse();if(b.e)s=s.slice().reverse();const x=A.E[1-a.e],y=B.E[1-b.e];A.wd=(A.wd*A.l+B.wd*B.l)/(A.l+B.l);A.p=p.concat(mid,s);A.l=bgLen(A.p);if(A.m||B.m)A.m=(A.m||[]).concat(B.m||[]);B.dead=true;own[root(B.id)]=root(A.id);x.r=y.r=A;x.e=0;y.e=1;A.E=[x,y]}}
+      let p=cut(A.p,a.e,m.i),s=cut(B.p,b.e,m.j);if(!a.e)p=p.slice().reverse();if(b.e)s=s.slice().reverse();const x=A.E[1-a.e],y=B.E[1-b.e];A.wd=(A.wd*A.l+B.wd*B.l)/(A.l+B.l);if(A.th)A.th=(A.th*A.l+(B.th||A.th)*B.l)/(A.l+B.l);A.p=p.concat(mid,s);A.l=bgLen(A.p);if(A.m||B.m)A.m=(A.m||[]).concat(B.m||[]);B.dead=true;own[root(B.id)]=root(A.id);x.r=y.r=A;x.e=0;y.e=1;A.E=[x,y]}}
   return L.filter(r=>!r.dead).map(({E,id,dead,...r})=>r)}
 // how often a line has a gap, or nearly one, per mm: form lines are dashed
 function rvDips(r,I,F,w,h,q){const V=[];for(const [x,y] of rvDense(r.p,1)){const X=Math.min(w-2,Math.max(1,Math.round(x))),Y=Math.min(h-2,Math.max(1,Math.round(y))),i=Y*w+X;let f=0,o=0;for(const j of [i,i-1,i+1,i-w,i+w])if(I[j]===2)f=Math.max(f,F[j]);else if(I[j]||F[j])o=1;if(f||!o)V.push(f)}
@@ -11434,6 +11484,36 @@ function rvOrder(P,M,w,h,q,r0){
   // the finish last
   const fi=out.seq.findIndex(k=>P[k].t===4);if(fi>=0&&fi<out.seq.length-1){const k=out.seq[fi];out.seq=out.seq.filter((v,i)=>i!==fi);out.seq.push(k);out.guess.push(fi,out.seq.length-1)}
   out.guess=[...new Set(out.guess)].filter(i=>i>0&&i<out.seq.length);return out}
+// ---- the numbers beside the circles: digits drawn in a few usual fonts are looked for in the purple ink. -> texts as from a PDF, {tx,x,y,h}: h size of the letters, x,y where they start
+function rvNumbers(K,C,w,h,q,f){
+  const n=w*h,I=K.I,F=K.F,A=new Float32Array(n),no=new Uint8Array(n);for(let i=0;i<n;i++){if(I[i]===4)A[i]=Math.min(1,F[i]/170);no[i]=I[i]===1||I[i]===9?1:0}
+  const ring=C.P.filter(p=>p.t===0);if(!ring.length)return [];
+  // circles and legs are no digits, and hide what lies under them
+  const off=(x,y,e)=>{for(let j=Math.max(0,Math.round(y-e));j<=Math.min(h-1,y+e);j++)for(let i=Math.max(0,Math.round(x-e));i<=Math.min(w-1,x+e);i++){A[j*w+i]=0;no[j*w+i]=1}},wd=.24*q*f;
+  for(const p of C.P)if(p.t!==1)for(let k=0,m=Math.ceil(p.r*8/wd);k<m;k++)off(p.x+Math.cos(k*6.2832/m)*p.r,p.y+Math.sin(k*6.2832/m)*p.r,wd);
+  C.seq.forEach((k,i)=>{if(!i||C.guess.includes(i))return;const a=C.P[C.seq[i-1]],b=C.P[k],l=Math.hypot(b.x-a.x,b.y-a.y);for(let s=a.r;s<=l-b.r;s+=wd)off(a.x+(b.x-a.x)*s/l,a.y+(b.y-a.y)*s/l,wd)});
+  // how high the digits are: most pieces of purple that have the shape of one
+  const S=[];bgPieces(A.map(v=>v>.45?1:0),w,h,1,true,(P,c,b,e)=>{const x=b[2]-b[0]+1,y=b[3]-b[1]+1;if(!e&&y>1.5*q*f&&y<6*q*f&&x>.2*y&&x<.9*y&&c>.12*x*y&&c<.75*x*y)S.push(y)});let H=0,m=0;for(const a of S){const G=S.filter(b=>Math.abs(b-a)<=1+.03*a);if(G.length>m){m=G.length;H=G.reduce((x,y)=>x+y,0)/m}}if(m<2)H=2.87*q*f;
+  const near=new Float32Array(n);for(const p of ring)for(let y=Math.max(0,Math.round(p.y-p.r-1.7*H));y<Math.min(h,p.y+p.r+1.7*H);y++)for(let x=Math.max(0,Math.round(p.x-p.r-5.2*H));x<Math.min(w,p.x+p.r+5.2*H);x++)near[y*w+x]=1;
+  const c=document.createElement('canvas'),g=c.getContext('2d',{willReadFrequently:true}),stamp=(ch,font)=>{g.font=font.replace('#','100px');const z=100*H/g.measureText('0').actualBoundingBoxAscent,W=Math.ceil(.62*H),N=Math.ceil(.62*H);c.width=2*W+1;c.height=2*N+1;g.font=font.replace('#',z+'px');g.textAlign='center';g.fillText(ch,W+.5,N+.5+H/2);const D=g.getImageData(0,0,c.width,c.height).data,Q=[],bx=.4*H,by=.58*H;let on=0;for(let y=-N;y<=N;y++)for(let x=-W;x<=W;x++){if(Math.abs(x)>bx||Math.abs(y)>by)continue;const v=D[4*((y+N)*c.width+x+W)+3]/255;Q.push([x,y,v]);if(v>.5)on++}return {Q,on,R:.42*H,X:Math.round(.25*H),W:1,H:1,mx:0,my:0,z,few:180}},ink=(x,y)=>{let s=0,p=0,m=0;for(let j=Math.round(y-.5*H);j<=y+.5*H;j+=2)for(let i=Math.round(x-.24*H);i<=x+.24*H;i+=2)if(i>=0&&j>=0&&i<w&&j<h){m++;if(no[j*w+i])s++;else if(A[j*w+i]>.45)p++}return m?Math.max(p/m,s>.6*m?1:.05*s/m):0};
+  const B=A.map((v,i)=>near[i]&&v>.4?1:0);const B0=B.slice();rvBox(B,w,h,2);rvBox(B0,w,h,Math.ceil(.3*H)); // the middle of a 0 is empty
+ let best=null;
+  for(const font of ['# Arial, Helvetica, "Liberation Sans", sans-serif','bold # Arial, Helvetica, "Liberation Sans", sans-serif','# Verdana, "DejaVu Sans", sans-serif']){const O=[];let z=0;for(const ch of '0123456789'){const T=stamp(ch,font);z=T.z;for(const o of rvSeek(A,no,ch==='1'?B:B0,w,h,T))if(o.s>.62)O.push({...o,ch})}
+    O.sort((a,b)=>b.s-a.s);const U=[];for(const o of O)if(U.every(u=>Math.abs(u.x-o.x)>.42*H||Math.abs(u.y-o.y)>.5*H)){
+      // half hidden digits can fit two shapes almost as well: then it is not said which
+      if(O.some(u=>u.ch!==o.ch&&o.s-u.s<.05+.2*(1-o.s)&&Math.abs(u.x-o.x)<.3*H&&Math.abs(u.y-o.y)<.3*H))o.ch='?';U.push(o)}const s=U.reduce((s,o)=>s+(o.s-.6)**2,0);if(!best||s>best.s*1.03)best={s,U,z}}
+  // digits beside each other are one number, and with a short stroke between them two
+  const L=best.U.sort((a,b)=>a.x-b.x),out=[],used=new Set();for(const a of L){if(used.has(a))continue;let k=a,tx=a.ch;used.add(a);for(;;){const b=L.find(b=>!used.has(b)&&Math.abs(b.y-k.y)<.12*H&&b.x-k.x>.4*H&&b.x-k.x<1.75*H);if(!b)break;const d=(b.x-k.x)/H;if(d>.95){let s=0,m=0;for(let y=Math.round(k.y-.04*H);y<=k.y+.3*H;y++){let t=0,u=0;for(let x=Math.round((k.x+b.x)/2-.1*H);x<=(k.x+b.x)/2+.1*H;x++){u++;t+=no[y*w+x]?.6:A[y*w+x]}s=Math.max(s,t/u)}if(s<.5)break;tx+='-'}tx+=b.ch;used.add(b);k=b}
+    // what stands close before or after and was not read makes the first or the last number doubtful
+    if(ink(k.x+.76*H,k.y)>.1||k.x+.9*H>w)tx=tx.includes('-')?tx.replace(/-.*/,''):'';if(ink(a.x-.76*H,a.y)>.1||a.x<.9*H)tx=tx.includes('-')?tx.replace(/.*-/,''):'';tx=tx.split('-').map(v=>v.includes('?')?'':v).filter(Boolean).join('-');if(tx.length>1||tx&&a.s>.74)out.push({tx,x:a.x-.35*H,y:a.y+H/2,h:best.z,H})}
+  return out}
+// the order and the codes from those numbers. When too few are seen for the order, those that are seen still give the codes
+function rvNumbered(C,tx){
+  const R=riNumbers({...C,P:C.P.map(p=>({...p}))},tx,1);if(R.seq!==C.seq&&R.P.some(p=>p.code))return R;const P=(R.seq!==C.seq?R:C).P.map(p=>({...p})),L=[];
+  for(const t of tx){const c=/^(?:(\d{1,2})-)?(\d{2,3})$/.exec(t.tx),X=t.x+t.h*.28*t.tx.length,Y=t.y-t.h*.36;if(!c||+c[2]<31)continue;const D=P.map((p,i)=>({i,t,c:c[2],d:p.t?1e9:(Math.hypot(Math.max(0,Math.abs(X-p.x)-t.h*.28*t.tx.length),Y-p.y)-p.r)/p.r})).sort((a,b)=>a.d-b.d);
+    // a number belongs to the circle beside it. Further away it must be alone, or the place in the course must be the one printed
+    D.forEach((o,k)=>{const at=c[1]&&P[C.seq[0]]&&P[C.seq[0]].t===1&&C.seq[+c[1]]===o.i;if(at&&o.d<2.2||o.d<.6||!k&&o.d<1.3&&(!D[1]||D[1].d>o.d+1))L.push({...o,d:o.d-(at?3:0)})})}
+  L.sort((a,b)=>a.d-b.d);const at=new Set(),us=new Set();for(const q of L)if(!at.has(q.i)&&!us.has(q.t)){at.add(q.i);us.add(q.t);P[q.i].code=q.c}const cs=P.filter(p=>p.code).map(p=>p.code);for(const p of P)if(p.code&&cs.filter(c=>c===p.code).length>1)delete p.code;return {...(R.seq!==C.seq?R:C),P}}
 // ---- the black symbols: boulders, paths and roads, cliffs, walls and fences ----
 // Sizes are as in the specification for 1:15 000; f says how much larger this map draws its symbols.
 // Gives {P points, L lines}: each with the symbol number n and ok, which is false for a find that a person has to approve
@@ -11496,14 +11576,25 @@ function rvStyle(r,sp){
   const run=()=>{const R=[];lab.forEach((v,i)=>{const q=R[R.length-1];if(q&&q.v===v)q.j=i;else R.push({v,i,j:i})});for(const q of R)q.l=D[q.j].b-D[q.i].a;return R};for(let g=0;g<200;g++){const R=run();if(R.length<2)break;let q=null;R.forEach((z,i)=>{if(z.l<(z.v[0]==='S'?5:6)&&(!q||z.l<R[q.at].l))q={at:i}});if(!q)break;const a=R[q.at-1],b=R[q.at+1],to=!a?b:!b?a:a.v==='?'?b:b.v==='?'?a:a.l>b.l?a:b;for(let i=R[q.at].i;i<=R[q.at].j;i++)lab[i]=to.v}
   const out=[],R=run();R.forEach((z,i)=>{const G=D.slice(z.i,z.j+1),a=i?(D[z.i].a+D[z.i-1].b)/2:0,b=i<R.length-1?(D[z.j].b+D[z.j+1].a)/2:r.len,o={p:R.length>1?rvCut(r.p,a*k,b*k):r.p,z:r.z&&R.length===1,len:b-a,w:G.slice().sort((a,b)=>a.w-b.w).reduce((s,d)=>s.w!==null||(s.l+=d.s)<G.reduce((s,d)=>s+d.s,0)/2?s:{...s,w:d.w},{l:0,w:null}).w||G[0].w,nd:G.length};if(o.p.length<2)return;
     const tg=r.tag.filter(t=>t[0]>=a&&t[0]<=b),gs=tg.slice(1).map((t,j)=>t[0]-tg[j][0]).filter(g=>g>.15),reg=S=>gs.length?gs.filter(g=>Math.abs(g-S)<.17*S||Math.abs(g-2*S)<.12*S).length/gs.length:0;o.t=tg.length/o.len;o.rg=[reg(.5),reg(2),reg(2.5)];o.v=z.v;
-    o.sg=tg.reduce((s,t)=>s+t[1],0);if(z.v[0]==='S'||z.v==='?'){const w=o.w,l=o.len;if(z.v==='?'&&G.length>2&&o.t<.5){o.n=T.slice().sort((a,b)=>Math.abs(a[1]-w)-Math.abs(b[1]-w))[0][0];o.ok=false}
+    o.sg=tg.reduce((s,t)=>s+t[1],0);o.tg=tg.map(t=>[t[0]-a,t[1]]);o.dot=r.dot.filter(t=>t>=a&&t<=b).map(t=>t-a);if(z.v[0]==='S'||z.v==='?'){const w=o.w,l=o.len;if(z.v==='?'&&G.length>2&&o.t<.5){o.n=T.slice().sort((a,b)=>Math.abs(a[1]-w)-Math.abs(b[1]-w))[0][0];o.ok=false}
         else if(o.t>1.1&&o.rg[0]>.5&&w>.17){o.n=w>.29*big?'201':sp==='issprom'?'202.1':'202.2';o.ok=l>2&&o.t>1.4}
         else if(sp==='ismtbom'&&w>.32){o.n=w>.5?'815':'816';o.ok=l>6}
         else if(w>.3*big){o.n=sp==='issprom'?l>5?'515':'202':l>5?'503':'201.3';o.ok=sp!=='issprom'&&l>9}
         else if(w>.205*big){const f=tg.length>2&&o.rg[2]>.4&&o.t>.25;o.n=f||l>7?'518':'202';o.ok=f&&l>7}
         else if(w>.105*big){const f=tg.length>2&&o.rg[1]>.4&&o.t>.3;o.n='516';o.ok=f&&l>6;if(!f&&l<5)o.n=''}else o.n=''}
     else{o.n=z.v;o.ok=G.length>2}
+    if(sp==='isom'&&(z.v[0]==='S'||z.v==='?'))rvFence(o);
     if(o.sg<0&&!o.z&&/^(20|51)/.test(o.n))o.p=o.p.slice().reverse();out.push(o)});return out}
+// fences, walls and cliffs by what sits on them: marks on one side (a: per mm on the side with most, b: on the other), marks two and two, and round dots
+function rvFence(o){
+  const l=o.len,w=o.w,A=[1,-1].map(s=>o.tg.filter(t=>t[1]===s).map(t=>t[0])).sort((p,q)=>q.length-p.length),a=A[0].length/l,b=A[1].length/l,d=o.dot.length;let two=0;for(let i=1;i<A[0].length;i++){const g=A[0][i]-A[0][i-1];if(g>.45&&g<.8)two+=2}two/=A[0].length||1;
+  const set=(n,ok)=>{o.n=n;o.ok=ok;return true};
+  if(w>.29&&w<.42)return a>=1.2&&b<.4&&l>3&&set('201',true);
+  if(w>.205&&w<=.29){if(a>=.3&&a>=1.4*b&&l>7||a>=.7&&two>=.4&&l>4.5&&a>1.5*b)set('518',true);return}
+  if(w<=.1||w>.205||o.nd>3)return;
+  if(d>1&&d/l>=.15&&d/l<.8&&(a<=.25||d/l>=a))return set('513.1',d>3&&l>8&&a+b<.35);
+  if(a>=.5&&two>=.4&&l>12&&w>.135)return set('518',w>.16||a>3*b);
+  if(a>=.3&&l>6&&a>2*b)set('516',a>=.35||l>12)}
 // what is left between pieces of one path belongs to it, and paths end on the line they run into
 const RV_PATH=/^(50[2-8]|81|82)/;
 function rvMend(L,u,sp,w,h,cost){
@@ -11547,16 +11638,18 @@ function rvDense(P,st){const o=[P[0]];for(let i=1;i<P.length;i++){const a=P[i-1]
 function rvMeasure(P,val,u){
   const l=bgLen(P),st=Math.min(.5,l/8),A=[];let at=0,i=1,d=0;const N=Math.max(4,Math.round(l/st)),pt=t=>{while(i<P.length-1&&d+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1])<t){d+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);i++}const g=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1])||1,v=Math.max(0,Math.min(1,(t-d)/g));return [P[i-1][0]+(P[i][0]-P[i-1][0])*v,P[i-1][1]+(P[i][1]-P[i-1][1])*v]};
   const X=[];for(let k=0;k<=N;k++)X.push(pt(l*k/N));const e=Math.max(2,Math.round(.2*u/st));
-  const s=[],a=[],b=[],hw=.34*u;for(let k=0;k<=N;k++){const p=X[Math.max(0,k-e)],z=X[Math.min(N,k+e)],g=Math.hypot(z[0]-p[0],z[1]-p[1])||1,nx=-(z[1]-p[1])/g,ny=(z[0]-p[0])/g,[x,y]=X[k];let c=0,no=0;
+  const s=[],a=[],b=[],near=[[],[]],hw=.34*u;for(let k=0;k<=N;k++){const p=X[Math.max(0,k-e)],z=X[Math.min(N,k+e)],g=Math.hypot(z[0]-p[0],z[1]-p[1])||1,nx=-(z[1]-p[1])/g,ny=(z[0]-p[0])/g,[x,y]=X[k];let c=0,no=0;
     for(const sg of [1,-1])for(let o=sg>0?0:-.5;Math.abs(o)<=hw;o+=sg*.5){const v=val(x+nx*o,y+ny*o);if(v<0){no++;if(Math.abs(o)<1)no+=9;break}if(v<.2&&Math.abs(o)>1)break;c+=v*.5}
-    s.push(no>8?-1:c/u);const sd=g=>{let m=0;for(const o of [.36,.42,.48])m+=Math.max(0,val(x+nx*o*u*g,y+ny*o*u*g));return m/3};a.push(sd(1));b.push(sd(-1))}
+    s.push(no>8?-1:c/u);const sd=g=>{let m=0;for(const o of [.36,.42,.48])m+=Math.max(0,val(x+nx*o*u*g,y+ny*o*u*g));return m/3};a.push(sd(1));b.push(sd(-1));for(const g of [0,1]){const o=(g?-.15:.15)*u;near[g].push(val(x+nx*o,y+ny*o)>.35?val(x+nx*o*1.93,y+ny*o*1.93)<.45?2:1:0)}}
   const V=s.filter(v=>v>.03).sort((p,q)=>p-q),wd=V.length?V[V.length>>1]:0,d1=[],mm=l/N/u;
   // each stretch of ink, with its own thickness; a gap must be a real one, and what lies under the course counts as ink that is cut
   const mid=(a,b)=>{const W=s.slice(Math.max(0,a),Math.max(0,b)).filter(v=>v>.03).sort((p,q)=>p-q);return W.length?W[W.length>>1]:0},brk=new Uint8Array(N+2),e2=Math.round(1.6/mm),cutAt=(a,b)=>d1.push({a:a*mm,b:b*mm,w:mid(a,b)||wd,cut:false,j:1});{let m=0,at=-1;for(let k=e2;k<N-e2;k++){const p=mid(k-e2,k),q=mid(k,k+e2),g=p&&q?Math.abs(Math.log(p/q)):0;if(g>.38){if(g>m){m=g;at=k}}else if(at>=0&&k-at>e2/2){brk[at]=1;m=0;at=-1}}if(at>=0)brk[at]=1}
   let c=-1,cut=false,was=0;for(let k=0;k<=N+1;k++){const v=k<=N&&(s[k]<0?was||c>=0:s[k]>.45*wd);if(k<=N&&s[k]<0)cut=true;if(v&&c<0)c=k;if(v&&c>=0&&k-c>2/mm&&k<N-2/mm&&brk[k]){cutAt(c,k);c=k}if(!v&&c>=0){const W=s.slice(c,k).filter(v=>v>.03).sort((a,b)=>a-b);d1.push({a:c*mm,b:k*mm,w:W[W.length>>1]||wd,cut});c=-1;cut=false}was=v}
   const j1=[];for(const d of d1){const p=j1[j1.length-1];if(p&&d.a-p.b<.09&&!p.j){p.b=d.b;p.cut=p.cut||d.cut}else if(d.b-d.a>.12)j1.push(d)}if(!j1.length)j1.push({a:0,b:l/u,w:wd,cut:true});
   const tag=[];for(const [T,sg] of [[a,1],[b,-1]]){let up=-1;T.push(0);T.forEach((v,k)=>{if(up<0&&v>.45)up=k;else if(up>=0&&v<.25){if((k-up)*mm<.45)tag.push([(k+up)/2*mm,sg]);up=-1}})}tag.sort((p,q)=>p[0]-q[0]);
-  return {len:l/u,k:u,d:j1,tag}}
+  // round spots on the line, as on a wall: for a short way it is wide, on both sides (dot) or on one (half), but not as wide as a mark across it
+  const dot=[],half=[];if(wd<.3){const scan=(f,O)=>{let up=-1;for(let k=0;k<=N+1;k++){const v=k<=N&&f(k);if(v&&up<0)up=k;else if(!v&&up>=0){const g=(k-up)*mm;if(g>.12&&g<.6)O.push((k+up)/2*mm);up=-1}}};scan(k=>near[0][k]&&near[1][k]&&near[0][k]+near[1][k]>2,dot);scan(k=>!near[0][k]!==!near[1][k]&&near[0][k]+near[1][k]===2,half)}
+  return {len:l/u,k:u,d:j1,tag,dot,half}}
 // ---- a PDF drawn with lines and areas: they are used as they are, sorted by colour, instead of the dots of the picture ----
 // what a colour means: i ink (1 black, 2 brown, 3 blue, 4 purple, 5 green), c colour of an area (see above)
 const rvTones={};
@@ -11584,7 +11677,7 @@ function rvVec(V,s,mm,L,K,marsh,w,h,q,f,sp){
   let seen=0;for(let i=0;i<L.length;i++)if(L[i]>1&&L[i]<11)seen++;seen*=(s.w/w)*(s.h/h);if(R.length&&got>.55*seen)out.A={L:R};
   // ---- contours and water: the pieces are chained, then joined over small gaps ----
   const chain=(use,gap)=>{const by=new Map();for(const o of Z)if(o.S&&!o.F&&use(o)){const k=Math.round(o.w*100)+'|'+(o.d?1:0);(by.get(k)||by.set(k,{w:o.w,d:!!o.d,r:[]}).get(k)).r.push(...o.p)}const Q=[];for(const {w,d,r} of by.values()){const J=bgChain(r,.02*u).map(r=>{const p=pts(r),z=p.length>3&&Math.hypot(p[0][0]-p[p.length-1][0],p[0][1]-p[p.length-1][1])<.03*u;if(z)p.pop();return {p,z,l:bgLen(p),wd:w*u,m:[1]}}).filter(r=>r.p.length>1&&r.l>.05*u);for(const j of rvJoin(J,u,{gap}))Q.push({p:j.p,z:j.z,l:j.l/u,w,d,n:j.m.length})}return Q};
-  const con=chain(o=>o.S.i===2&&o.w>.05&&o.w<.6,.55*f).filter(r=>r.l>(r.z?1.2:2.2)*Math.min(f,1.3)),len=L=>L.reduce((s,r)=>s+r.l,0),cr=rvTrace(K.I,K.F,2,w,h,q,{under:true,len:2.2,also:K.U});out.cr=cr;
+  const con=chain(o=>o.S.i===2&&o.w>.05&&o.w<.6,.55*f).filter(r=>r.l>(r.z?1.2:2.2)*Math.min(f,1.3)),len=L=>L.reduce((s,r)=>s+r.l,0),cr=rvTrace(K.I,K.F,2,w,h,q,{under:true,len:2.2,also:K.U,soft:K.soft});out.cr=cr;
   if(len(con)>.6*cr.reduce((s,r)=>s+r.l,0)/q){const W=con.slice().sort((a,b)=>a.w-b.w),all=len(W);let t=0,m=.14*f;for(const r of W){t+=r.l;if(t>all*.4){m=r.w;break}}out.C=con.map(r=>{const k=r.w/m,broken=r.d||r.n>2&&r.l/r.n<3*f;return {...r,n:broken&&k<1.1?'103':k>1.45?'102':k>1.15?'104':'101',ok:!(k>1.15&&k<=1.45)}})}
   const wet=chain(o=>o.S.i===3&&o.w>.07&&!(o.p.length===1&&o.p[0].length===4&&Math.abs(o.p[0][1]-o.p[0][3])<.02*Math.abs(o.p[0][0]-o.p[0][2])),.45*f).filter(r=>{if(r.l<3*f)return false;if(!marsh)return true;let c=0;for(const p of r.p)c+=marsh[Math.min(h-1,Math.max(0,Math.round(p[1]*h/s.h)))*w+Math.min(w-1,Math.max(0,Math.round(p[0]*w/s.w)))];return c<.6*r.p.length}),wr=rvTrace(K.I,K.F,3,w,h,q,{gap:1.6,len:4,no:marsh});
   if(wet.length&&len(wet)>.5*wr.reduce((s,r)=>s+r.l,0)/q)out.W=wet.map(r=>({...r,n:r.w>.24*f&&!r.d?'304':r.d||r.n>2&&r.l/r.n<2.5*f?'306':'305'}));
@@ -11611,29 +11704,33 @@ async function rvRun(s,o,sc){
   if(bgIndoor())return riRun(s,o,sc);
   const md=MD,T=bgXY(s),mm=s.mm||T.k*AN_k()/(sc||mapScale)*1000,ms=$('msg'),say=async t=>{ms.textContent=t;ms.classList.add('on');await new Promise(r=>setTimeout(r,40));if(MD!==md)throw new Error('another map was opened')}; // mm: one unit of the picture on paper
   bgP=null;mtDraft=null;mtPend='';mtSetTool('sel',true);mtSel=[];if(!s.on){s.on=true;mtDrawScans()}
-  try{await say('Reading the picture…');const vec=!!(s.v&&s.v.R);let I,q,w,h,mu,L,K,marsh,V=null;const to=p=>T.to(p[0]/I.k,p[1]/I.k),R={o:{...o,s:o.b||o.l},A:[],L:[],B:[],S:[],C:null};
+  try{await say('Reading the picture…');const vec=!!(s.v&&s.v.R);let I,q,w,h,mu,L,K,G,marsh,V=null;const to=p=>T.to(p[0]/I.k,p[1]/I.k),R={o:{...o,s:o.b||o.l},A:[],L:[],B:[],S:[],C:null};
     // the symbols are drawn larger on a map in a larger scale
     const sp=MD.iof&&MD.iof.spec||'isom',f=Math.max(sp==='issprom'?.8:1,Math.min(3,(sp==='issprom'?4000:15000)/(T.k*AN_k()/mm*1000)));
     // a PDF with lines and areas: a coarser picture is enough to check them against. When they are not the whole map, the picture is read again with all its dots
     for(const fine of vec?[6.5,10]:[14,12]){I=await rvPix(s,fine*mm,10*mm);q=I.k/mm;({w,h}=I);mu=T.k/I.k;const D=I.D;if(q<2.5||Math.min(w,h)<100)throw new Error('the picture is too coarse, or its size is wrong. A scan needs about 200 dots per inch');
       rvBars(D,w,h);rvWhite(D,w*h);if(fine>12&&q>12.2&&(w*h>5e6||rvEdges(D,w,h)<.5))continue; // so many dots only help a small and sharp picture
-      await say('Finding the colours…');L=rvAreas(q>6?rvSoft(D,w,h):D,w,h,q,sp==='ismtbom'?f*1.4:f);await say('Telling the lines apart…');const red=rvRed(D,w*h),soft=o.l||o.c?rvInk(D,L,w,h,red):null;rvSharp(D,w,h);K=rvInk(D,L,w,h,red);K.soft=soft||K; // how thick a line is, and its gaps, are read from the picture as it was
+      await say('Finding the colours…');L=rvAreas(q>6?rvSoft(D,w,h):D,w,h,q,sp==='ismtbom'?f*1.4:f);await say('Telling the lines apart…');const red=rvRed(D,w*h),soft=o.l||o.c||o.b?rvInk(D,L,w,h,red):null;G=soft&&rvGreen(D,L,soft);rvSharp(D,w,h);K=rvInk(D,L,w,h,red);K.soft=soft||K; // how thick a line is, and its gaps, are read from the picture as it was
       marsh=rvMarsh(K.I,w,h,q);
       if(!vec)break;await say('Reading the lines in the PDF…');V=rvVec(s.v.R,s,mm,L,K,marsh,w,h,q,f,sp);if(V.A&&V.C&&V.B)break}R.coarse=q<5.5&&!(V&&V.A&&V.C&&V.B);R.vec=!!V&&!!(V.A||V.C||V.B);
     const at=p=>T.to(p[0],p[1]),line=(p,z,k,tol)=>{if(!k)return null;const P=p.slice();if(z)P.push(P[0].slice());const n=smooth(P,tol,z);return n.length>(z?2:1)?mtRound({s:k,t:2,p:[{z:!!z,n}]}):null},soft=r=>r.p.map((p,i)=>{const n=r.p.length-1,a=r.p[r.z?(i+n)%(n+1):Math.max(0,i-1)],b=r.p[r.z?(i+1)%(n+1):Math.min(n,i+1)],e=!r.z&&(i===0||i===n);return e?[p[0]+.5,p[1]+.5]:[(a[0]+2*p[0]+b[0])/4+.5,(a[1]+2*p[1]+b[1])/4+.5]});
-    if(o.a){await say('Drawing the areas…');R.A=rvShapes(L,marsh,w,h,q,to,mu,V&&V.A&&{L:V.A.L,at,mu:T.k*.03/mm,z:w/s.w})}
+    // the small symbols first: what they are drawn with is then no line or area
+    if(!(V&&V.B)&&(o.b||o.a)){await say('Looking for small symbols…');R.mk=rvMarks(K.soft,G,w,h,q,f);for(const m of R.mk)if(m.ok){const r=Math.ceil(m.r+.1*q),x0=Math.round(m.x),y0=Math.round(m.y);for(let y=Math.max(0,y0-r);y<=Math.min(h-1,y0+r);y++)for(let x=Math.max(0,x0-r);x<=Math.min(w-1,x0+r);x++)if(Math.hypot(x-x0,y-y0)<=r){const i=y*w+x;if(m.ink===5)G[i]=0;else if(m.ink===1&&K.I[i]===1){K.I[i]=0;K.F[i]=0}}}}
+    const strip=o.a&&!(V&&V.A)&&G?(R.st=rvStripes(G,K.soft.I,L,w,h,q*f)):null;
+    if(o.a){await say('Drawing the areas…');R.A=rvShapes(L,marsh,strip,w,h,q,to,mu,V&&V.A&&{L:V.A.L,at,mu:T.k*.03/mm,z:w/s.w})}
     if(o.l){await say('Following the lines…');const add=(r,k)=>{const x=line(soft(r).map(to),r.z,k,.8*mu);if(x)R.L.push(x)},fine=T.k*.02/mm,ex=(r,...no)=>{const x=line(r.p.map(at),r.z,rvSym(2,...no),fine);if(x)(r.ok===false?R.S:R.L).push(r.ok===false?{o:x}:x)};
-      if(V&&V.C){for(const r of V.C)ex(r,r.n,'101');R.nc=R.L.length}else{const C=V&&V.cr||rvTrace(K.I,K.F,2,w,h,q,{under:true,len:2.2,also:K.U}),H=C.map(r=>rvThick(r,K.soft.I,K.soft.F,2,w,h,q)),W=C.map((r,i)=>[H[i],r.l]).sort((a,b)=>a[0]-b[0]),all=W.reduce((s,a)=>s+a[1],0);let mid=1,on=0;for(const [a,l] of W){on+=l;mid=a;if(on>all/2)break}const c1=rvSym(2,'101'),c3=rvSym(2,'103')||c1,c2=rvSym(2,'102')||c1;C.forEach((r,i)=>add(r,H[i]>mid*1.35?c2:H[i]<mid*.87&&rvDips(r,K.soft.I,K.soft.F,w,h,q)*f>.1?c3:c1));R.nc=R.L.length}
+      if(V&&V.C){for(const r of V.C)ex(r,r.n,'101');R.nc=R.L.length}else{const C=V&&V.cr||rvTrace(K.I,K.F,2,w,h,q,{under:true,len:2.2,also:K.U,soft:K.soft}),H=C.map(r=>rvThick(r,K.soft.I,K.soft.F,2,w,h,q)),W=C.map((r,i)=>[H[i],r.l]).sort((a,b)=>a[0]-b[0]),all=W.reduce((s,a)=>s+a[1],0);let mid=1,on=0;for(const [a,l] of W){on+=l;mid=a;if(on>all/2)break}const c1=rvSym(2,'101'),c3=rvSym(2,'103')||c1,c2=rvSym(2,'102')||c1;C.forEach((r,i)=>add(r,H[i]>mid*1.35?c2:H[i]<mid*.87&&rvDips(r,K.soft.I,K.soft.F,w,h,q)*f>.1?c3:c1));R.nc=R.L.length}
       if(V&&V.W)for(const r of V.W)ex(r,r.n,'305','304');else{const b=rvSym(2,'305','304');for(const r of rvTrace(K.I,K.F,3,w,h,q,{gap:1.6,len:4,no:marsh}))add(r,b)}}
     if(o.b){await say('Looking for paths, boulders and cliffs…');const X=V&&V.B||{...rvBlack(K.I,K.F,L,w,h,q,f,sp),k:I.k},go=p=>T.to(p[0]/X.k,p[1]/X.k),m2=T.k/X.k,put=(x,ok)=>{if(x)(ok?R.B:R.S).push(ok?x:{o:x})};
       for(const p of X.P){if(p.n==='521'){const k=rvSym(3,'521');if(k)put(mtRound({s:k,t:3,p:[{z:true,n:bgNodes(p.p.map(p=>go([p[0]+.5,p[1]+.5])),true)}]}),p.ok);continue}const k=rvSym(1,p.n,'204'),a=go([p.x+.5,p.y+.5]);if(k)put(mtRound({s:k,t:1,x:a[0],y:a[1],a:0}),p.ok)}
+      for(const m of R.mk||[]){const a=to([m.x+.5,m.y+.5]);put(mtRound({s:m.k,t:1,x:a[0],y:a[1],a:Math.round(m.a*1e4)/1e4}),m.ok)}
       for(const r of X.L)if(r.n)put(line(soft(r).map(go),r.z,rvSym(2,r.n,...(RV_ALT[r.n]||[])),.7*m2),r.ok)}
-    if(o.c){await say('Looking for the course…');const C=rvCourse(V&&V.I||K.soft.I,w,h,q);if(C&&!C.why&&C.P.length){R.C={...C,P:C.P.map(p=>{const a=to([p.x+.5,p.y+.5]);return {t:p.t,x:a[0],y:a[1],r:p.r*mu}})}}}
+    if(o.c){await say('Looking for the course…');let C=rvCourse(V&&V.I||K.soft.I,w,h,q);if(C&&!C.why&&C.P.length){R.tx=rvNumbers(K.soft,C,w,h,q,f);if(R.tx.length)C=rvNumbered(C,R.tx);R.C={...C,P:C.P.map(p=>{const a=to([p.x+.5,p.y+.5]);return {t:p.t,...(p.code?{code:p.code}:{}),x:a[0],y:a[1],r:p.r*mu}})}}}
     bgW={s,rv:R,o:{}};bgZoom(s)}
   catch(e){console.error(e);bgW=null;toast('It did not work: '+e.message+'.',7000)}
   ms.classList.remove('on');ms.textContent='Reading map…';mtRefresh()}
 // what another symbol set, or an older map, calls the same thing
-const RV_ALT={'502':['501.2','503'],'503':['502','805'],'504':['505','503'],'505':['506','505.1','504'],'506':['505'],'507':['506'],'508':['507','828'],'201.3':['201'],'202.2':['202.1','202','201'],'202.1':['202','201'],'202':['201'],'515':['515','518'],'516':['516'],'518':['518']};
+const RV_ALT={'502':['501.2','503'],'503':['502','805'],'504':['505','503'],'505':['506','505.1','504'],'506':['505'],'507':['506'],'508':['507','828'],'201.3':['201'],'202.2':['202.1','202','201'],'202.1':['202','201'],'202':['201'],'515':['515','518'],'516':['516'],'513.1':['513','516'],'518':['518']};
 // a PDF can show an area on top that the map draws below, such as yellow over green. The area that would then hide it gets M: the dots where the PDF really shows it
 // L: the areas in the order of the PDF, z: dots per unit, ord(c): the place of the colour in the map, 0 on top
 function rvHide(L,w,h,z,q,ord){
@@ -11644,13 +11741,13 @@ function rvHide(L,w,h,z,q,ord){
   const top=new Uint8Array(w*h);for(const r of L)if(O[r.c]>=0)fill(r,i=>{top[i]=r.c});
   for(const r of L){const o=O[r.c];if(!(o>=0))continue;let n=0;fill(r,i=>{if(O[top[i]]>o)n++});if(n<.3*q*q)continue;r.M=new Uint8Array(w*h);fill(r,i=>{if(O[top[i]]<=o)r.M[i]=1})}}
 // the areas as objects. Each is drawn a dot larger, so that no white shows between two neighbours
-function rvShapes(L,marsh,w,h,q,to,mu,V){
+function rvShapes(L,marsh,strip,w,h,q,to,mu,V){
   const out=[],go=(M,k,col,hard)=>bgPieces(M,w,h,1,false,(P,c,b)=>{if(hard===2&&c<.4*q*q)return;const W=b[2]-b[0]+5,H=b[3]-b[1]+5,G=new Uint8Array(W*H);for(let j=0;j<c;j++){const x=P[j]%w,y=(P[j]-x)/w,i=(y-b[1]+2)*W+x-b[0]+2;G[i]=1;if(!hard){if(x)G[i-1]=1;if(x<w-1)G[i+1]=1;if(y)G[i-W]=1;if(y<h-1)G[i+W]=1}}
       const R=bgRings(G,W,H).map(r=>({r,a:bgArea(r)}));if(!R.length)return;R.sort((a,b)=>Math.abs(b.a)-Math.abs(a.a));const s=Math.sign(R[0].a),p=[];R.forEach(({r,a},i)=>{if(i&&(Math.sign(a)===s||Math.abs(a)<.3*q*q))return;const V=bgSoft(r,hard===true?.14*q:.6).map(p=>to([p[0]+b[0]-2,p[1]+b[1]-2])),n=hard===true?bgNodes(V,true):smooth(V,.9*mu,true);if(n.length>2)p.push({z:true,n})});if(p.length)out.push({...mtRound({s:k,t:3,p}),c:col})});
   const NO={2:['403'],3:['401'],4:['406'],5:['408','406'],6:['410','408','406'],7:['301','301.1','301.3'],8:MD.iof&&MD.iof.spec==='issprom'?['521']:['214','521.3'],9:['501.5','501.1','501'],10:['520'],11:['521']};
   NO[1]=['405'];if(V){rvHide(V.L,w,h,V.z,q,c=>{const k=rvSym(3,...NO[c]);return k?Math.max(-1,...MD.art({s:k,t:3,p:[{z:true,n:[nd(0,0),nd(900,0),nd(900,900),nd(0,900)]}]}).map(a=>a[0])):-1});for(const r of V.L){const k=rvSym(3,...NO[r.c]);if(!k)continue;if(r.M){go(r.M,k,RV_PAL[r.c]||'#fff',r.c===11||2);r.M=null;continue}const p=r.p.map(P=>P.map(V.at)).map(P=>({z:true,n:r.c===11?bgNodes(P,true):smooth(P,V.mu,true)})).filter(r=>r.n.length>2);if(p.length)out.push({...mtRound({s:k,t:3,p}),c:RV_PAL[r.c]||'#fff'})}}
   else for(const c of [2,3,4,5,6,9,8,10,7,11]){const k=rvSym(3,...NO[c]);if(!k)continue;const M=new Uint8Array(w*h);let any=0;for(let i=0;i<M.length;i++)if(L[i]===c){M[i]=1;any++}if(any)go(M,k,RV_PAL[c],c===11)}
-  const k=marsh&&rvSym(3,'308','310.1');if(k)go(marsh,k,'#00aaff66',false);return out}
+  const k=marsh&&rvSym(3,'308','310.1');if(k)go(marsh,k,'#00aaff66',false);if(strip)for(const [v,...N] of [[1,'407'],[2,'409','407']]){const k=rvSym(3,...N);if(k)go(strip.map(c=>c===v?1:0),k,v===1?'#3dbb5566':'#3dbb5599',false)}return out}
 const rvN=C=>C.P.filter(p=>p.t===0).length;
 function rvBar(add){
   const w=bgW,R=w.rv,o=R.o,t=(k,n)=>add(n,()=>{o[k]=!o[k];mtRefresh()},o[k]);if(R.A.length)t('a',R.ind?'Floors, stairs, furniture':'Areas');if(R.L.length)t('l','Contours, streams');if(R.B.length)t('b',R.ind?'Walls and symbols':'Paths, boulders');if(R.C)t('c','Course');const yes=R.S.filter(s=>s.ok).length;if(R.S.length){t('s','Suggestions');if(o.s)add(yes<R.S.length?'Approve all':'Approve none',()=>{const v=yes<R.S.length;R.S.forEach(s=>{s.ok=v});mtRefresh()})}const any=o.a&&R.A.length||o.l&&R.L.length||o.b&&R.B.length||o.s&&yes||o.c&&R.C;if(any)add('Add to the map',rvAdd,true);add('Cancel',()=>{bgW=null;mtRefresh()});
@@ -11670,9 +11767,9 @@ function rvDraw(g,px){
 function rvTap(p,touch){const R=bgW.rv;if(!R.o.s)return;const lim=mtTol(touch)*1.3;let b=null;for(const s of R.S){let d=1e18;if(s.o.t===1)d=Math.hypot(s.o.x-p.x,s.o.y-p.y)-5*mtPx();else{if(!s.f)s.f=flatOf(s.o).P;for(const r of s.f)for(let i=1;i<r.length;i++){const a=r[i-1],c=r[i],x=c[0]-a[0],y=c[1]-a[1],l=x*x+y*y,t=l?Math.max(0,Math.min(1,((p.x-a[0])*x+(p.y-a[1])*y)/l)):0;d=Math.min(d,Math.hypot(a[0]+x*t-p.x,a[1]+y*t-p.y))}}if(d<lim&&(!b||d<b.d))b={d,s}}if(b){b.s.ok=!b.s.ok;mtRefresh()}}
 function rvAdd(){
   const w=bgW,R=w.rv,O=[...(R.o.a?R.A.map(({c,...o})=>o):[]),...(R.o.l?R.L:[]),...(R.o.b?R.B.map(({c,...o})=>o):[]),...(R.o.s?R.S.filter(s=>s.ok).map(s=>s.o):[])],C=R.o.c&&R.C;if(!O.length&&!C)return;bgW=null;w.s.op=Math.min(w.s.op,.45);if(C)w.s.on=false;mtScanSave(w.s);if(O.length){mtDo(()=>{for(const o of O)mtAdd({...o,g:[null,'','']},true);if(R.ind&&R.o.a)riLinks(R.T);mtSel=[]})}mtDrawScans();mtRefresh();
-  if(!C){toast(plural(O.length,'object')+' added. Check them against the picture. Walls, fences and other small symbols can be missing. Undo takes everything away again.',9000);return}
+  if(!C){toast(plural(O.length,'object')+' added. Check them against the picture. Some small symbols can be missing. Undo takes everything away again.',9000);return}
   setMode('c');let nm='';edDo(()=>{const N=[];for(const k of new Set([...C.seq,...C.P.keys()])){const p=C.P[k];if(p.code&&!controls[p.code]&&!C.P.some(q=>q.code&&controls[q.code]&&!N.includes(q.code)))controls[N[k]=p.code]={code:p.code,x:Math.round(p.x),y:Math.round(p.y),type:p.t,was:''}}for(const k of new Set([...C.seq,...C.P.keys()]))if(!N[k]){const p=C.P[k];N[k]=edNew(p.t,p.x,p.y)}if(C.all||C.seq.length<2)return;let n=courses.length+1;while(courses.some(c=>c.name==='Course '+n))n++;nm='Course '+n;edC=-1;courses.push({name:nm,start:'',finish:'',seq:C.seq.map(k=>N[k]),was:''})});if(nm){coPick(courses.length-1)}edRefresh();drawOv();
-  toast((nm?nm+' has '+plural(rvN(C),'control'):plural(rvN(C),'control')+' added, without a course')+(C.P.some(p=>p.code)&&C.P.every(p=>p.t||p.code)?'. ':'. The control numbers are new, not those in the picture. ')+(nm?C.guess.length?'Check the dashed legs. ':'Check the order. ':'')+(O.length?'The map has '+plural(O.length,'new object')+': undo those in Map.':''),9000)}
+  toast((nm?nm+' has '+plural(rvN(C),'control'):plural(rvN(C),'control')+' added, without a course')+(!C.P.some(p=>p.code)?'. The control numbers are new, not those in the picture. ':C.P.every(p=>p.t||p.code)?'. Check the control numbers. ':'. '+plural(C.P.filter(p=>p.code).length,'control number')+' read from the picture, the others are new. ')+(nm?C.guess.length?'Check the dashed legs. ':'Check the order. ':'')+(O.length?'The map has '+plural(O.length,'new object')+': undo those in Map.':''),9000)}
 // ================= A FINISHED INDOOR MAP IN A PDF WITH LINES =================
 // Works on the raw list of bgPdfLines in mm on paper. What a thing is follows from its colour, thickness and shape. The colours are those of ISInOM 2027
 // and of the draft before it (marked 1), where the floor is light brown and the outdoor passage light blue. ri: read indoor
@@ -12544,7 +12641,7 @@ window.__nw={open:nwOpen,scale:()=>mapScale,omap:nwOmap,ocd:nwOcd,utm:nwUtm,nort
 window.__gen={get s(){return GN},get q(){return GQ},clip:gqClip,known:gqKnown,cover:gqCover,tiles:gqTiles,open:gnOpen,files:gnFiles,make:gnMake,add:()=>gnAdd(GN.res),ll:gnLL,osmQ:gnOsmQ};
 setMapTab(mtTab);
 window.__ski={dbg:()=>{buildAN();const N=buildPNet();return {join:N.adj.some(e=>e.length>4)}},routes:(a,b)=>autoRoutes(a,b,()=>true),analyse:pts=>analyse({pts,net:0}),cls:SK_CLS,run:skRun};
-window.__rv={course:rvCourse,bars:rvBars,words:rvWords,ri:riRead,ask:rvAsk,run:rvRun,tap:rvTap,get R(){return bgW&&bgW.rv}};
+window.__rv={course:rvCourse,bars:rvBars,words:rvWords,marks:rvMarks,strips:rvStripes,nums:rvNumbers,numbered:rvNumbered,black:rvBlack,ri:riRead,ask:rvAsk,run:rvRun,tap:rvTap,get R(){return bgW&&bgW.rv}};
 window.__fp={go:fpGo,floor:fpFloor,true:fpTrue,level:fpLevel,add:fpAdd,ask:fpAsk,get W(){return bgW&&bgW.fp?bgW:null}};
 window.__bg={take:bgTake,add:bgAdd,read:bgRead,walls:bgWalls,find:bgFind,wadd:bgWAdd,start:bgStart,end:bgEnd,xy:bgXY,epsg:bgEpsg,ll:bgLL,en:bgEN,dxf:bgDxf,get P(){return bgP},get W(){return bgW},get list(){return bgAll()}};
 window.__mt={hits:(x,y,t)=>mtHits(x,y,t).map(h=>h[2]),symOfRef:r=>mtSK(mtGet(r)),kindOf:()=>mapKind,at:(x,y)=>setView({x:x-1000,y:flipSum-y-1000*H/W,w:2000},true),get hidS(){return [...mtSHid]},get proS(){return [...mtPro]},symMenu:mtSymMenu,symInfo:mtSeInfo,symShapes:seShapes,symMake:seMake,symEdit:mtSymEdit,setSe:se=>mtDo(()=>{FW.se=Object.keys(se).length?Object.fromEntries(Object.entries(se).map(([k,e])=>[k,{was:mtSeRaw(k).was,...e}])):undefined}),get dir(){return mtDirA},get pend(){return mtPend},region:mtRegion,plain:mtPlain,union:mtUnion,undo:()=>mtUndo(),geo:mtGeo,get k(){return AN_k()},area:o=>flatOf(o).area*AN_k()**2,scansDraw:()=>{mtDrawScans();mtRefresh()},kind:runKind,setFW:O=>{FW={...FW,objs:O,next:O.length+1};AN=null;mtSync()},iof:{get IOF(){return IOF},get:iofGet,list:iofList,plan:iofPlan,rec:iofRec,own:iofOwn},get MD(){return MD},get tool(){return {t:mtTool,how:mtHow(),meas:mtMeas,hid:[...mtColHid]}},get FW(){return FW},get sel(){return mtSel},set sel(v){mtSel=v;mtRefresh()},get draft(){return mtDraft},get scans(){return mtScans},get pairs(){return mtPairs},get msg(){return mtMsg},choose:mtChoose,bytes:()=>mapBytes(),out:()=>mapOut().data,scr:(x,y)=>mapToScreen(x,y),view:v=>setView(v,true),flat:flatOf,move:mtMove,unc:mtUncAll,info:()=>mtInfo,sheetPdf:mtSheetPdf,frame:f=>{mtFrame=f;mtRefresh()},frameBox:()=>mtFrameBox(),marks:mtFindMarks,flush:mtFlush,dirty:()=>mtDirty(),del:r=>{mtSel=r;mtDelSel()},art:o=>MD.art(o),flip:()=>flipSum,setMode,sum:()=>mtSum(),geoj:()=>mtGeoJson(),dem:()=>DEM,name:()=>fileName,rename:renameMap};
