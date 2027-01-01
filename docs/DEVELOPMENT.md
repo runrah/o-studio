@@ -633,6 +633,9 @@ CHROME=/path/to/chrome node t2.js /path/to/map.wcd name
 - `mulOf(c)` gives the speed share of a class for any kind of map, `clsAll(c)` its name and colour. The ski values are not in `settings.mult`, so they are never saved on a device and can be changed freely.
 - `skRun()` has only M21 and W21. Women's classes get W21, all others M21.
 - `pnCross()` joins tracks that cross in the middle of a line, except within 15 m of a bridge or tunnel (512).
-- The speeds are guesses. Climb and descent come from one published study of cross-country skiing. Keep the warning (`rkHtml`) until they are measured.
+- The speeds are measured on three championship races from January 2024 (sprint, pursuit, middle; men and women), all in one place: 312 GPS tracks and 5,365 stretches from control to control. Each track was matched to the green tracks on the race map, heights came from a 10 m height model, and the speeds are those that fit the times of whole stretches best.
+- On stretches left out of each skier's own pace the typical error is 9 %, against 20 % with the guesses used before. Shares of a very wide track: wide .88, track .6, snow off the tracks .4 (best fit .45 to .5, set lower because skiers leave the tracks where the snow is good). One metre up costs as much as 16 m flat, one metre down gives 3 m back.
+- Uncertain: climb fits almost as well anywhere from 14 to 20, a wide track from .8 to .95. Slow track, road, snowmobile route and prepared area were hardly used there and are guesses. Sprint is about 10 % faster than `SK_RUN`. Other snow gives other times.
+- Keep the note (`SK_NOTE`) until the routes are checked on more places and on a real ski map.
 - Not taken into account: compulsory tracks (the .2 symbols) and one-way arrows (841).
 - Test: `tests/map-tab/t25.js`.
