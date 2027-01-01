@@ -170,9 +170,10 @@ The program was called RouteLab until December 2026. The new name is what people
 
 ## Drawing routes by hand
 
-- While a route is drawn or edited (`pen` in `drawRoutes`), lines and points have a fixed size on the screen. Otherwise a line is at least 60 map units wide, so it grows when one zooms in, and would cover what one tries to avoid.
+- While a route is drawn or edited (`pen` in `drawRoutes`), the points have a small fixed size on the screen. The line is as thick as that of a finished route: a thinner one was tried, and was not wanted.
 - A dragged point keeps its distance to the finger or mouse (`dragAt`) and is shown where it would land. Pieces that cross something impassable are red meanwhile (`gaBad`). A mouse press (`ptFine`) snaps and grabs within a shorter distance than a finger.
 - Go around (`goAround`, key G, on the tools only while the route crosses something, and on its card): `gaRoute` replaces only the pieces that cross something. In forest `gaWay` takes the shortest way, not the fastest, on a grid of 1.2 m or more with the exact tests of the analysis, and keeps 2 m away where there is room. On sprint, indoor, MTBO and ski maps `autoRoutes` searches between the two points. Points standing on something impassable are left out, and so is a point behind a barrier that would need a long way there and back. Never done by itself: drawn routes keep their line until the button is pressed.
+- Tighten (`tighten`, `spTight`, sprint maps only): a drawn route gets the best line along the same way. The search runs within 8, else 4, else 2 m of the drawn line, on the coarse and the fine grid, and its line counts only when it is faster and `spSame` finds nothing between the two. Done when a drawn route reaches its control and on Done after a change (`settings.tight`), and with the button. Undo gives the drawn line back.
 
 ## Where the speeds come from
 
@@ -466,6 +467,9 @@ Speeds and rules are those of running in the forest. `runKind()` gives '' for a 
 - Block "SPRINT ROUTES" (names `sp*`, asked for with `spOn()`). `spBuild` makes one raster of the whole map, 0.33 m per cell (at most 12 million cells): what blocks (`SP_BLOCK`, `SP_WALL`) and what one runs on (`SP_AREA`, `SP_LINE`, classes in `SP_CLS`). Things that cost time to get over are in `SP_CROSS`. `SP_OLD` translates the numbers of ISSOM 2007.
 - `spRoutes` cuts a window around the leg and searches with `inFind`, the search for indoor maps, so that corners cost time. The window grows until no faster way can lie outside it. The extra fields `v`, `tc`, `an`, `rad`, `dry`, `same` and `pull` of the window change `inFind` for sprint only. After a change there, run `t22.js` as well.
 - `pull` tightens a line from both ends. `spHit` looks at every cell a line touches. `analyse()` looks at samples only, so a pulled line always passes there too. `spSame` drops a line as "the same way" when less than 2 m² of blocked ground lies between it and another.
+- The grid measures slanted ways up to 8 % too long, so the first way found is not always the fastest. `vias` in `inFind` therefore looks at every way at most 10 % longer on the grid (up to 60, one through each cell not yet passed), and pulls the best 14 tight before comparing real times.
+- `spCell`: found lines go through the very corners of cells. There rounding decides the cell, so a free one next to it counts. Without this many good ways were thrown away as crossing a building.
+- Height on stairs (`stairNet`): contours stop at stairs, so stairs without a contour get `STAIR_UP` (0.4, an estimate) m per m, the same for every route that takes them. Up or down, and 0.2 to 0.6, is chosen so that the routes of the leg end at the same height best. Time is not changed. Height also hides at walls and buildings: when the contours of two routes disagree on the height at the end, `extraOf` gives the extra climb as a range.
 - Speeds come from the leg times of one race (about 2,400 legs). GPS is metres off between buildings, so it only told which way a runner took. The line and its length came from the map. Found: grass as fast as paved within 5 %, trees and green clearly slower, paving 1.07 times the pace of a forest road, no slowing in narrow places. A corner of 90° costs 1 to 8 m of flat running, depending on how it is fitted: 4 m is used (`spC` in Settings).
 - Estimates, not measured: water, obstacles, stairs, low walls and fences.
 - Check on the same race: half of the runners took the way O-Studio calls fastest, three of four took one of the ways it shows. The speeds were fitted on that race, so this is no independent test. The warning stays until other races are checked.
@@ -559,6 +563,7 @@ CHROME=/path/to/chrome node t2.js /path/to/map.wcd name
 - `t45.js map [phone]` counterflow with a slower route choice from the start to control 1: the limit, the less likely ones, OK marks and Check. It needs a map with courses and makes its own routes.
 - `t46.js pc|phone` Measure in Map, Courses and Routes: the same length, area and buttons, undo, Done, and nothing moved.
 - `t83.js pc|phone` editing a route by hand: size of the points, dragging without a jump, red pieces, Go around at a lake, a gap in a cliff and a house, undo. It makes its own maps.
+- `t98.js pc|phone` sprint routes by hand: pulled tight when finished and after Edit, Undo, the button, the setting, thickness of the line, height on stairs, and the fastest of many ways in a made-up town. It makes its own maps.
 - `t84.js <map file>` the arrow keys in Map: step sizes, Undo, held down, and where they must do nothing.
 - `t47.js pc|phone` lines with crosses (711): found routes cross them but do not follow them; drawn, moved, undone, on every course, from an old file, in the map itself, sprint and mountain bike. Makes its own maps.
 - `t66.js pc|phone` a long way round a lake is found; a control that is shut in gets no route. Makes its own map.
