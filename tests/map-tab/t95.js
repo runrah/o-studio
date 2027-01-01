@@ -27,6 +27,14 @@ await p.click('#mbtn >> text=Add to the map');await p.waitForTimeout(1500);await
 {const G=await p.evaluate(()=>{const c=__in.closed;return c});ok('links between the floors and no closed places',G&&G.links===3&&G.L.length===0,G)}
 ok('one step of undo',await p.evaluate(()=>{const n=__mt.FW.objs.length;__mt.undo();return n>50&&__mt.FW.objs.length===0}));
 
+// ---- corners become square, and what is slanted or rounded stays. An invented house, drawn unsteadily, with a wing at 20 degrees ----
+{const r=await p.evaluate(()=>{const q=20,D=Math.PI/180,w=(x,y)=>[x*Math.cos(20*D)-y*Math.sin(20*D)+30,x*Math.sin(20*D)+y*Math.cos(20*D)+2],j=[.05,-.06,.03,-.04,.06,-.05,.02],W=[
+    [[0,0],[24,0],[24,15],[0,15],[0,0]],[[8,0],[8,15]],[[8,7],[24,7]],[w(0,0),w(20,0),w(20,12),w(0,12),w(0,0)],[w(10,0),w(10,12)],
+    [[10,15],[11.04,20]],Array.from({length:9},(_,i)=>[4+3*Math.cos(i*20*D),7+3*Math.sin(i*20*D)])].map((P,n)=>{let c=0;const L=P.map(a=>n>4?a:[a[0]+j[c++%7],a[1]+j[(c+n)%7]]);if(P[0]===P[P.length-1]||n===0||n===3)L[L.length-1]=L[0];return {p:L.map(a=>[a[0]*q,a[1]*q]),z:n===0||n===3}});
+  const T=__fp.true(W,[],[],q).W,ang=(a,b)=>Math.atan2(b[1]-a[1],b[0]-a[0])/D,x=v=>Math.abs(((v+45)%90+90)%90-45);
+  const bad=[0,1,2,3,4].flatMap(n=>T[n].p.slice(1).map((b,i)=>Math.min(x(ang(T[n].p[i],b)-ang(T[0].p[0],T[0].p[1])),x(ang(T[n].p[i],b)-ang(T[3].p[0],T[3].p[1]))))),arc=Math.max(...T[6].p.slice(1,-1).map(a=>Math.abs(Math.hypot(a[0]/q-4,a[1]/q-7)-3)));
+  return {bad:Math.max(...bad),wing:x(ang(T[3].p[0],T[3].p[1])-ang(T[0].p[0],T[0].p[1])),slant:ang(...T[5].p),was:ang([10,15],[11.04,20]),arc,n:T[6].p.length}});
+ ok('nearly square corners become square',r.bad<.01&&Math.abs(r.wing-20)<.6,r);ok('slanted and rounded walls stay',Math.abs(r.slant-r.was)<.8&&r.arc<.06&&r.n>6,r)}
 // ---- in colours, printed on larger paper than the scale is for ----
 await fresh(['plans colours.pdf']);await p.waitForSelector('#bp_ok',{timeout:30000});await p.waitForTimeout(700);await p.click('#bp_ok');await p.waitForSelector('#bs_s',{timeout:60000});ok('scale from the doors',await p.inputValue('#bs_s')==='100');await p.click('#bs_ok');
 t0=Date.now();await ready();await p.waitForSelector('#fp_l select');console.log(Date.now()-t0+' ms');await p.click('#fp_ok');await shot('colours');{const F=await p.evaluate(()=>__fp.W.P.map(q=>({ink:q.F.ink,lift:q.F.lifts.length,stairs:q.F.stairs.length,things:q.F.things.length,area:q.F.parts[0].n})));ok('colours: lift, stairs, desks without chairs, area',F.every((q,i)=>q.ink&&q.lift===1&&q.stairs===TR[i].stairs.length&&q.things===TR[i].tables.length&&Math.abs(q.area-TR[i].w*30)<.04*TR[i].w*30),F)}
