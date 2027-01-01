@@ -7007,7 +7007,8 @@ function swap(b,p,q){const o=[];let i=0;for(;;){const z=find(b,p,i);if(z<0)break
 const W_OBJ=[1,0,0xFE,255,255,255,1,0,0,0],W_TAIL=[8,0,0,0,1,0,0,0,0xFF,0xFE,0xFF,0,...Array(20).fill(0),255,255,255,-1],W_BLOCK=[0,0,0,0,1,0,0,1,0,0,0,0,0,0,0,1,0,0];
 // In some files from Condes 10 each course carries its own page setup: an object with the number of its course, which ends with W_PEND.
 const W_PAGE=[8,0,0,0,1,0,0,0,0xFF,0xFE,0xFF,0,5,0,0,0,0,0,1,0,0,0,1,0,-1,-1,-1,-1,1,0,0,0],W_PEND=[1,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,4,0,0,0,0,0,0,0,...Array(12).fill(0),-1,0,0,0,-1,-1,-1,0]; // the last 8: own colour or not, and the colour
-// Or the course has a place for a page setup on each canvas, but none is filled in: the same, without the object
+// Or the course has a place for a page setup on each canvas, but none is filled in: the same, without the object. A course without controls
+// (only a start and a finish) does not have the four FF in front
 const W_NOPG=[255,255,255,255,-1,0,0,0,1,0,0,0,0xFF,0xFE,0xFF,0,5,0,0,0,0,0,0,0,0,0,...W_PEND];
 const wNo=m=>{throw new Error(m)},wcdVer=b=>{const v=u16(b,4);return Math.floor(v/1000)+'.'+Math.floor(v/100)%10+'.'+v%100}; // 10704 = 10.7.4
 function wObj(b,p){for(let k=0;k<10;k++)if(b[p+k]!==W_OBJ[k])return null;const n=u16(b,p+10);if(n<1||n>200)return null;const q=p+12+8*n;if(q+14>b.length||u16(b,q)||u32(b,q+6))return null;const a=readCStr(b,q+10);return a&&a.s?{p,ts:q+2,a:q+10,j:a.end}:null}
@@ -7028,7 +7029,7 @@ function wcdLists(b){
   if(u16(b,L.at)!==C.length||u16(b,L.mid+8)!==K.length)wNo('the course list has an unknown form');
   C.forEach((c,i)=>{c.z=i+1<C.length?C[i+1].p:L.mid;if(b[c.z-1]!==1||b[c.z-2]!==1)wNo('control '+c.code+' has an unknown form')});
   K.forEach((c,i)=>{const to=i+1<K.length?K[i+1].p:c.j+60000;let t=find(b,W_TAIL,c.j,to);
-    const np=t<0?find(b,W_NOPG,c.j,to):-1;if(np>=0){t=np+4;c.z=np+W_NOPG.length}else if(t>=0)c.z=t+W_TAIL.length;else{t=find(b,W_PAGE,c.j,to);const e=t<0?-1:find(b,W_PEND,t,to);if(e<0||u32(b,t+24)!==u32(b,c.h-4))wNo('course '+c.name+' has an unknown form');c.z=e+W_PEND.length}
+    let np=t<0?find(b,W_NOPG,c.j,to):-1;if(t<0&&np<0){const z=find(b,[0x46,...Array(13).fill(0),...W_NOPG.slice(4)],c.j,to);if(z>=0)np=z+10}if(np>=0){t=np+4;c.z=np+W_NOPG.length}else if(t>=0)c.z=t+W_TAIL.length;else{t=find(b,W_PAGE,c.j,to);const e=t<0?-1:find(b,W_PEND,t,to);if(e<0||u32(b,t+24)!==u32(b,c.h-4))wNo('course '+c.name+' has an unknown form');c.z=e+W_PEND.length}
     c.t=t;if(i+1<K.length&&c.z!==K[i+1].p)wNo('course '+c.name+' has an unknown form')});
   L.end=K.length?K[K.length-1].z:L.mid+10;
   return L;
@@ -7085,21 +7086,47 @@ function wCourse(r0,e0,co,old,now,nr){ // r0 = record, e0 = its parts relative t
   hd.push(wStr(co.name),nr?wStr(''):head.subarray(s.end,len.end),head.subarray(len.end,ex[1].z),wStr(st),wStr(fi));
   const o=cat([...hd,bd]),pg=nr?find(o,W_PAGE):-1;if(pg>=0)o.set(le(nr,4),pg+24);return o; // its own page setup belongs to the new number
 }
-// The forbidden areas and boundaries of a .wcd: u32 number and that many untagged records, right in front of the CCondesCourseElement list
-// (u16 number, FF FF 00 00 14 00, name). A record is the usual head, six zero bytes, u16 n, n x (x, y, 1) and 64 bytes about the line.
+// The forbidden areas and boundaries of a .wcd: u32 number and that many untagged records, right in front of the list of overlay objects
+// (description boxes, first aid, forbidden routes ...: u16 number, then the objects). A record is the usual head, six zero bytes, u16 n,
+// n x (x, y, 1) and T bytes about the line: 64 in Condes 10.8 and 11, 47 in Condes 10.7, which ends after the strength of the colour.
+function wcdObjAt(b){ // where the list of overlay objects starts, or -1
+  const from=wcdLists(b).end,obj=p=>W_OBJ.every((v,k)=>b[p+k]===v);
+  // with objects: the first one of a kind has the name of its class, and in front of it stands the number (texts and lines have W_OBJ there)
+  for(let p=from;(p=find(b,[0xFF,0xFF,0,0],p))>=0;p++){const n=u16(b,p+4);if(n>4&&n<41&&/^C[A-Z][A-Za-z0-9]+$/.test(String.fromCharCode(...b.subarray(p+6,p+6+n)))&&!obj(p-10)&&u16(b,p-2))return p-2}
+  // without: the end of the file is u32 3 (or so) and nine zero bytes, two paper sizes of 16 bytes, u16 0 and nine texts
+  const end=p=>{for(let i=0;i<9;i++){const c=readCStr(b,p);if(!c)return 0;p=c.end}return p};
+  for(let p=Math.max(from,b.length-4000);(p=find(b,[0,0,0xFF,0xFE,0xFF],p))>=0;p++)if(end(p+2)===b.length){const P=p-32-13-2;return P>from&&!u16(b,P)&&!u32(b,P+6)&&!u32(b,P+10)&&!b[P+14]?P:-1}
+  return -1;
+}
+// An area or boundary can also stand among the texts and lines that belong to one canvas: u16 number, then for each u16 1, u32 0, u32 1, u16 1,
+// u32 canvas, u32 1, the class and the object. Gives the file without the shape pts, or null when it is not certain that nothing else changes.
+function wcdCutShape(b,to,k,pts){ // to = where the list of areas starts
+  const from=wcdLists(b).end,E=[1,0,0,0,0,0,1,0,0,0,1,0,-1,-1,-1,-1,1,0,0,0],L=[];
+  for(let p=from;(p=find(b,E,p,to))>=0;p+=E.length){const t=p+E.length,o=u16(b,t)===0xFFFF&&!u16(b,t+2)?t+6+u16(b,t+4):b[t+1]===0x80?t+2:0;if(o&&W_OBJ.every((v,i)=>b[o+i]===v))L.push({p,o})}
+  if(!L.length||u16(b,L[0].p-2)!==L.length)return null;
+  const i=L.findIndex(({o})=>{const h=wObj(b,o);if(!h)return false;const n=u16(b,h.j+6),e=h.j+8+12*n;return n===pts.length&&u32(b,e+2)===k&&pts.every((q,m)=>i32(b,h.j+8+12*m)===q[0]&&i32(b,h.j+12+12*m)===q[1])});if(i<0)return null;
+  const h=wObj(b,L[i].o),z=h.j+8+12*pts.length+(u16(b,4)<10800?47:64);if(z!==(i+1<L.length?L[i+1].p:to-4))return null;
+  // objects and classes are numbered in the order they come: one that is referred to later on must not move
+  for(let p=z;(p=find(b,W_OBJ,p))>=0;p++)if(b[p-1]===0x80)return null;
+  return cat([b.subarray(0,L[0].p-2),le(L.length-1,2),b.subarray(L[0].p,L[i].p),b.subarray(z)]);
+}
 function wcdSym(b){ // the file with the areas, boundaries and crossing point angles as they are on the map, or null when they are unchanged
   const f=parseCondes(b,0),S=o=>JSON.stringify(o),list=()=>[...areas.map(o=>({k:0,o:oPlain(o)})),...bounds.map(o=>({k:2,o:oPlain(o)}))],was=[...f.areas.map(o=>({k:0,o})),...f.bounds.map(o=>({k:2,o}))];
   if(S(list())===S(was))return null;
-  const c=ascii(b,'CCondesCourseElement',0),P=c-8;if(c<0||u32(b,c-6)!==0xFFFF&&u16(b,c-6)!==0xFFFF)wNo('O-Studio cannot find where this file keeps its forbidden areas');
-  const rec=p=>{const o=wObj(b,p);if(!o)return null;const n=u16(b,o.j+6),e=o.j+8+12*n;if(n<2||n>5000||e+64>P)return null;const pts=[];for(let q=0;q<n;q++){if(i32(b,o.j+16+12*q)!==1)return null;pts.push([i32(b,o.j+8+12*q),i32(b,o.j+12+12*q)])}return {p,end:e+64,k:u32(b,e+2),pts}};
-  let at=-1,old=[];if(u32(b,P-4)===0)at=P-4;
-  for(let p=Math.max(0,P-400000);(p=find(b,W_OBJ,p,P))>=0;p+=10){const L=[];let q=p,r;while(q<P&&(r=rec(q))){L.push(r);q=r.end}if(q===P&&L.length&&u32(b,p-4)===L.length){at=p-4;old=L;break}}
-  if(at<0)wNo('O-Studio cannot find where this file keeps its forbidden areas');
+  const P=wcdObjAt(b),no='O-Studio cannot find where this file keeps its forbidden areas';if(P<0)wNo(no);
+  const rec=(p,T)=>{const o=wObj(b,p);if(!o)return null;const n=u16(b,o.j+6),e=o.j+8+12*n;if(n<2||n>5000||e+T>P)return null;const pts=[];for(let q=0;q<n;q++){if(i32(b,o.j+16+12*q)!==1)return null;pts.push([i32(b,o.j+8+12*q),i32(b,o.j+12+12*q)])}return {p,end:e+T,k:u32(b,e+2),pts}};
+  const v=u16(b,4);let at=-1,old=[],T=v>=10812?64:v>=10700&&v<10800?47:0;
+  for(const t of [64,47]){for(let p=Math.max(0,P-400000);at<0&&(p=find(b,W_OBJ,p,P))>=0;p+=10){const L=[];let q=p,r;while(q<P&&(r=rec(q,t))){L.push(r);q=r.end}if(q===P&&L.length&&u32(b,p-4)===L.length){at=p-4;old=L;T=t}}if(at>=0)break}
+  if(at<0&&T&&!u32(b,P-4)&&!u32(b,P-8))at=P-4;
+  if(at<0)wNo(no);
   const todo=list(),keep=[];for(const r of old){if(r.k!==0&&r.k!==2){keep.push(b.subarray(r.p,r.end));continue}const i=todo.findIndex(t=>t.k===r.k&&S(t.o)===S((was.find(w=>w.k===r.k&&S(w.o.pts)===S(r.pts))||{}).o));if(i>=0){todo.splice(i,1);keep.push(b.subarray(r.p,r.end))}}
+  // the shapes that are not in this list: those that are still on the map stay where they are, the others are taken out
+  const gone=[];for(const w of was){if(old.some(r=>r.k===w.k&&S(r.pts)===S(w.o.pts)))continue;const i=todo.findIndex(t=>t.k===w.k&&S(t.o)===S(w.o));if(i>=0)todo.splice(i,1);else gone.push(w)}
+  const P0=at;for(const w of gone){const c=wcdCutShape(b,at,w.k,w.o.pts);if(!c)wNo(no);at-=b.length-c.length;b=c}
   const now=Math.floor(Date.now()/1000);
   for(const {k,o} of todo){const d=o.dash||[300,50];keep.push(cat([Uint8Array.from([...W_OBJ,1,0,255,255,255,255,1,0,0,0,0,0]),le(now,4),le(0,4),wStr('O-Studio'),new Uint8Array(6),le(o.pts.length,2),...o.pts.map(p=>cat([le(p[0],4),le(p[1],4),le(1,4)])),
-    le(0,2),le(k,4),le(k===0?1:0,4),le(0,4),le(o.outline||k===2?1:0,4),le(o.w,4),le(o.dash?1:0,4),le(d[0],4),le(d[1],4),le(1,4),Uint8Array.of(1,0,0,0xC8,0x28),le(100,4),le(0,4),le(1,4),le(0,1),le(100,4),le(0,4)]))}
-  return cat([b.subarray(0,at),le(keep.length,4),...keep,b.subarray(P)]);
+    le(0,2),le(k,4),le(k===0?1:0,4),le(0,4),le(o.outline||k===2?1:0,4),le(o.w,4),le(o.dash?1:0,4),le(d[0],4),le(d[1],4),le(1,4),T===64?Uint8Array.of(1,0,0,0xC8,0x28):Uint8Array.of(1,0,0,0,0),le(100,4),...(T===64?[le(0,4),le(1,4),le(0,1),le(100,4),le(0,4)]:[])]))}
+  return cat([b.subarray(0,at),le(keep.length,4),...keep,b.subarray(P-P0+at)]);
 }
 // The course lines Condes keeps in front of the controls: u32 number and that many records with the codes and places of both ends. Not every
 // leg has one, but one that is there must lie where its controls are: Condes never saves an old place. ren: code now -> code in the file.
@@ -7155,7 +7182,7 @@ function wcdLegs(b,to,ren){ // [start, end, new bytes] of the list, or null when
 }
 // The open .wcd with the controls and courses as they are now. Throws when the file has a form O-Studio does not know.
 function wcdWrite(b){
-  const b0=b;{const z=wcdSym(b);if(z)b=z}
+  const b0=b;let noSym=false;try{const z=wcdSym(b);if(z)b=z}catch(e){console.warn(e);noSym=true} // the courses are saved all the same
   const L=wcdLists(b),now=Math.floor(Date.now()/1000),old=parseCondes(b,0).controls,oc=parseCondes(b,0).courses,oc0=parseCondes(b,0).marks,note=[];
   if((!L.ctl.length||!L.crs.length)&&L.ver!==11100)wNo('this file has no courses to build on, and it comes from another version of Condes');
   const T=k=>Uint8Array.from(atob(W_TPL[k]),c=>c.charCodeAt(0));
@@ -7236,7 +7263,8 @@ function wcdWrite(b){
   if(Object.keys(chk.controls).length!==Object.keys(controls).length)bad.push('controls');
   for(const co of courses){const c=chk.courses.find(o=>o.name===co.name);if(co.seq.length>1&&(!c||c.seq.join('\n')!==co.seq.join('\n')))bad.push(co.name);else if(co.seq.length>1&&flSig(c)!==flSig(co))note.push('The map flips of '+co.name+' could not all be written: Condes has something else at that control. Set them in Condes.');if(co.seq.length>1&&c&&npSig(c)!==npSig(co))note.push('Not all numbers of '+co.name+' could be written where you put them. Move them in Condes.')}
   if(Object.values(controls).some(q=>q.np))note.push('The places of the codes on the map with all controls are not in the .wcd file: Condes keeps those in a way O-Studio cannot write yet.');
-  for(const [n,L] of [['areas',areas],['bounds',bounds]]){const S=o=>JSON.stringify([o.pts,o.outline||n==='bounds',!!o.dash]);if(chk[n].map(S).sort().join()!==L.map(S).sort().join())bad.push(n==='areas'?'forbidden areas':'boundaries')}
+  if(noSym)note.push('The changes to forbidden areas and boundaries are not in the .wcd file: O-Studio cannot find where this file keeps them. Draw them in Condes. Everything else is saved.');
+  else for(const [n,L] of [['areas',areas],['bounds',bounds]]){const S=o=>JSON.stringify([o.pts,o.outline||n==='bounds',!!o.dash]);if(chk[n].map(S).sort().join()!==L.map(S).sort().join())bad.push(n==='areas'?'forbidden areas':'boundaries')}
   for(const m of marks)if(m.t==='cross'&&!chk.marks.some(q=>q.code===m.code&&q.x===m.x&&q.y===m.y&&Math.abs(q.ang-m.ang)<.06))bad.push('crossing point '+m.code);
   if(bad.length)wNo('the check of the saved file failed ('+bad.slice(0,4).join(', ')+')');
   const M=L=>JSON.stringify(L.filter(m=>m.t!=='cross'));if(M(marks)!==M(oc0))note.push('First aid, refreshments, forbidden routes, crossing sections and registration marks are not in the .wcd file: Condes keeps those in a way O-Studio cannot write yet.');
